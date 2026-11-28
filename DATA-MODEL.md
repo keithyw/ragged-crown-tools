@@ -68,7 +68,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `isCurrency?` (section 8), `container?`, `interactions?` (reserved for item use, deferred). `category` is deferred |
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
-| `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below) |
+| `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
 | `portal`   | `entities`  | `twoWay`, `interactions?`: always walkable; its destination is set per placement     |
 
 `entities` holds several kinds and is filtered by `kind` on the server ([Backend 2]).
@@ -119,7 +119,7 @@ Entering a town, castle or dungeon normally lands the player on its `startingPos
 - **`terrainIds`** ([Monsters 11], owner, 2026-11-24): the terrain defs (`tile_defs` `_id`s) it can turn up on in the **open world**. On the world map, when a step rolls an encounter, the game looks for the monsters whose list holds the terrain stepped on and whose level fits the zone's difficulty ([Combat 24]). Optional; **absent or empty means it appears on no terrain**, so it is never drawn from the open world (a dungeon's pool is chosen on the difficulty configuration instead, [Tools 27]). Picked in the monster form from a grid of every terrain (a check mark on each one chosen), not a search, because there are few terrains. The MCP checks each is a terrain that exists.
 - **`isUnique`**: absent = false. A unique monster (a boss) only ever appears as one, and the game ignores `numberAppearing`. A unique monster is for set encounters only and never in a random encounter pool ([Combat 8]).
 - **`currency`** (owner, 2026-11-27, [Currency 1]): what one of this monster carries, a dice roll per currency (section 8). Optional; absent means none. Humanoids usually carry some; the rat and giant spider don't.
-- **No attributes and no gear.** Loot tables ([Currency 1]) and special abilities come later; treasure in a nest or lair comes from a loot table, not from the monster.
+- **No attributes and no gear.** Special abilities come later. What one monster carries is its loot table (`lootTableId`, section 10), rolled for each one beaten; treasure in a nest or lair comes from a give-loot action on the nest, not from the monster.
 
 A non-combat NPC, such as a townsperson or a friendly gold dragon quest giver, is not a monster: it is a solid **object** with interactions (dialog when bumped).
 
@@ -336,6 +336,8 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 | `HAS_ITEM`     | `itemId`, `amount` |
 | `FLAG_SET`     | `flag`             |
 | `FLAG_NOT_SET` | `flag`             |
+| `ENCOUNTER_BEATEN` | none: this placement's own set encounter has been won (section 10) |
+| `ENCOUNTER_NOT_BEATEN` | none: it hasn't |
 
 - **All of an interaction's conditions must pass.** There is no "or" yet (see Open questions).
 - `HAS_ITEM` only **checks**: the item stays with the player. A reusable password item that several guards ask for uses `HAS_ITEM` alone. A key that is used up pairs it with a `TAKE_ITEM` action.
@@ -429,7 +431,8 @@ type CustomValue =
 	| { type: 'TAKE_ITEM' | 'HAS_ITEM'; itemId?: string; amount?: number }
 	| { type: 'GIVE_ITEM'; items?: GiveEntry[] } // 4.4
 	| { type: 'SPAWN'; defKind?: Kind; defId?: string; quantity?: number; qualifiers?: Qualifiers }
-	| { type: 'SPAWN_MONSTER'; groups?: EncounterGroup[]; showAs?: number; hideSprite?: boolean }
+	| { type: 'SPAWN_MONSTER'; groups?: EncounterGroup[]; showAs?: number; hideSprite?: boolean; keepOnWin?: boolean; fleeText?: string }
+	| { type: 'GIVE_LOOT'; tableId?: string } // section 10
 	| { type: 'REMOVE_OBJECT'; targetUid?: string }
 	| { type: 'GIVE_CURRENCY'; amounts?: Partial<Record<Currency, number>>; target?: 'character' | 'party' } // section 8
 
@@ -442,7 +445,7 @@ interface EncounterGroup {
 **Set encounter (`SPAWN_MONSTER`, [Combat 7]).** A solid object with a `BUMP_INTERACT` interaction carrying this action is a **barrier**: bumping it starts combat against the groups its placement lists. The action is **always custom** (there is no non-custom form, and no checkbox): which monsters, and how many, are decided at placement. It is the static case; random encounters are separate ([Combat 12]).
 - `groups` are the monster groups, each in melee range. A group's `count` is a whole number, 1 or more; blank rolls the def's `numberAppearing`.
 - `showAs` is an index into `groups`: the barrier is drawn with that group's monster (sprite, else glyph) instead of its own def. Absent, or `hideSprite: true` (absent = false, never stored `false`), and it keeps its own look, which is how a surprise encounter is made.
-- A **win** removes the barrier placement. A **flee** leaves it, so bumping it again restarts the fight (the monster's `removalChance` is [Combat 5]). The monsters exist only inside the fight, so nothing else is placed or removed.
+- A **win** removes the barrier placement, unless its value sets `keepOnWin` (absent = false, never stored `false`; section 10), and records the encounter as beaten for that placement. A **flee** leaves it and records nothing, so bumping it again restarts the fight; the value's optional `fleeText` is shown after a flee (the monster's `removalChance` is [Combat 5]). The monsters exist only inside the fight, so nothing else is placed or removed.
 - Like any custom value, every field may be blank; the game skips a `SPAWN_MONSTER` with no groups.
 
 **Remove an object (`REMOVE_OBJECT`, owner, 2026-11-22, [Interactions 14]).** Removes **another** object placement in the same zone (`REMOVE_SELF` is the object itself): a quest giver that clears the trees blocking the way out of the starting zone once the quest item is handed over. Always custom, like `SPAWN_MONSTER`: the def says only "remove an object here", and the placement names the target by its placement **`uid`** (stable when the stack is reordered), one target per action (use the action again for more). Objects only, and only the **top** placement of a cell. The designer picks it by **clicking it on the map**, as for the starting position (a "Choose on map" button in the stack drawer closes the drawer, then reopens it on the original cell), so there is no list to scroll. The target is expected to exist: an unset or missing one is the engine's decision ([Game 5]; working assumption, the action is skipped). A target deleted later leaves a dangling `targetUid` ([Integrity 1]).
@@ -499,6 +502,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `sprites`   | Sprite art (section 1.2)                                 |
 | `zone_specs` | Requests for a generated zone. Tools only; the game never reads them |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
+| `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
 | `events`    | Reserved, unused (kept in case reusable interaction templates are ever saved) |
 
 `maps` is redundant with `zones` and is removed from the allow-list ([Backend 4]).
@@ -566,7 +570,7 @@ type CharacterCurrency = Partial<Record<Currency, number>> // a field left out i
 - **Trade and pool.** Characters can give each other currency. Pooling gathers the whole party's currency onto one chosen character.
 - **No automatic conversion.** Coins stay the type they are. Converting is done at a bank-type place, which is also where the rates are shown to the player. Not built yet.
 - **Monsters** carry currency on the def (`currency`, section 1.3): `Partial<Record<Currency, RandomRoll>>`, the same dice shape as `damage` (`{ gold: { count: 1, die: 4 } }` is 1d4 gold), rolled for each monster beaten. Absent means none. **Winnings are shared** (owner, 2026-11-27): each currency is totalled over the monsters beaten, divided by the number of living party members (a dead character gets no share and isn't counted), and each share is **rounded up**; every living member gets the share, and the total shown is the share times those members (150 silver among 4 is 38 each, shown as 152).
-- **Not designed yet:** loot tables ([Currency 1]), banks, stores and prices in the game.
+- **Loot tables** are section 10. **Not designed yet:** banks, stores and prices in the game.
 
 ## 9. Moving things
 
@@ -605,6 +609,72 @@ Only the top placement moves; what was beneath it stays and is uncovered. The pl
 
 Pushing a thing off a stack, or covering one, is the only effect. Merging item piles at the destination is not designed.
 
+## 10. Loot
+
+_Decided with the owner on 2026-11-28 ([Currency 14]). Not built yet. Names are provisional._
+
+**Principles.** Loot fits its source (a goblin carries a short sword, scraps of armor and a few coins; a rat carries nothing). Not every encounter drops anything. No noise: no heaps of worthless drops. Loot isn't only magic: better quality and materials are loot too, and early on gear to sell matters. The card holds the owner's survey of other games (AD&D, Wizardry 6, Might and Magic 2, Baldur's Gate 2, and what not to do from Diablo).
+
+**Two kinds of document**, both in `loot_tables`, told apart by `kind`:
+
+```ts
+// A named, weighted list: "Magic items" (potions common, a relic at 1).
+interface ItemPool {
+	id: string
+	name: string
+	kind: 'pool'
+	entries: {
+		weight: number // whole number, 1 or more; its odds are weight / total
+		itemId?: string // an item, weapon or armor; exactly one of itemId and poolId
+		poolId?: string // another pool: "any weapon" is one entry
+		amount?: { min: number; max: number } // for an item with a maxQuantity; absent = 1
+		qualifiers?: Qualifiers // weapons and armor; blank = rolled (below)
+	}[]
+}
+
+// What a source drops: coins, and draws from pools.
+interface LootTable {
+	id: string
+	name: string
+	kind: 'loot'
+	currency?: Partial<Record<Currency, { chance?: number; roll: RandomRoll }>> // chance absent = always
+	draws?: {
+		poolId: string
+		chance?: number // whole-number percentage; absent = always
+		count: { min: number; max: number } // how many picks, inclusive
+	}[]
+}
+```
+
+- **A pool may list pools**, so a lich's table can draw from "Magic items", which itself lists "Scrolls" and "Staves". A pool can't contain itself at any depth (the tools refuse a loop).
+- **Counts are a min and a max**, not dice: a stone giant's lair is "Minor magic, 4-8" and "Major magic, 2-3". A goblin lair is "Magic items, 30%, 1-1".
+- **Several draws on one table** give AD&D's "more than one letter": a dragon's hoard is coins plus several draws.
+- **Quality and material** of a weapon or armor that comes up are rolled from the zone's difficulty configuration, unless the entry sets them. The configuration's materials already exist; it gains an optional **`qualityWeights`** (`Partial<Record<Quality, number>>`), so a deadly area gives better-made gear. Without it, quality is rolled evenly, as today.
+- **Jewelry** is armor (ring, neck, earring, brooch) listed in pools like any item. **Gems** are future items, high value to sell and later a crafting material. Magic items, scrolls and potions are future items too; pools for them are added when they exist.
+
+**Individual treasure.** A monster def may name a loot table (`lootTableId`). It is rolled **for each monster beaten**, when the fight is won, and what comes up goes into the give menu after the fight. The monster's own `currency` stays and is shared as section 8 says. Monsters don't use gear yet; this prepares for it (a hobgoblin archer's long bow).
+
+**Lair treasure.** A **give-loot** action (`GIVE_LOOT`, always custom, like `SPAWN_MONSTER`): the placement's value names the table (`{ type: 'GIVE_LOOT', tableId? }`). It rolls when its interaction runs, and everything goes into the give menu, coins included (coin items go to currency there).
+
+**Beaten encounters.** A set encounter can stay after its win and remember it:
+
+- The `SPAWN_MONSTER` value's `keepOnWin` keeps the object (the nest) instead of removing it.
+- A win records that placement's encounter as **beaten** (runtime state per placement `uid`, like interaction counts). A flee records nothing.
+- Conditions `ENCOUNTER_BEATEN` and `ENCOUNTER_NOT_BEATEN` read it for the placement they are on. They carry no name, so two nests from one def never share it (unlike a flag, [Interactions 17]).
+- `fleeText` is shown after a flee, so the player knows the monsters are still there.
+
+**Worked example: a rat's nest.** One object, the barrier, with three `BUMP_INTERACT` interactions (searching comes later, [Milestone 4]); the first whose conditions pass runs:
+
+1. `ENCOUNTER_BEATEN`, `limit: 1`: "The nest is now empty but you found something shiny inside!", then give loot.
+2. `ENCOUNTER_NOT_BEATEN`: "You've disturbed a giant nest of rats!", then the encounter (`keepOnWin`, `fleeText`: "You've fled from the rats, who bare their teeth at you, daring you to trespass on their home.").
+3. No conditions: "The nest is empty."
+
+Fleeing leaves it unbeaten, so the rats must be defeated before the nest can be searched.
+
+**First content.** Pools of what exists: poor jewelry (a copper or iron ring, the old necklace) and weapons of better quality, such as the short sword under the goblin boss.
+
+**Not decided:** farming (procedural dungeons are a later aim, [Procgen 1]), loot that restocks, and selling.
+
 ---
 
 ## Open questions
@@ -617,7 +687,7 @@ Pushing a thing off a stack, or covering one, is the only effect. Merging item p
   - What allowed materials carry (bonuses, penalties, a penalised wooden sword; the lists themselves are settled, [Inventory 14]), the shape of an item instance and where the game stores it ([Inventory 9], [Inventory 17]), and how a placement or `GIVE_ITEM` names a quality or material.
   - What `isQuestItem` enforces in the game ([Inventory 18]).
   - No subcategories and no recursive category logic (decided). Character skills (a "swords" skill covering all swords) come later; AD&D-style specialization is not decided.
-- **Gold and currency.** _Decided 2026-11-27: section 8._ Still open: loot tables, banks and stores ([Currency 1]).
+- **Gold and currency.** _Decided 2026-11-27: section 8._ Loot tables: section 10. Still open: banks and stores ([Currency 1]).
 - **Item use.** What using an item does (a wand casting a spell; thieves' tools used on an NPC to get gold) and how it is described. Probably the same Interaction shape with `on: USE`, with conditions (a pickpocket check against the character's skill percentage) and a limit on uses (99, or 1d100). That is why `ItemDef.interactions` stays. Deferred; not part of the object interactions work.
 - **Portal rules.** `twoWay` exists on the def but is unused for now (section 1.3), and a key requirement is a `HAS_ITEM` condition on the def's `WALK` interaction. Still open: single use, blocking the player, and where those live in the data. Designed with the portals ([Tools: Portals 1]) when the first interior building is built.
 - **Boolean logic and branching in conditions.** Today all conditions must pass (AND). Out of scope for the current milestones, so nothing is implemented:
