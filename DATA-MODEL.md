@@ -637,7 +637,7 @@ interface LootTable {
 	id: string
 	name: string
 	kind: 'loot'
-	currency?: Partial<Record<Currency, { chance?: number; roll: RandomRoll }>> // chance absent = always
+	currency?: Partial<Record<Currency, RandomRoll & { chance?: number }>> // dice, as on a monster; chance absent = always
 	draws?: {
 		poolId: string
 		chance?: number // whole-number percentage; absent = always

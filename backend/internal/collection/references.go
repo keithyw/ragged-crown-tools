@@ -55,6 +55,8 @@ var referenceSources = map[string][]refSource{
 		// SPAWN actions
 		{"items", "interactions.actions.defId"},
 		{"entities", "interactions.actions.defId"},
+		// a line of an item pool ([Currency 15])
+		{"loot_tables", "entries.itemId"},
 	},
 	"entities": {
 		// SPAWN actions
@@ -65,6 +67,12 @@ var referenceSources = map[string][]refSource{
 		// the monster pool of a difficulty configuration ([Tools 27]); equality on
 		// an array field matches any element
 		{"difficulty_configs", "monsterIds"},
+	},
+	// Pools listed by another pool, and pools a loot table draws from
+	// ([Currency 15]). Both live in loot_tables, told apart by kind.
+	"loot_tables": {
+		{"loot_tables", "entries.poolId"},
+		{"loot_tables", "draws.poolId"},
 	},
 	"difficulty_configs": {
 		{"zones", "difficultyId"},

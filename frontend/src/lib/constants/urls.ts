@@ -14,4 +14,6 @@ export const URLS = {
 	ZONE_SPECS: '/zone/specs',
 	ZONE_REVIEW: '/zone/review',
 	ZONE_DIFFICULTY: '/zone/difficulty',
+	LOOT_TABLES: '/loot',
+	LOOT_POOLS: '/loot/pools',
 }

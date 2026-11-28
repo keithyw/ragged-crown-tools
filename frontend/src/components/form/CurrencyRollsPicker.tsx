@@ -12,15 +12,24 @@ import type { Currency, Die } from '@/lib/types'
 import { parseNumberInput } from '@/lib/utils'
 
 // One currency's inputs as they are being typed: either half may be blank.
+// `chance` only with `withChance` (a loot table's coins, [Currency 15]).
 interface RollDraft {
 	count?: number
 	die?: Die
+	chance?: number
 }
 
 type Rolls = Partial<Record<Currency, RollDraft>>
 
 export type CurrencyRollErrors = Partial<
-	Record<Currency, { count?: { message?: string }; die?: unknown }>
+	Record<
+		Currency,
+		{
+			count?: { message?: string }
+			die?: unknown
+			chance?: { message?: string }
+		}
+	>
 >
 
 interface CurrencyRollsPickerProps {
@@ -28,6 +37,7 @@ interface CurrencyRollsPickerProps {
 	value: Rolls
 	onChange: (next: Rolls) => void
 	errors?: CurrencyRollErrors
+	withChance?: boolean // also ask how often it drops (blank = always)
 }
 
 const nameOf = (c: Currency) => c.charAt(0).toUpperCase() + c.slice(1)
@@ -40,6 +50,7 @@ export const CurrencyRollsPicker = ({
 	value,
 	onChange,
 	errors,
+	withChance = false,
 }: CurrencyRollsPickerProps) => {
 	const [selected, setSelected] = useState<Currency | ''>('')
 	const roll = selected ? value[selected] : undefined
@@ -47,6 +58,7 @@ export const CurrencyRollsPicker = ({
 	const set = (currency: Currency, patch: RollDraft) => {
 		const next = { ...value }
 		const merged = { ...next[currency], ...patch }
+		// A chance alone means nothing, so it goes with the dice.
 		if (merged.count === undefined && merged.die === undefined) {
 			delete next[currency]
 		} else {
@@ -67,7 +79,7 @@ export const CurrencyRollsPicker = ({
 							actionType={selected === c ? 'edit' : 'neutral'}
 							onClick={() => setSelected(c)}
 						>
-							{`${value[c]!.count}d${value[c]!.die ?? '?'} ${c}`}
+							{`${value[c]!.count}d${value[c]!.die ?? '?'} ${c}${value[c]!.chance !== undefined ? ` (${value[c]!.chance}%)` : ''}`}
 						</Button>
 					))}
 				</div>
@@ -105,6 +117,22 @@ export const CurrencyRollsPicker = ({
 						selectedValue={roll?.die ?? ''}
 						onSelect={(v) => set(selected, { die: v as Die })}
 					/>
+					{withChance && (
+						<TextInput
+							id={`currency-${selected}-chance`}
+							label='Chance % (blank = always)'
+							type='number'
+							inputWidth='sm'
+							min={0}
+							max={100}
+							step={1}
+							value={roll?.chance ?? ''}
+							onChange={(e) => {
+								const n = parseNumberInput(e.target.value)
+								set(selected, { chance: Number.isNaN(n) ? undefined : n })
+							}}
+						/>
+					)}
 					<div className='mb-4'>
 						<Button
 							type='button'
@@ -125,7 +153,7 @@ export const CurrencyRollsPicker = ({
 				return (
 					<InputErrorMessage
 						key={c}
-						errorMessage={`${nameOf(c)}: ${e.die ? 'choose a die' : e.count?.message}`}
+						errorMessage={`${nameOf(c)}: ${e.die ? 'choose a die' : (e.count?.message ?? e.chance?.message)}`}
 					/>
 				)
 			})}

@@ -24,6 +24,13 @@ import {
 	spritePixelsToText,
 } from '../../frontend/src/lib/utils/sprite'
 import { difficultyConfigSchema } from '../../frontend/src/schemas/difficultyConfigSchema'
+import {
+	itemPoolSchema,
+	lootDocSchema,
+	lootTableSchema,
+} from '../../frontend/src/schemas/lootSchema'
+import type { PoolEntry } from '../../frontend/src/lib/types/loot'
+import { poolGraph, reaches } from '../../frontend/src/lib/utils/loot'
 import { spriteSchema } from '../../frontend/src/schemas/spriteSchema'
 import { zoneSchema } from '../../frontend/src/schemas/zoneSchema'
 import { zoneSpecSchema } from '../../frontend/src/schemas/zoneSpecSchema'
@@ -47,6 +54,7 @@ const COLLECTIONS = [
 	'sprites',
 	'zone_specs',
 	'difficulty_configs',
+	'loot_tables',
 	'events',
 ] as const
 
@@ -568,9 +576,11 @@ function validate(
 				? zoneSpecSchema
 				: collection === 'difficulty_configs'
 					? difficultyConfigSchema
-					: allowed
-						? defSchema
-						: zoneSchema
+					: collection === 'loot_tables'
+						? lootDocSchema
+						: allowed
+							? defSchema
+							: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -623,9 +633,13 @@ function validate(
 				? [zoneSpecSchema.shape, 'a zone spec']
 				: collection === 'difficulty_configs'
 					? [difficultyConfigSchema.shape, 'a difficulty configuration']
-					: collection === 'zones'
-						? [zoneSchema.shape, 'a zone']
-						: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+					: collection === 'loot_tables'
+						? (data.kind as string) === 'pool'
+							? [itemPoolSchema.shape, 'an item pool']
+							: [lootTableSchema.shape, 'a loot table']
+						: collection === 'zones'
+							? [zoneSchema.shape, 'a zone']
+							: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -896,6 +910,69 @@ async function checkMonsterPool(collection: string, doc: unknown) {
 	}
 }
 
+// Item pools and loot tables ([Currency 15]), as the forms' pickers guarantee:
+// an entry's itemId is an item, weapon or armor, with qualifiers that suit it
+// and an amount only if it piles; every poolId is a pool; and a pool never
+// contains itself at any depth. `selfId` is the pool being replaced (a new one
+// can't be listed by anything yet).
+async function checkLoot(collection: string, doc: unknown, selfId?: string) {
+	if (collection !== 'loot_tables') return
+	const { entries, draws } = doc as {
+		entries?: PoolEntry[]
+		draws?: { poolId: string }[]
+	}
+	const stored: {
+		_id: string
+		id?: string
+		kind?: string
+		entries?: PoolEntry[]
+	}[] = await (await apiGet('/collection/loot_tables')).json()
+	const byId = new Map(stored.map((d) => [d._id, d]))
+	const graph = poolGraph(stored)
+	const problems: string[] = []
+
+	const checkPool = (poolId: string, at: string) => {
+		const pool = byId.get(poolId)
+		if (!pool) {
+			problems.push(`- ${at}: no pool with _id '${poolId}'`)
+		} else if (pool.kind !== 'pool') {
+			problems.push(
+				`- ${at}: '${pool.id ?? poolId}' is a loot table, not a pool`,
+			)
+		} else if (selfId && reaches(graph, poolId, selfId)) {
+			problems.push(
+				`- ${at}: '${pool.id ?? poolId}' ${poolId === selfId ? 'is this pool' : 'lists this pool'}, so this pool would contain itself`,
+			)
+		}
+	}
+
+	await Promise.all(
+		(entries ?? []).map(async (e, i) => {
+			if (e.poolId) checkPool(e.poolId, `entries.${i}.poolId`)
+			if (!e.itemId) return
+			const item = await lookup('items', e.itemId)
+			if (!item) {
+				problems.push(`- entries.${i}.itemId: no item with _id '${e.itemId}'`)
+				return
+			}
+			if (e.amount && item.maxQuantity === undefined) {
+				problems.push(
+					`- entries.${i}.amount: '${item.id ?? e.itemId}' has no maxQuantity, so it is always one`,
+				)
+			}
+			if (e.qualifiers) {
+				const why = qualifierProblem(item, e.qualifiers)
+				if (why) problems.push(`- entries.${i}.qualifiers: ${why}`)
+			}
+		}),
+	)
+	draws?.forEach((d, i) => checkPool(d.poolId, `draws.${i}.poolId`))
+	if (problems.length > 0) {
+		problems.sort()
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
+	}
+}
+
 // A zone's placements must point at real defs of the kind they say: the
 // `defId` of every placement, contents included, as the builder's pickers
 // guarantee; and no def directly on top of itself in a stack. Not covered: a portal's destination zone, a placement's own
@@ -1154,6 +1231,7 @@ server.registerTool(
 			await checkReferences(data)
 			await checkDifficulty(collection, data)
 			await checkMonsterPool(collection, data)
+			await checkLoot(collection, data)
 			await checkZonePlacements(collection, data)
 			const res = await apiPost(`/collection/${collection}`, data)
 			return ok(
@@ -1223,6 +1301,7 @@ server.registerTool(
 			await checkReferences(data)
 			await checkDifficulty(collection, data)
 			await checkMonsterPool(collection, data)
+			await checkLoot(collection, data, _id)
 			await checkZonePlacements(collection, data)
 			const res = await apiPut(`/collection/${collection}/${_id}`, data)
 			return ok(

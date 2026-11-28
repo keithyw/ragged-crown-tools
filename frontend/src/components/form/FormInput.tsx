@@ -173,7 +173,9 @@ export const FormInput = <
 					)}
 				/>
 			)
+		// lootCoins: a loot table's coins, each with a chance ([Currency 15]).
 		case 'currencyRolls':
+		case 'lootCoins':
 			if (!control) {
 				console.error('Control is required')
 				return null
@@ -190,6 +192,7 @@ export const FormInput = <
 							value={cf.value ?? {}}
 							onChange={cf.onChange}
 							errors={fieldState.error as CurrencyRollErrors | undefined}
+							withChance={field.type === 'lootCoins'}
 						/>
 					)}
 				/>

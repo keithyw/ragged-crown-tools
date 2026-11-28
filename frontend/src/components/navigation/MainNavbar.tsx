@@ -13,6 +13,7 @@ const NAV_LINKS: NavLinkItem[] = [
 	{ label: 'Portal Definitions', href: URLS.PORTAL_DEFINITIONS },
 	{ label: 'Monster Definitions', href: URLS.MONSTER_DEFINITIONS },
 	{ label: 'Sprites', href: URLS.SPRITES },
+	{ label: 'Loot', href: URLS.LOOT_TABLES },
 	{ label: 'Test', href: URLS.TEST },
 	{ label: 'Zone', href: URLS.ZONE },
 ]

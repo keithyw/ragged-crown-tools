@@ -18,6 +18,20 @@ export function handleFormErrors<T extends FormFields>(
 				string,
 				string[] | string
 			>
+			// The Go API answers {"error": "..."}, plus "field" when one field is
+			// to blame, such as a duplicate id or terrain code (409). The rest
+			// of this function reads the field-keyed shape of the older backend
+			// this was ported from.
+			const { error, field } = backendErrors
+			if (typeof error === 'string') {
+				setError(
+					typeof field === 'string' ? (field as Path<T>) : 'root.serverError',
+					{ type: 'server', message: error },
+				)
+				toast.error(error)
+				return
+			}
+
 			let toastMessage: string | null = null
 
 			if (backendErrors.non_field_errors) {

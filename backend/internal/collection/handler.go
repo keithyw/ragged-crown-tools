@@ -3,6 +3,7 @@ package collection
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -36,7 +37,16 @@ func (h *CollectionHandler) fail(w http.ResponseWriter, err error, op, collName 
 	case errors.Is(err, ErrNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "document not found"})
 	case errors.Is(err, ErrDuplicate):
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "a document with that id already exists"})
+		// "field" names the clashing field, so a form can mark it.
+		var dup *DuplicateError
+		if errors.As(err, &dup) && dup.Field != "" {
+			writeJSON(w, http.StatusConflict, map[string]string{
+				"error": fmt.Sprintf("a document with that %s already exists", dup.Field),
+				"field": dup.Field,
+			})
+			return
+		}
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "a document with that value already exists"})
 	case errors.Is(err, ErrInvalidQuery):
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 	default:

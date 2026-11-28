@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -19,6 +20,27 @@ var (
 	// Bad list query params; the message says which one.
 	ErrInvalidQuery = errors.New("invalid query")
 )
+
+// DuplicateError is ErrDuplicate with the field whose unique index refused the
+// write: "id", or a terrain's "code" (ARCHITECTURE.md 6.3). Field is empty when
+// Mongo's message doesn't name it.
+type DuplicateError struct {
+	Field string
+}
+
+func (e *DuplicateError) Error() string { return "duplicate key: " + e.Field }
+func (e *DuplicateError) Unwrap() error { return ErrDuplicate }
+
+// Mongo's duplicate key message ends with the key that clashed:
+// `... index: id_unique dup key: { id: "GOLD" }`.
+var dupKeyField = regexp.MustCompile(`dup key: \{ ?"?([A-Za-z0-9_.]+)"?\s*:`)
+
+func duplicateError(err error) *DuplicateError {
+	if m := dupKeyField.FindStringSubmatch(err.Error()); m != nil {
+		return &DuplicateError{Field: m[1]}
+	}
+	return &DuplicateError{}
+}
 
 type Repository interface {
 	Create(ctx context.Context, colName string, doc bson.M) (bson.M, error)
@@ -53,7 +75,7 @@ func (r *repository) Create(ctx context.Context, collName string, doc bson.M) (b
 	res, err := coll.InsertOne(ctx, doc)
 	if err != nil {
 		if mongo.IsDuplicateKeyError(err) {
-			return nil, fmt.Errorf("%w: %s", ErrDuplicate, collName)
+			return nil, duplicateError(err)
 		}
 		return nil, fmt.Errorf("create in %s: %w", collName, err)
 	}
@@ -129,7 +151,7 @@ func (r *repository) Replace(ctx context.Context, collName, id string, doc bson.
 		return nil, ErrNotFound
 	}
 	if mongo.IsDuplicateKeyError(err) {
-		return nil, ErrDuplicate
+		return nil, duplicateError(err)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("replace %s in %s: %w", id, collName, err)
