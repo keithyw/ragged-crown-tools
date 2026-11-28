@@ -1,6 +1,6 @@
 // Loot (DATA-MODEL.md 10, Trello [Currency 14], [Currency 15]). Item pools and
-// loot tables, both in `loot_tables`, told apart by `kind`. Tools only for now
-// (not in shared.ts); the game gets them when it rolls them ([Currency 18]).
+// loot tables, both in `loot_tables`, told apart by `kind`. Shared with the
+// game (listed in shared.ts), which rolls them ([Currency 18]): types only.
 
 import type { RandomRoll } from './core'
 import type { Currency } from './currency'

@@ -13,9 +13,9 @@ interface QualityWeightsPickerProps {
 	onChange: (next: Weights) => void
 }
 
-// How often each quality comes up in rolled loot (DATA-MODEL.md 10): one
-// weight per quality. All blank means every quality is equally likely; once
-// any is set, a blank one is never rolled.
+// How often each quality comes up when the zone rolls a weapon or armor
+// (DATA-MODEL.md 10): one weight per quality. All blank means the game's
+// standard odds; once any is set, a blank one is never rolled.
 export const QualityWeightsPicker = ({
 	label,
 	value,

@@ -39,7 +39,7 @@ export const fields: FormField<DifficultyConfigFormData>[] = [
 	{
 		name: 'qualityWeights',
 		label:
-			'Quality odds for rolled loot (weights; all blank = equally likely, otherwise a blank one never comes up)',
+			'Quality odds for rolled weapons and armor (weights; all blank = the standard odds, otherwise a blank one never comes up)',
 		type: 'qualityWeights',
 	},
 	{

@@ -98,7 +98,7 @@ export const difficultyConfigSchema = z.object({
 		weapon: groupTables(WEAPON_GROUP_INFO, 'weapon'),
 		armor: groupTables(ARMOR_GROUP_INFO, 'armor'),
 	}),
-	// None filled in is stored as absent: every quality equally likely.
+	// None filled in is stored as absent: the game's standard odds.
 	qualityWeights: z
 		.partialRecord(
 			z.enum(QUALITIES),
