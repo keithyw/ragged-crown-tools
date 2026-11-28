@@ -1,7 +1,11 @@
 import { z } from 'zod'
 // Relative, and not the barrels, on purpose: the MCP runs schema files through
 // tsx, which can't resolve a runtime `@/` import (ARCHITECTURE.md 6.1).
-import { ARMOR_GROUP_INFO, WEAPON_GROUP_INFO } from '../lib/constants/gear'
+import {
+	ARMOR_GROUP_INFO,
+	QUALITIES,
+	WEAPON_GROUP_INFO,
+} from '../lib/constants/gear'
 import type { DifficultyConfig } from '../lib/types/difficulty'
 
 // A table over one material list. Keys of `chances` and the default must be
@@ -94,6 +98,17 @@ export const difficultyConfigSchema = z.object({
 		weapon: groupTables(WEAPON_GROUP_INFO, 'weapon'),
 		armor: groupTables(ARMOR_GROUP_INFO, 'armor'),
 	}),
+	// None filled in is stored as absent: every quality equally likely.
+	qualityWeights: z
+		.partialRecord(
+			z.enum(QUALITIES),
+			z
+				.number({ error: 'Weight must be a number' })
+				.int('Weight must be a whole number')
+				.min(0, 'Weight cannot be negative'),
+		)
+		.transform((v) => (Object.keys(v).length > 0 ? v : undefined))
+		.optional(),
 }) satisfies z.ZodType<DifficultyConfig>
 
 export type DifficultyConfigFormData = z.infer<typeof difficultyConfigSchema>

@@ -8,4 +8,5 @@ export const defaultValues: DifficultyConfigFormData = {
 	monsterIds: [],
 	description: '',
 	materials: { weapon: {}, armor: {} },
+	qualityWeights: {},
 }

@@ -94,6 +94,9 @@ export interface MonsterDef extends BaseDef {
 	isUnique?: boolean // absent = false. Only ever one; numberAppearing is ignored
 	// What one of them carries, dice per currency; absent = none (DATA-MODEL.md 8)
 	currency?: Partial<Record<Currency, RandomRoll>>
+	// Its individual treasure: a loot table's _id, rolled for each one beaten
+	// (DATA-MODEL.md 10); absent = none
+	lootTableId?: string
 }
 
 // Always walkable; the destination is set per placement. Stored in entities.

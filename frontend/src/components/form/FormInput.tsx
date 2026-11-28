@@ -12,7 +12,9 @@ import {
 	ColorPicker,
 	CurrencyRollsPicker,
 	InputErrorMessage,
+	LootTablePicker,
 	MonsterPoolPicker,
+	QualityWeightsPicker,
 	SelectDropdown,
 	SpritePicker,
 	SwitchInput,
@@ -148,6 +150,57 @@ export const FormInput = <
 								onChange={cf.onChange}
 							/>
 							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'lootTable':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<LootTablePicker
+								id={inputProps.id}
+								label={field.label}
+								value={cf.value as string | undefined}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'qualityWeights':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf, fieldState }) => (
+						<>
+							<QualityWeightsPicker
+								label={field.label}
+								value={cf.value ?? {}}
+								onChange={cf.onChange}
+							/>
+							{/* Its errors sit under each quality. */}
+							{Object.entries(fieldState.error ?? {}).map(([q, e]) =>
+								e && typeof e === 'object' && 'message' in e ? (
+									<InputErrorMessage
+										key={q}
+										errorMessage={`${q}: ${String(e.message)}`}
+									/>
+								) : null,
+							)}
 						</>
 					)}
 				/>

@@ -57,6 +57,7 @@ const EditMonsterDefinitionPage = () => {
 				numberAppearing: m.numberAppearing,
 				isUnique: m.isUnique ?? false,
 				currency: m.currency,
+				lootTableId: m.lootTableId,
 			}),
 			[],
 		),

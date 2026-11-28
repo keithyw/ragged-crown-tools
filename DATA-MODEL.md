@@ -345,7 +345,7 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 
 ### 4.4 Initial actions
 
-`SHOW_DIALOG`, `GIVE_ITEM { items }` (a list, below; `target` in section 8), `TAKE_ITEM`, `GIVE_CURRENCY` (always custom, section 8), `SET_FLAG`, `SPAWN { defKind, defId, quantity?, qualifiers? }` (adds to this cell's stack at runtime), `SPAWN_MONSTER` (a barrier's set encounter, below), `RANDOM_ENCOUNTER` (a random encounter space, below), `REMOVE_SELF`, `REMOVE_OBJECT` (removes another object in the zone, below), `TELEPORT { destination }`, `PLAY_SOUND`, `MODIFY_ATTRIBUTE`.
+`SHOW_DIALOG`, `GIVE_ITEM { items }` (a list, below; `target` in section 8), `TAKE_ITEM`, `GIVE_CURRENCY` (always custom, section 8), `GIVE_LOOT` (always custom, section 10), `SET_FLAG`, `SPAWN { defKind, defId, quantity?, qualifiers? }` (adds to this cell's stack at runtime), `SPAWN_MONSTER` (a barrier's set encounter, below), `RANDOM_ENCOUNTER` (a random encounter space, below), `REMOVE_SELF`, `REMOVE_OBJECT` (removes another object in the zone, below), `TELEPORT { destination }`, `PLAY_SOUND`, `MODIFY_ATTRIBUTE`.
 
 The engine implements them incrementally ([Game 2]). Fields not listed here are decided when each type is written.
 
@@ -421,6 +421,7 @@ An action's (or condition's) value can be left for each placement to fill in, so
 { type: 'SPAWN_MONSTER'; custom: true; slot: string } // always custom, see below
 { type: 'REMOVE_OBJECT'; custom: true; slot: string } // always custom, see below
 { type: 'GIVE_CURRENCY'; custom: true; slot: string } // always custom, section 8
+{ type: 'GIVE_LOOT'; custom: true; slot: string } // always custom, section 10
 ```
 
 A placement fills the slots in with `customValues`, keyed by `slot`:
@@ -611,7 +612,7 @@ Pushing a thing off a stack, or covering one, is the only effect. Merging item p
 
 ## 10. Loot
 
-_Decided with the owner on 2026-11-28 ([Currency 14]). Not built yet. Names are provisional._
+_Decided with the owner on 2026-11-28 ([Currency 14]). Built in the tools: pools and tables ([Currency 15]), a monster's table, `GIVE_LOOT` and `qualityWeights` ([Currency 16]). Not built yet: beaten encounters ([Currency 17]) and the game's rolls ([Currency 18]). Names are provisional._
 
 **Principles.** Loot fits its source (a goblin carries a short sword, scraps of armor and a few coins; a rat carries nothing). Not every encounter drops anything. No noise: no heaps of worthless drops. Loot isn't only magic: better quality and materials are loot too, and early on gear to sell matters. The card holds the owner's survey of other games (AD&D, Wizardry 6, Might and Magic 2, Baldur's Gate 2, and what not to do from Diablo).
 
@@ -649,7 +650,7 @@ interface LootTable {
 - **A pool may list pools**, so a lich's table can draw from "Magic items", which itself lists "Scrolls" and "Staves". A pool can't contain itself at any depth (the tools refuse a loop).
 - **Counts are a min and a max**, not dice: a stone giant's lair is "Minor magic, 4-8" and "Major magic, 2-3". A goblin lair is "Magic items, 30%, 1-1".
 - **Several draws on one table** give AD&D's "more than one letter": a dragon's hoard is coins plus several draws.
-- **Quality and material** of a weapon or armor that comes up are rolled from the zone's difficulty configuration, unless the entry sets them. The configuration's materials already exist; it gains an optional **`qualityWeights`** (`Partial<Record<Quality, number>>`), so a deadly area gives better-made gear. Without it, quality is rolled evenly, as today.
+- **Quality and material** of a weapon or armor that comes up are rolled from the zone's difficulty configuration, unless the entry sets them. The configuration's materials already exist; it gains an optional **`qualityWeights`** (`Partial<Record<Quality, number>>`), so a deadly area gives better-made gear: a whole-number weight per quality, 0 or more, odds weight / total. Once any is set, a quality left out is never rolled. Without it, quality is rolled evenly, as today.
 - **Jewelry** is armor (ring, neck, earring, brooch) listed in pools like any item. **Gems** are future items, high value to sell and later a crafting material. Magic items, scrolls and potions are future items too; pools for them are added when they exist.
 
 **Individual treasure.** A monster def may name a loot table (`lootTableId`). It is rolled **for each monster beaten**, when the fight is won, and what comes up goes into the give menu after the fight. The monster's own `currency` stays and is shared as section 8 says. Monsters don't use gear yet; this prepares for it (a hobgoblin archer's long bow).

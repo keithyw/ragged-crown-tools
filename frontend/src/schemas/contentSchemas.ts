@@ -284,6 +284,20 @@ const giveCurrencySchema = z
 		slot: a.slot ?? crypto.randomUUID(),
 	}))
 
+// Rolls a loot table (DATA-MODEL.md 10): always custom, the table is picked on
+// the placement.
+const giveLootSchema = z
+	.object({
+		type: z.literal('GIVE_LOOT'),
+		custom: z.literal(true).optional(),
+		slot: z.string().min(1).optional(),
+	})
+	.transform((a): Extract<Action, { type: 'GIVE_LOOT' }> => ({
+		type: a.type,
+		custom: true as const,
+		slot: a.slot ?? crypto.randomUUID(),
+	}))
+
 export const characterStatSchema = z.enum([
 	'strength',
 	'dexterity',
@@ -406,6 +420,7 @@ export const actionSchema = z.discriminatedUnion('type', [
 	giveItemSchema,
 	itemActionSchema('TAKE_ITEM'),
 	giveCurrencySchema,
+	giveLootSchema,
 	z.object({ type: z.literal('SET_FLAG'), flag: z.string().min(1) }),
 	spawnSchema,
 	spawnMonsterSchema,
@@ -594,6 +609,11 @@ export const monsterDefSchema = baseDefSchema.extend({
 		.partialRecord(z.enum(CURRENCIES), randomRollSchema)
 		.transform((v) => (Object.keys(v).length > 0 ? v : undefined))
 		.optional(),
+	// None chosen is stored as absent. The MCP checks it is a loot table.
+	lootTableId: z
+		.string()
+		.transform((v) => v || undefined)
+		.optional(),
 }) satisfies z.ZodType<MonsterDef>
 
 export const portalDefSchema = baseDefSchema.extend({
@@ -644,6 +664,10 @@ export const customValueSchema = z.union([
 	z.object({
 		type: z.literal('REMOVE_OBJECT'),
 		targetUid: z.string().min(1).optional(),
+	}),
+	z.object({
+		type: z.literal('GIVE_LOOT'),
+		tableId: z.string().min(1).optional(),
 	}),
 	z.object({
 		type: z.literal('RANDOM_ENCOUNTER'),

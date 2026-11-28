@@ -85,6 +85,9 @@ export type Action =
 	// Pays the player ([Currency 6]). Always custom: which currencies, how much
 	// of each and who receives are filled in per placement.
 	| { type: 'GIVE_CURRENCY'; custom: true; slot: string }
+	// Rolls a loot table into the give menu (a lair's treasure, DATA-MODEL.md
+	// 10). Always custom: the table is picked per placement.
+	| { type: 'GIVE_LOOT'; custom: true; slot: string }
 	| { type: 'REMOVE_SELF' }
 	| { type: 'TELEPORT'; destination: Destination }
 	| { type: 'PLAY_SOUND'; sound: string }

@@ -274,6 +274,15 @@ export const ACTION_TYPES: ActionTypeConfig[] = [
 		summary: () => 'give currency (set per placement)',
 	},
 	{
+		// Always set per placement: the table is picked on the placement
+		// (DATA-MODEL.md 10).
+		type: 'GIVE_LOOT',
+		label: 'Give loot from a table (set per placement)',
+		fields: [],
+		blank: () => ({ type: 'GIVE_LOOT', custom: true }) as Action,
+		summary: () => 'give loot (table set per placement)',
+	},
+	{
 		type: 'REMOVE_SELF',
 		label: 'Remove this object',
 		fields: [],

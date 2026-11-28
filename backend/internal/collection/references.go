@@ -73,6 +73,9 @@ var referenceSources = map[string][]refSource{
 	"loot_tables": {
 		{"loot_tables", "entries.poolId"},
 		{"loot_tables", "draws.poolId"},
+		// a monster's individual treasure; a GIVE_LOOT on a placement is found
+		// by the placement scan
+		{"monsters", "lootTableId"},
 	},
 	"difficulty_configs": {
 		{"zones", "difficultyId"},
@@ -112,6 +115,8 @@ var placedTargets = map[string]bool{
 	"items":    true,
 	"entities": true,
 	"zones":    true,
+	// GIVE_LOOT custom values name a table (DATA-MODEL.md 10)
+	"loot_tables": true,
 }
 
 // containsID reports whether the string id appears anywhere inside v, however

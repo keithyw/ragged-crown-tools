@@ -62,6 +62,10 @@ export type CustomValue =
 			targetUid?: string // the uid of an object placement in this zone
 	  }
 	| {
+			type: 'GIVE_LOOT'
+			tableId?: string // a loot table's _id (loot_tables, kind 'loot')
+	  }
+	| {
 			type: 'RANDOM_ENCOUNTER'
 			repeatable?: boolean // absent = false: the space is gone after its roll
 	  }

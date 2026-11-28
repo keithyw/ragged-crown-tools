@@ -129,6 +129,11 @@ export const fields: FormField<MonsterDefinitionFormData>[] = [
 		type: 'currencyRolls',
 	},
 	{
+		name: 'lootTableId',
+		label: 'Loot table (rolled for each one beaten)',
+		type: 'lootTable',
+	},
+	{
 		name: 'description',
 		label: 'Description',
 		placeholder: 'Enter Description',

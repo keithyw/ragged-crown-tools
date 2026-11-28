@@ -36,6 +36,7 @@ const EditDifficultyConfigPage = () => {
 				monsterIds: c.monsterIds ?? [],
 				description: c.description ?? '',
 				materials: c.materials,
+				qualityWeights: c.qualityWeights ?? {},
 			}),
 			[],
 		),

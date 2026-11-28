@@ -738,6 +738,7 @@ async function checkReferences(doc: unknown) {
 		kind?: string
 		spriteId?: string
 		terrainIds?: string[]
+		lootTableId?: string
 		interactions?: { conditions?: Loose[]; actions: Loose[] }[]
 	}
 	if (!def.kind || !(def.kind in COLLECTION_BY_KIND)) return
@@ -777,6 +778,17 @@ async function checkReferences(doc: unknown) {
 			kind: 'terrain',
 		})
 	})
+	// A monster's individual treasure (DATA-MODEL.md 10): a loot table, not a
+	// pool.
+	if (def.lootTableId) {
+		refs.push({
+			path: 'lootTableId',
+			collection: 'loot_tables',
+			_id: def.lootTableId,
+			what: 'loot table',
+			kind: 'loot',
+		})
+	}
 	def.interactions?.forEach((it, i) => {
 		it.conditions?.forEach((c, j) => {
 			if (c.type === 'HAS_ITEM' && c.itemId) {
@@ -997,6 +1009,19 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 		)
 		return monsterIds.has(_id)
 	}
+	// Loaded on first use: only GIVE_LOOT values name loot tables.
+	let lootKinds: Map<string, string | undefined> | undefined
+	const lootKind = async (_id: string) => {
+		lootKinds ??= new Map(
+			(
+				(await (await apiGet('/collection/loot_tables')).json()) as {
+					_id: string
+					kind?: string
+				}[]
+			).map((t) => [t._id, t.kind]),
+		)
+		return lootKinds.get(_id)
+	}
 	// A REMOVE_OBJECT value names an object placement on the map by its uid.
 	const onMap = new Map<string, Loose2>()
 	for (const stack of Object.values(placements)) {
@@ -1036,6 +1061,15 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 					} else if (t.defKind !== 'object') {
 						problems.push(
 							`- ${at}.customValues.${slot}.targetUid: the placement is a ${t.defKind}, only an object can be removed`,
+						)
+					}
+				}
+				// A lair's treasure names a loot table (DATA-MODEL.md 10).
+				if (v.type === 'GIVE_LOOT' && v.tableId) {
+					const kind = await lootKind(v.tableId)
+					if (kind !== 'loot') {
+						problems.push(
+							`- ${at}.customValues.${slot}.tableId: ${kind ? `'${v.tableId}' is an item pool, not a loot table` : `no loot table with _id '${v.tableId}'`}`,
 						)
 					}
 				}
@@ -1090,6 +1124,7 @@ type Loose2 = {
 		{
 			type?: string
 			targetUid?: string
+			tableId?: string
 			itemId?: string
 			defId?: string
 			qualifiers?: Loose['qualifiers']

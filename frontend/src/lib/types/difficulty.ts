@@ -7,6 +7,7 @@
 import type {
 	ArmorGroup,
 	ArmorMaterial,
+	Quality,
 	WeaponGroup,
 	WeaponMaterial,
 } from './gear'
@@ -43,4 +44,8 @@ export interface DifficultyConfig {
 		weapon: Partial<Record<WeaponGroup, MaterialTable<WeaponMaterial>>>
 		armor: Partial<Record<ArmorGroup, MaterialTable<ArmorMaterial>>>
 	}
+	// How often each quality comes up when rolled weapons and armor drop as
+	// loot (DATA-MODEL.md 10). A weight is a whole number, 0 or more; a quality
+	// left out is never rolled. Absent = every quality equally likely.
+	qualityWeights?: Partial<Record<Quality, number>>
 }

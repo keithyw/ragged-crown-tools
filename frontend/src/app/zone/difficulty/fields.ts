@@ -37,6 +37,12 @@ export const fields: FormField<DifficultyConfigFormData>[] = [
 		type: 'monsters',
 	},
 	{
+		name: 'qualityWeights',
+		label:
+			'Quality odds for rolled loot (weights; all blank = equally likely, otherwise a blank one never comes up)',
+		type: 'qualityWeights',
+	},
+	{
 		name: 'description',
 		label: 'Description',
 		type: 'textarea',

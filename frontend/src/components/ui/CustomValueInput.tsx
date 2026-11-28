@@ -5,6 +5,7 @@ import {
 	CheckboxInput,
 	GiveItemList,
 	ItemCombobox,
+	LootTablePicker,
 	QualifierPicker,
 	SelectDropdown,
 	TextareaInput,
@@ -284,6 +285,19 @@ export const CustomValueInput = ({
 						onSelect={(v) => onChange(make(amounts, v === 'party'))}
 					/>
 				</div>
+			)
+		}
+		case 'GIVE_LOOT': {
+			const tableId = value?.type === 'GIVE_LOOT' ? value.tableId : undefined
+			return (
+				<LootTablePicker
+					id={id}
+					label={slotLabel(slot)}
+					value={tableId}
+					onChange={(t) =>
+						onChange({ type: 'GIVE_LOOT', ...(t && { tableId: t }) })
+					}
+				/>
 			)
 		}
 		case 'REMOVE_OBJECT': {
