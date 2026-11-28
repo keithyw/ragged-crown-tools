@@ -10,6 +10,11 @@ export type Condition =
 	| { type: 'HAS_ITEM'; custom: true; slot: string }
 	| { type: 'FLAG_SET'; flag: string }
 	| { type: 'FLAG_NOT_SET'; flag: string }
+	// Whether this placement's own set encounter (SPAWN_MONSTER) has been won
+	// (DATA-MODEL.md 10). No name: the mark is per placement uid, so two nests
+	// from one def never share it.
+	| { type: 'ENCOUNTER_BEATEN' }
+	| { type: 'ENCOUNTER_NOT_BEATEN' }
 
 // The numeric stats of a character that MODIFY_ATTRIBUTE can change
 // (DATA-MODEL.md 4.4). Mirrors the game's PlayerCharacter, plus xp, which the

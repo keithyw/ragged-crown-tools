@@ -74,6 +74,10 @@ export type CustomValue =
 			groups?: EncounterGroup[]
 			showAs?: number // index into groups: whose sprite the barrier shows
 			hideSprite?: boolean // absent = false; the barrier keeps its own look
+			// absent = false: a win removes the barrier. True keeps it (a nest
+			// to search afterwards, DATA-MODEL.md 10).
+			keepOnWin?: boolean
+			fleeText?: string // shown after a flee, so the player knows they're still there
 	  }
 
 export interface MoveResult {

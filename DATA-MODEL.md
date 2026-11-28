@@ -612,7 +612,7 @@ Pushing a thing off a stack, or covering one, is the only effect. Merging item p
 
 ## 10. Loot
 
-_Decided with the owner on 2026-11-28 ([Currency 14]). Built in the tools: pools and tables ([Currency 15]), a monster's table, `GIVE_LOOT` and `qualityWeights` ([Currency 16]). Not built yet: beaten encounters ([Currency 17]) and the game's rolls ([Currency 18]). Names are provisional._
+_Decided with the owner on 2026-11-28 ([Currency 14]). Built in the tools: pools and tables ([Currency 15]), a monster's table, `GIVE_LOOT` and `qualityWeights` ([Currency 16]). Beaten encounters, both repos ([Currency 17]): a kept barrier never wanders off after a flee (its `removalChance` isn't rolled), since the monsters are at home. Not built yet: the game's rolls ([Currency 18]). Names are provisional._
 
 **Principles.** Loot fits its source (a goblin carries a short sword, scraps of armor and a few coins; a rat carries nothing). Not every encounter drops anything. No noise: no heaps of worthless drops. Loot isn't only magic: better quality and materials are loot too, and early on gear to sell matters. The card holds the owner's survey of other games (AD&D, Wizardry 6, Might and Magic 2, Baldur's Gate 2, and what not to do from Diablo).
 

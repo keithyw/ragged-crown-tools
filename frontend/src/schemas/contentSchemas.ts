@@ -144,6 +144,8 @@ export const conditionSchema = z.discriminatedUnion('type', [
 	hasItemSchema,
 	z.object({ type: z.literal('FLAG_SET'), flag: z.string().min(1) }),
 	z.object({ type: z.literal('FLAG_NOT_SET'), flag: z.string().min(1) }),
+	z.object({ type: z.literal('ENCOUNTER_BEATEN') }),
+	z.object({ type: z.literal('ENCOUNTER_NOT_BEATEN') }),
 ]) satisfies z.ZodType<Condition>
 
 // A custom action leaves its value to each placement, so it is not validated
@@ -680,6 +682,8 @@ export const customValueSchema = z.union([
 			.optional(),
 		showAs: z.number().int().min(0).optional(),
 		hideSprite: z.boolean().optional(),
+		keepOnWin: z.boolean().optional(),
+		fleeText: z.string().optional(),
 	}),
 ]) satisfies z.ZodType<CustomValue>
 

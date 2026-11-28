@@ -348,18 +348,26 @@ export const CustomValueInput = ({
 		case 'SPAWN_MONSTER': {
 			const current = value?.type === 'SPAWN_MONSTER' ? value : undefined
 			const groups = current?.groups ?? []
-			// An empty list, an unset "show as" and a false checkbox are not stored.
-			const make = (next: {
+			// An empty list, an unset "show as", a false checkbox and blank text
+			// are not stored. What a call leaves out is kept from the current value.
+			const make = (patch: {
 				groups?: EncounterGroup[]
 				showAs?: number
 				hideSprite?: boolean
-			}): CustomValue => ({
-				type: 'SPAWN_MONSTER',
-				...(next.groups?.length && { groups: next.groups }),
-				...(next.groups?.length &&
-					next.showAs !== undefined && { showAs: next.showAs }),
-				...(next.hideSprite && { hideSprite: true }),
-			})
+				keepOnWin?: boolean
+				fleeText?: string
+			}): CustomValue => {
+				const next = { ...current, ...patch }
+				return {
+					type: 'SPAWN_MONSTER',
+					...(next.groups?.length && { groups: next.groups }),
+					...(next.groups?.length &&
+						next.showAs !== undefined && { showAs: next.showAs }),
+					...(next.hideSprite && { hideSprite: true }),
+					...(next.keepOnWin && { keepOnWin: true }),
+					...(next.fleeText && { fleeText: next.fleeText }),
+				}
+			}
 			const nameOf = (defId: string) =>
 				monsters.find((m) => m._id === defId)?.name ?? '(missing)'
 			const setGroups = (next: EncounterGroup[], showAs = current?.showAs) =>
@@ -477,6 +485,19 @@ export const CustomValueInput = ({
 								}),
 							)
 						}
+					/>
+					<CheckboxInput
+						id={`${id}-keep`}
+						label='Keep the object after a win (a nest to search afterwards)'
+						checked={!!current?.keepOnWin}
+						onChange={(e) => onChange(make({ keepOnWin: e.target.checked }))}
+					/>
+					<TextareaInput
+						id={`${id}-flee`}
+						label='After a flee (blank = nothing extra)'
+						rows={2}
+						value={current?.fleeText ?? ''}
+						onChange={(e) => onChange(make({ fleeText: e.target.value }))}
 					/>
 				</div>
 			)

@@ -323,6 +323,19 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 		],
 		blank: () => ({ type: 'HAS_ITEM', itemId: '', amount: 1 }),
 	},
+	{
+		// This placement's own set encounter (DATA-MODEL.md 10).
+		type: 'ENCOUNTER_BEATEN',
+		label: "This placement's encounter is beaten",
+		fields: [],
+		blank: () => ({ type: 'ENCOUNTER_BEATEN' }),
+	},
+	{
+		type: 'ENCOUNTER_NOT_BEATEN',
+		label: "This placement's encounter is not beaten",
+		fields: [],
+		blank: () => ({ type: 'ENCOUNTER_NOT_BEATEN' }),
+	},
 ]
 
 export const summarizeAction = (
@@ -345,6 +358,10 @@ export const summarizeCondition = (
 			return `flag "${condition.flag}" is set`
 		case 'FLAG_NOT_SET':
 			return `flag "${condition.flag}" is not set`
+		case 'ENCOUNTER_BEATEN':
+			return 'its encounter is beaten'
+		case 'ENCOUNTER_NOT_BEATEN':
+			return 'its encounter is not beaten'
 	}
 }
 
