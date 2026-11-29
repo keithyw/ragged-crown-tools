@@ -746,7 +746,7 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 
 ## 12. Statuses
 
-_Decided with the owner on 2026-11-29 ([Status 1], epic [Status 2]). Not built yet ([Status 3]). Names are provisional._
+_Decided with the owner on 2026-11-29 ([Status 1], epic [Status 2]). Built in the game ([Status 3]). Names are provisional._
 
 A status is a condition on a character. They are **runtime state** in the game, never authored data. Monsters don't fall asleep or unconscious.
 
@@ -783,7 +783,7 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
 ### 12.3 Unconscious
 
 - When an **attack** would take a character to 0 hp or less, they roll the awaken chance: success leaves them unconscious at 0 hp, failure kills them. Other damage kills as before.
-- An unconscious character takes no turn and does nothing, in a fight or on the map: they add no strength to a push and receive no items or coins from a fight.
+- An unconscious character takes no turn and does nothing, in a fight or on the map: they can't open or get things, add no strength to a push, and receive no items or coins from a fight (the give menu refuses them).
 - They **can be targeted**, at maximum damage, and **any hit kills them**.
 - **Any healing** removes the status. A full rest restores 1 hp and removes it.
 - The end of an encounter doesn't remove it.
