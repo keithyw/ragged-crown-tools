@@ -676,6 +676,21 @@ Fleeing leaves it unbeaten, so the rats must be defeated before the nest can be 
 
 **Not decided:** farming (procedural dungeons are a later aim, [Procgen 1]), loot that restocks, and selling.
 
+## 11. Time
+
+_Decided with the owner on 2026-11-28 ([Time 2], epic [Time 1]). Names are provisional._
+
+The game is time based: there is a set time before the end game, so time is a resource the party spends. The deadline itself is far off and not designed; this section is only the clock.
+
+- **One action is 1 minute.** A move is the model, and every other action on the map costs the same: get, open, talk, move an object, search and so on. A refused action (bumping a wall) costs a minute too. It is the same on every terrain: `moveCost` doesn't change it.
+- **A day is 24 hours; a year is 365 days.**
+- **A new game starts on day 1**, at the start of the day.
+- **Free:** entering a portal or crossing into another zone costs no time.
+- **Combat costs time**; how much is not decided ([Time 4]).
+- **A rest is 8 hours**, as a standard ([Time 5]).
+- **The player sees the time as a day count**, in a section above the event log, as in The Magic Candle. More (hours, a date) can go there later ([Time 3]).
+- **Runtime state**, like the inventory (section 7): the clock is the game's, never zone data, and saving it waits for saved games.
+
 ---
 
 ## Open questions
