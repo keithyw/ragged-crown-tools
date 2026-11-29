@@ -63,9 +63,9 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 
 | Kind       | Collection  | Kind-specific fields                                                                 |
 | ---------- | ----------- | ------------------------------------------------------------------------------------ |
-| `terrain`  | `tile_defs` | Today's `TileDef` fields minus the glyph and `isConsumable`: `moveCost`, `isWalkable?`, `encounterRate?`, `code?` (tools only, below) |
-| `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9), `isRestable?` (section 11.1) |
-| `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `isCurrency?` (section 8), `isFood?` (section 11.1), `container?`, `interactions?` (reserved for item use, deferred). `category` is deferred |
+| `terrain`  | `tile_defs` | Today's `TileDef` fields minus the glyph and `isConsumable`: `moveCost`, `isWalkable?`, `encounterRate?`, `code?` (tools only, below), `blocksView?` (section 13) |
+| `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9), `isRestable?` (section 11.1), `light?`, `blocksView?` (section 13) |
+| `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `isCurrency?` (section 8), `isFood?` (section 11.1), `container?`, `interactions?` (item use, section 14). `light?`, `litSpriteId?` (section 13). `category` is deferred |
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
 | `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
@@ -183,6 +183,7 @@ interface Zone {
 	difficultyId: string // a difficulty configuration's _id (below)
 	randomEncounters?: 'none' | 'terrain' | 'config' // absent = none, section 2.5
 	canRest?: boolean // absent = true; only `false` is stored (section 11.1)
+	isDark?: boolean // absent = false; only light shows (section 13)
 	startingPosition?: Position
 	terrain: string[][] // terrain def _ids, indexed [y][x]
 	placements?: Record<CellKey, Placement[]>
@@ -227,6 +228,7 @@ interface ZoneSpec {
 	difficultyId: string // a difficulty configuration's _id, as on a zone
 	randomEncounters?: 'none' | 'terrain' | 'config' // as on a zone; absent = none (section 2.5)
 	canRest?: boolean // as on a zone (section 11.1)
+	isDark?: boolean // as on a zone (section 13)
 	description: string // a pseudo prompt: the general idea of the zone
 	status: 'pending' | 'processed' // defaults to pending
 }
@@ -292,7 +294,7 @@ The same def can't go directly on top of itself, whatever its kind: the builder 
 
 ## 4. Interactions
 
-**Interactions belong to objects and spaces** (NPCs and chests included): on the def, and for the custom part on a placement. Portals are spaces and carry them too (section 1.3). Terrain has none. Items have none on the map (bumping one picks it up). Special **item use** is a separate design, deferred (see Open questions).
+**Interactions belong to objects and spaces** (NPCs and chests included): on the def, and for the custom part on a placement. Portals are spaces and carry them too (section 1.3). Terrain has none. Items have none on the map (bumping one picks it up). **Using an item** from the inventory is section 14.
 
 `ActionPayload` is retired. Its replacement (names _provisional_):
 
@@ -794,6 +796,72 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
 - **Game over** when every member is dead or unconscious. A party that is all asleep fights on.
 - A party with sleepers or unconscious members **can flee**; nothing happens to them.
 
+## 13. Light and darkness
+
+_Decided with the owner on 2026-11-29 ([Game 29]). Not built yet. Names are provisional._
+
+Darkness is **only in the game**: the tools never darken a zone the designer is working on. Plain darkness affects only what is drawn. Special monsters or kinds of darkness may come later.
+
+| Where                   | Field         | Type                                                           | Notes                                   |
+| ----------------------- | ------------- | -------------------------------------------------------------- | --------------------------------------- |
+| zone (and spec)         | `isDark`      | `boolean?`                                                     | Underground, or indoors with no lights. |
+| terrain and object defs | `blocksView`  | `boolean?`                                                     | Blocks sight and light.                 |
+| object def              | `light`       | `{ radius: number }?`                                          | A fixed light.                          |
+| item def (`item` only)  | `light`       | `{ radius: number; minutes: number; isRefillable?: boolean }?` | A carried light.                        |
+| item def (`item` only)  | `litSpriteId` | `string?`                                                      | The sprite while it is lit.             |
+
+Flags are absent = false and never stored `false`.
+
+### 13.1 What the party sees
+
+- A light is a **square**: radius `n` covers `2n + 1` cells each way.
+- With no light the radius is **1** (3x3). An average **torch is 3**, an average **lantern 4**. The radius is the total, not an addition to the base.
+- Several lights don't add up; the strongest counts.
+- In a dark zone, cells outside the light are **hidden**. Nothing is remembered, and there is no mini map (maybe if zones grow to something like 32x32).
+- Outdoor darkness waits for night, which isn't designed.
+
+### 13.2 Sight
+
+- `blocksView` marks **tall solid things**: walls, bookshelves, trees, waterfalls, mountains. A cell blocks if its terrain does, or anything in its stack.
+- A cell that blocks is **itself seen**; what is behind it isn't.
+- It applies **in lit zones too**, and light doesn't pass through it.
+
+### 13.3 Fixed lights
+
+- An object def with `light` gives light (fireplaces, cauldrons). There is no separate flag, so a flag and a radius can't disagree. It never runs out.
+- In a dark zone a fixed light is seen only if **its radius reaches the party**: the party is within it with nothing blocking the way. Then the light and the cells it lights are seen, where line of sight allows. The party's own light doesn't stretch that reach: a fireplace lighting 6 cells isn't seen from 14 away.
+
+### 13.4 Carried lights
+
+- A light is **lit by using** an item (section 14). Lighting needs no free hand.
+- Being lit, and the minutes left, are **runtime state** on the inventory entry. A lit light can be traded, and keeps its state.
+- It **shines only while held in a hand** by a character who isn't incapacitated, so otherwise it has to be traded to someone who can hold it. It takes one hand: with a weapon or a shield, never with a two-handed weapon.
+- It **burns every minute** of game time, fights and rests included, holding its full radius until the time runs out. It **can't be put out**.
+- Burnt out, a light that isn't refillable (a torch) is **removed**; a refillable one (a lantern) is left empty.
+- A lit light that is **dropped is gone**.
+- Average ones: torch `{ radius: 3, minutes: 30 }`, lantern `{ radius: 4, minutes: 60, isRefillable: true }`. Better ones may come later.
+
+## 14. Using items
+
+_Decided with the owner on 2026-11-29 ([Interactions 19], [Game 29]). Not built yet. Names are provisional. Using things on the map is separate and not designed ([Game 32])._
+
+- A character **(u)ses** an item in their own pack, from the character sheet.
+- An item is usable when its def has an interaction **`on: USE`** in `interactions`. The shape is an object's (section 4), with optional conditions and one or more actions; the trigger isn't something the designer picks. `HAS_ITEM` and `TAKE_ITEM` read **the user's own pack**.
+- Only a character who isn't incapacitated can use an item ([Status 4] may change that).
+- Using costs **a minute**.
+- **In a fight** items will be usable too, through a combat option that is its own later work ([Combat 28]).
+
+| Action                        | What it does                                                                                                                                          | First item |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `LIGHT` (new)                 | Lights the item being used, from its `light`.                                                                                                         | Torch      |
+| `REFILL_LIGHT` (new)          | The player picks a refillable light in the same pack; it is lit with its full minutes. On a lit one the time goes back to the maximum, never past it. | Oil flask  |
+| `MODIFY_ATTRIBUTE` (existing) | The player picks who. Starter bandages are `hp` +8.                                                                                                   | Bandage    |
+
+- **Backing out** of picking a light or a character uses nothing.
+- **Bandages** work on anyone injured. They bring an unconscious character round, do nothing for the dead, and aren't used up on someone at full hp.
+- **Using up** is `numberOfUses`: oil and bandages have 1, so each use takes one from the pile. A torch has none: it goes when it burns out.
+- **Later:** a first aid skill that increases bandage healing and may need better materials.
+
 ## Open questions
 
 - **Sprite details.** Still open: what "published" means and how the game receives sprites ([Sprite 8], [Sprite 9], [Game 6]); whether defs may pick unpublished sprites (the pickers offer every sprite of the right category today; [Sprite 8]); what happens to defs when their sprite is deleted (the glyph backfills; see [Integrity 1]); the palette and size for portraits ([Sprite 2]).
@@ -805,7 +873,7 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
   - What `isQuestItem` enforces in the game ([Inventory 18]).
   - No subcategories and no recursive category logic (decided). Character skills (a "swords" skill covering all swords) come later; AD&D-style specialization is not decided.
 - **Gold and currency.** _Decided 2026-11-27: section 8._ Loot tables: section 10. Still open: banks and stores ([Currency 1]).
-- **Item use.** What using an item does (a wand casting a spell; thieves' tools used on an NPC to get gold) and how it is described. Probably the same Interaction shape with `on: USE`, with conditions (a pickpocket check against the character's skill percentage) and a limit on uses (99, or 1d100). That is why `ItemDef.interactions` stays. Deferred; not part of the object interactions work.
+- **Item use.** Using an item from the inventory is settled (section 14). Still open: using things on the map ([Game 32]), what a wand does and how its charges are spent, skill checks as conditions (thieves' tools), and use by an incapacitated character ([Status 4]).
 - **Portal rules.** `twoWay` exists on the def but is unused for now (section 1.3), and a key requirement is a `HAS_ITEM` condition on the def's `WALK` interaction. Still open: single use, blocking the player, and where those live in the data. Designed with the portals ([Tools: Portals 1]) when the first interior building is built.
 - **Boolean logic and branching in conditions.** Today all conditions must pass (AND). Out of scope for the current milestones, so nothing is implemented:
   - **NOT is the first operator wanted**, as a general operator rather than a negated twin per condition (`FLAG_NOT_SET` is the only twin so far, and a `NOT_HAS_ITEM` would be the next). Use cases so far: a quest giver that only offers the quest to a player who does **not** carry the quest item; a reminder dialog that stops once a quest flag is set; a guard who only admits someone not carrying a weapon. When it is designed, decide what happens to `FLAG_NOT_SET` (kept, or replaced by NOT around `FLAG_SET`). Tracked by [Interactions 9].
