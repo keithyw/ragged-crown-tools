@@ -688,7 +688,7 @@ The game is time based: there is a set time before the end game, so time is a re
 - **A day is 24 hours; a year is 365 days.**
 - **A new game starts on day 1**, at the start of the day.
 - **Free:** entering a portal or crossing into another zone costs no time.
-- **Combat costs time**; how much is not decided ([Time 4]).
+- **A combat round is 1 minute**, as in AD&D, so a longer fight takes longer (owner, 2026-11-28, [Time 4]). It is on top of the minute for the step or bump that started the fight. Fleeing costs nothing (today the party can only flee before the first round), and neither does handing out loot afterwards. Not built yet ([Time 14]).
 - **A rest is 8 hours**, as a standard ([Time 5]).
 - **The player sees the time as a day count**, in a section above the event log, as in The Magic Candle. More (hours, a date) can go there later ([Time 3]).
 - **Runtime state**, like the inventory (section 7): the clock is the game's, never zone data, and saving it waits for saved games.
