@@ -64,7 +64,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | Kind       | Collection  | Kind-specific fields                                                                 |
 | ---------- | ----------- | ------------------------------------------------------------------------------------ |
 | `terrain`  | `tile_defs` | Today's `TileDef` fields minus the glyph and `isConsumable`: `moveCost`, `isWalkable?`, `encounterRate?`, `code?` (tools only, below) |
-| `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9) |
+| `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9), `isRestable?` (section 11.1) |
 | `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `isCurrency?` (section 8), `container?`, `interactions?` (reserved for item use, deferred). `category` is deferred |
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
@@ -182,6 +182,7 @@ interface Zone {
 	dimensions?: { width: number; height: number }
 	difficultyId: string // a difficulty configuration's _id (below)
 	randomEncounters?: 'none' | 'terrain' | 'config' // absent = none, section 2.5
+	canRest?: boolean // absent = true; only `false` is stored (section 11.1)
 	startingPosition?: Position
 	terrain: string[][] // terrain def _ids, indexed [y][x]
 	placements?: Record<CellKey, Placement[]>
@@ -225,6 +226,7 @@ interface ZoneSpec {
 	height: number // 1 to 16; the form defaults to 16
 	difficultyId: string // a difficulty configuration's _id, as on a zone
 	randomEncounters?: 'none' | 'terrain' | 'config' // as on a zone; absent = none (section 2.5)
+	canRest?: boolean // as on a zone (section 11.1)
 	description: string // a pseudo prompt: the general idea of the zone
 	status: 'pending' | 'processed' // defaults to pending
 }
@@ -690,6 +692,27 @@ The game is time based: there is a set time before the end game, so time is a re
 - **A rest is 8 hours**, as a standard ([Time 5]).
 - **The player sees the time as a day count**, in a section above the event log, as in The Magic Candle. More (hours, a date) can go there later ([Time 3]).
 - **Runtime state**, like the inventory (section 7): the clock is the game's, never zone data, and saving it waits for saved games.
+
+### 11.1 Resting
+
+_Decided with the owner on 2026-11-28 ([Time 5]). Not built yet: [Time 6] (tools), [Time 7] (game)._
+
+The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
+
+**Where.** The party may rest if the zone allows it **or** it is standing on a restable bed. Anywhere else, `R` is refused with a message.
+
+| Field        | On                | Type     | Notes                                                                                             |
+| ------------ | ----------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `canRest`    | zone (and spec)   | boolean? | **Absent = true.** Only `false` is stored, so the designer has to say when a zone disallows rest. |
+| `isRestable` | object def        | boolean? | A bed the party can rest in. Absent = false, never stored `false`.                                |
+
+- `canRest` is the exception to the usual flag rule (absent = false), because most zones allow resting: outdoor zones do, towns don't.
+- **A restable bed works even in a zone that disallows rest.** The party rests **on the bed's cell**, so a bed is a space (`isSolid: false`).
+- **The bed must be clear.** With anything lying on top of it, it doesn't count until that is moved off (`M`, or `G` for an item), so only the zone's own rule applies. Invisible objects don't count, as when moving things (section 9).
+- **A decorative bed is a separate def** without the flag. The flag is on the def, not the placement.
+- A bed is not used with (u)se: resting on one is the same `R` as anywhere else.
+- **How much a rest heals** is not decided ([Time 8]). **Random encounters can interrupt a rest**; the rule is not decided ([Time 9]).
+- **Later:** inns (a store, not designed), a rest flag on terrain, being thrown out of someone else's bed (needs NPCs with schedules), and a sprite of the party asleep.
 
 ---
 
