@@ -695,7 +695,7 @@ The game is time based: there is a set time before the end game, so time is a re
 
 ### 11.1 Resting
 
-_Decided with the owner on 2026-11-28 ([Time 5]). Healing and food decided the same day ([Time 8]). Built: the zone and bed flags ([Time 6]) and the game's `R` with healing ([Time 7]). Interruptions decided too ([Time 9]) and built ([Time 13]). Food: the tools mark it ([Time 11]); the game doesn't use it up yet ([Time 12])._
+_Decided with the owner on 2026-11-28 ([Time 5]). Healing and food decided the same day ([Time 8]). Built: the zone and bed flags ([Time 6]) and the game's `R` with healing ([Time 7]). Interruptions decided too ([Time 9]) and built ([Time 13]). Food: the tools mark it ([Time 11]) and the game uses it up ([Time 12])._
 
 The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 
@@ -724,10 +724,11 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 **Food** (owner, 2026-11-28; [Time 11], [Time 12]).
 
 - **Food only matters away from a bed.** A bed means a proper establishment, where the party gets fed.
-- Resting anywhere else (camping outdoors, or in a dungeon) **uses up a food item** from the party's inventory.
+- Resting anywhere else (camping outdoors, or in a dungeon) **uses up one food item per rest, for the whole party**.
+- **Without food the party can't rest** there: only a bed (or, later, an inn) needs none.
 - An item is marked as food with **`isFood`** (`ItemDef` only; absent = false, never stored `false`).
 - **Drinks are not food** (ale, wine). Drinking will be something else, with its own effects (such as an inebriated debuff); not designed.
-- Leaning: the player **picks** from a list of the food in the whole party's inventory, so the food chosen can later affect how well the party rests.
+- The player **picks** it from a list of the food in the whole party's inventory (dead members' packs included), so the food chosen can later affect how well the party rests. Cancelling costs no time.
 - **Food quality** is out of scope for now. Inn quality and other factors come later too.
 - The food is used **when the rest starts**. If the rest is interrupted, it is lost for good.
 
