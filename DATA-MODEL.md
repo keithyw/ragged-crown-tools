@@ -695,7 +695,7 @@ The game is time based: there is a set time before the end game, so time is a re
 
 ### 11.1 Resting
 
-_Decided with the owner on 2026-11-28 ([Time 5]). Healing and food decided the same day ([Time 8]). Built: the zone and bed flags ([Time 6]) and the game's `R` with healing ([Time 7]). Not built yet: food ([Time 11], [Time 12])._
+_Decided with the owner on 2026-11-28 ([Time 5]). Healing and food decided the same day ([Time 8]). Built: the zone and bed flags ([Time 6]) and the game's `R` with healing ([Time 7]). Interruptions decided too ([Time 9]) and built ([Time 13]). Not built yet: food ([Time 11], [Time 12])._
 
 The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 
@@ -711,7 +711,8 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 - **The bed must be clear.** With anything lying on top of it, it doesn't count until that is moved off (`M`, or `G` for an item), so only the zone's own rule applies. Invisible objects don't count, as when moving things (section 9).
 - **A decorative bed is a separate def** without the flag. The flag is on the def, not the placement.
 - A bed is not used with (u)se: resting on one is the same `R` as anywhere else.
-- **Random encounters can interrupt a rest**; the rule is not decided ([Time 9]).
+- **Random encounters can interrupt a rest** away from a bed (below).
+- **Later:** inns (a store, not designed), a rest flag on terrain, being thrown out of someone else's bed (needs NPCs with schedules), and a sprite of the party asleep.
 
 **Healing** (owner, 2026-11-28, [Time 8]).
 
@@ -727,7 +728,16 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 - Items need a flag saying they are food (`isFood` or `isEdible`, not settled).
 - Leaning: the player **picks** from a list of the food in the whole party's inventory, so the food chosen can later affect how well the party rests.
 - **Food quality** is out of scope for now. Inn quality and other factors come later too.
-- **Later:** inns (a store, not designed), a rest flag on terrain, being thrown out of someone else's bed (needs NPCs with schedules), and a sprite of the party asleep.
+- The food is used **when the rest starts**. If the rest is interrupted, it is lost for good.
+
+**Interruptions** (owner, 2026-11-28, [Time 9]).
+
+- **A bed is safe:** a rest on a restable bed is never interrupted, whatever the zone's encounters. A covered bed doesn't count as a bed, here as elsewhere.
+- Anywhere else, the rest uses the **zone's random encounter setting** (section 2.5): `terrain` rolls the `encounterRate` of the terrain the party is on, `config` the difficulty configuration's `encounterChance`, and `none` never rolls. Nothing else changes the chance.
+- It is rolled **once per hour**, for each of the 8 hours. As on a step, a zone that can't produce an encounter produces none.
+- On a success the rest ends there: **only the hours up to then pass** (an encounter in hour 3 means 3 hours) and the fight starts.
+- **No healing.** The rest doesn't resume after the fight, won or fled: the player presses `R` again, using more food.
+- Whether characters start that fight asleep or unconscious waits for the statuses design ([Status 1]).
 
 ---
 
