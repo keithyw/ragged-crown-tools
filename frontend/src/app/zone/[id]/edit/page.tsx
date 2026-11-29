@@ -65,12 +65,13 @@ const EditZonePage = () => {
 			onSave={async (edited) => {
 				// PUT replaces the whole document, so start from the loaded one and
 				// overwrite only what the builder owns. edgeExits, the review state
-				// and any other fields survive. placements is sent explicitly: a plain
-				// spread can't remove a key the builder left out.
+				// and any other fields survive. placements and canRest are sent
+				// explicitly: a plain spread can't remove a key the builder left out.
 				await collectionService.put<ReviewedZone>('zones', zone._id, {
 					...zone,
 					...edited,
 					placements: edited.placements,
+					canRest: edited.canRest,
 				})
 				toast.success('Zone updated')
 				router.push(URLS.ZONE)

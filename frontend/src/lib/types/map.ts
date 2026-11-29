@@ -96,6 +96,7 @@ export interface Zone {
 	dimensions?: { width: number; height: number }
 	difficultyId: string // a difficulty configuration's _id; it holds the level ([Tools 26])
 	randomEncounters?: RandomEncounters // absent = none ([Tools 29])
+	canRest?: boolean // absent = true; only false is stored (DATA-MODEL.md 11.1)
 	startingPosition?: Position
 	terrain: string[][] // terrain def _ids, indexed [y][x]
 	placements?: Partial<Record<CellKey, Placement[]>> // each cell bottom to top

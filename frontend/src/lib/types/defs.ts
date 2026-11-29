@@ -49,6 +49,8 @@ export interface ObjectDef extends BaseDef {
 	isMoveable?: boolean // the party can push it
 	isStackable?: boolean // things may be pushed on top of it
 	weight?: number // as on an item; required when isMoveable
+	// A bed the party can rest in (DATA-MODEL.md 11.1). A space; absent = false.
+	isRestable?: boolean
 	moveCost?: number // spaces only; defaults to 1
 	numberOfUses?: number // absent = unlimited
 	container?: ContainerSpec

@@ -22,6 +22,12 @@ const zoneBaseSchema = z.object({
 	difficultyId: z.string().min(1, 'Pick a difficulty'),
 	// Absent reads as 'none' ([Tools 29]).
 	randomEncounters: z.enum(RANDOM_ENCOUNTERS).optional(),
+	// Resting is allowed unless this says no, so only false is stored ([Time 6]).
+	// Typed as a boolean so the form keeps a plain checkbox.
+	canRest: z
+		.boolean()
+		.transform((v) => (v === false ? false : undefined) as boolean | undefined)
+		.optional(),
 	// Tile _ids, indexed [y][x]
 	terrain: z
 		.array(z.array(z.string().min(1)).min(1))
@@ -87,6 +93,7 @@ export const zoneDetailsSchema = zoneBaseSchema.pick({
 	name: true,
 	difficultyId: true,
 	randomEncounters: true,
+	canRest: true,
 })
 
 export type ZoneDetailsFormData = z.infer<typeof zoneDetailsSchema>

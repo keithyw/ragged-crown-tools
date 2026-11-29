@@ -50,6 +50,11 @@ export const fields: FormField<ObjectDefinitionFormData>[] = [
 		inputAttrs: { min: 0, step: 0.01 },
 	},
 	{
+		name: 'isRestable',
+		label: 'Restable (a bed the party can rest in; a space)',
+		type: 'checkbox',
+	},
+	{
 		name: 'moveCost',
 		label: 'Move Cost (spaces only)',
 		type: 'number',

@@ -695,7 +695,7 @@ The game is time based: there is a set time before the end game, so time is a re
 
 ### 11.1 Resting
 
-_Decided with the owner on 2026-11-28 ([Time 5]). Not built yet: [Time 6] (tools), [Time 7] (game)._
+_Decided with the owner on 2026-11-28 ([Time 5]). Built in the tools: the zone and bed flags ([Time 6]). Not built yet: the game's command ([Time 7])._
 
 The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 

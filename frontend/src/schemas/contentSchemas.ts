@@ -497,6 +497,10 @@ export const objectDefSchema = baseDefSchema.extend({
 		.boolean()
 		.optional()
 		.transform((v) => (v || undefined) as boolean | undefined),
+	isRestable: z
+		.boolean()
+		.optional()
+		.transform((v) => (v || undefined) as boolean | undefined),
 	// An item's weight rules; whether one is required depends on isMoveable,
 	// which the form and the MCP check (moveWeightProblem).
 	weight: z

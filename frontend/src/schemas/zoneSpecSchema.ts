@@ -27,6 +27,11 @@ export const zoneSpecSchema = z.object({
 	difficultyId: z.string().min(1, 'Pick a difficulty'),
 	// A spec for a town asks for 'none' ([Tools 29]).
 	randomEncounters: z.enum(RANDOM_ENCOUNTERS).default('none'),
+	// As on a zone: only false is stored ([Time 6]).
+	canRest: z
+		.boolean()
+		.transform((v) => (v === false ? false : undefined) as boolean | undefined)
+		.optional(),
 	description: z.string().trim().min(1, 'Description is required'),
 	status: z.enum(ZONE_SPEC_STATUSES).default('pending'),
 }) satisfies z.ZodType<ZoneSpec>

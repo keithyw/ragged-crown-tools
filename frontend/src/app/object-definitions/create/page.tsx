@@ -27,6 +27,7 @@ const CreateObjectDefinitionPage = () => {
 			isInvisible: false,
 			isMoveable: false,
 			isStackable: false,
+			isRestable: false,
 			moveCost: 1,
 			container: { capacity: 0, maxDepth: 0 },
 			description: '',

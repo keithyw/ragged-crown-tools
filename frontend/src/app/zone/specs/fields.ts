@@ -54,6 +54,11 @@ export const fields: FormField<ZoneSpecFormData>[] = [
 		})),
 	},
 	{
+		name: 'canRest',
+		label: 'Resting allowed (off for a town)',
+		type: 'checkbox',
+	},
+	{
 		name: 'description',
 		label: 'Description',
 		required: true,

@@ -29,4 +29,9 @@ export const detailFields: FormField<ZoneDetailsFormData>[] = [
 			label: RANDOM_ENCOUNTER_LABELS[v],
 		})),
 	},
+	{
+		name: 'canRest',
+		label: 'Resting allowed (off for a town)',
+		type: 'checkbox',
+	},
 ]

@@ -19,6 +19,7 @@ const defaultValues: ZoneSpecFormData = {
 	height: MAX_ZONE_SIZE,
 	difficultyId: '',
 	randomEncounters: 'none',
+	canRest: true,
 	description: '',
 	status: 'pending', // not a visible field, but submitted with the form
 }

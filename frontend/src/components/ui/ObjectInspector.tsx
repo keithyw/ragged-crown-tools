@@ -19,6 +19,7 @@ export const ObjectInspector = ({
 		...(object.isInvisible ? [{ key: 'Invisible', val: 'Yes' }] : []),
 		...(object.isMoveable ? [{ key: 'Moveable', val: 'Yes' }] : []),
 		...(object.isStackable ? [{ key: 'Stackable', val: 'Yes' }] : []),
+		...(object.isRestable ? [{ key: 'Restable', val: 'Yes' }] : []),
 		...(object.weight !== undefined
 			? [{ key: 'Weight', val: String(object.weight) }]
 			: []),
