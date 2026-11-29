@@ -719,7 +719,7 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 - A rest restores every living character to **full hp**, for now. This will change: resting will probably scale with hp or level, but the calculation isn't designed.
 - **Spell points recover too**, but that isn't built yet.
 - **The dead get nothing** until they are raised or resurrected.
-- Incapacitated characters can be awakened. Nothing incapacitates a character yet, so this is out of scope.
+- An unconscious character gets 1 hp instead and comes round (section 12).
 
 **Food** (owner, 2026-11-28; [Time 11], [Time 12]).
 
@@ -740,9 +740,59 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 - On a success the rest ends there: **only the hours up to then pass** (an encounter in hour 3 means 3 hours) and the fight starts.
 - So there is **at most one encounter per rest**.
 - **No healing.** The rest doesn't resume after the fight, won or fled: the player presses `R` again, using more food.
-- Whether characters start that fight asleep or unconscious waits for the statuses design ([Status 1]).
+- The characters may start that fight **asleep** (section 12).
 
 ---
+
+## 12. Statuses
+
+_Decided with the owner on 2026-11-29 ([Status 1], epic [Status 2]). Not built yet ([Status 3]). Names are provisional._
+
+A status is a condition on a character. They are **runtime state** in the game, never authored data. Monsters don't fall asleep or unconscious.
+
+| Status        | Cause                                        | Ends                                                               | Fight XP | Fight loot |
+| ------------- | -------------------------------------------- | ------------------------------------------------------------------ | -------- | ---------- |
+| `asleep`      | An interrupted rest (11.1)                   | A re-roll, a hit, the end of the encounter, a full rest            | yes      | yes        |
+| `unconscious` | An attack that would take them to 0 hp       | Healing, a full rest (to 1 hp). Later, a spell. Never on their own | yes      | no         |
+| `dead`        | 0 hp                                         | Raising or resurrection (not built)                                | no       | no         |
+
+"Loot" is items and coins.
+
+### 12.1 The awaken chance
+
+A percentage by **speed**, with the same steps as the game's `SCORE_BONUS` table (speed also drives initiative). The numbers are starting guesses.
+
+| Speed  | 1-3 | 4-6 | 7-11 | 12-14 | 15-16 | 17 | 18+ |
+| ------ | --- | --- | ---- | ----- | ----- | -- | --- |
+| Chance | 40  | 50  | 60   | 70    | 80    | 90 | 100 |
+
+It is used twice: to **wake up**, and to **fall unconscious instead of dying**. Higher is better in both.
+
+Speed was picked over dexterity, which a later alertness skill may use, and constitution, wanted for something like being inebriated.
+
+### 12.2 Asleep
+
+- When a rest is interrupted, each living, conscious character rolls the awaken chance; those who fail stay asleep.
+- A sleeper takes no turn, and rolls again at the start of each later round.
+- A sleeper **can be targeted**, and the attack does **maximum damage** (every die at its highest, plus any bonuses). The target's defense still applies.
+- **A hit wakes them.** They act from the next round.
+- **Everyone asleep wakes when the encounter ends**, won or fled.
+- A full rest wakes them and gives the normal benefits.
+- Later: other ways to wake the party (spell, item, skill).
+
+### 12.3 Unconscious
+
+- When an **attack** would take a character to 0 hp or less, they roll the awaken chance: success leaves them unconscious at 0 hp, failure kills them. Other damage kills as before.
+- An unconscious character takes no turn and does nothing, in a fight or on the map: they add no strength to a push and receive no items or coins from a fight.
+- They **can be targeted**, at maximum damage, and **any hit kills them**.
+- **Any healing** removes the status. A full rest restores 1 hp and removes it.
+- The end of an encounter doesn't remove it.
+- Later: other things may knock a character out (such as a special mace).
+
+### 12.4 The party
+
+- **Game over** when every member is dead or unconscious. A party that is all asleep fights on.
+- A party with sleepers or unconscious members **can flee**; nothing happens to them.
 
 ## Open questions
 
