@@ -736,6 +736,7 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 - Anywhere else, the rest uses the **zone's random encounter setting** (section 2.5): `terrain` rolls the `encounterRate` of the terrain the party is on, `config` the difficulty configuration's `encounterChance`, and `none` never rolls. Nothing else changes the chance.
 - It is rolled **once per hour**, for each of the 8 hours. As on a step, a zone that can't produce an encounter produces none.
 - On a success the rest ends there: **only the hours up to then pass** (an encounter in hour 3 means 3 hours) and the fight starts.
+- So there is **at most one encounter per rest**.
 - **No healing.** The rest doesn't resume after the fight, won or fled: the player presses `R` again, using more food.
 - Whether characters start that fight asleep or unconscious waits for the statuses design ([Status 1]).
 
