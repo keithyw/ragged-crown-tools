@@ -32,6 +32,11 @@ export const zoneSpecSchema = z.object({
 		.boolean()
 		.transform((v) => (v === false ? false : undefined) as boolean | undefined)
 		.optional(),
+	// As on a zone: only true is stored ([Tools 33]).
+	isDark: z
+		.boolean()
+		.transform((v) => (v || undefined) as boolean | undefined)
+		.optional(),
 	description: z.string().trim().min(1, 'Description is required'),
 	status: z.enum(ZONE_SPEC_STATUSES).default('pending'),
 }) satisfies z.ZodType<ZoneSpec>

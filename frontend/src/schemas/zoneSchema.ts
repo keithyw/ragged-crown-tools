@@ -28,6 +28,11 @@ const zoneBaseSchema = z.object({
 		.boolean()
 		.transform((v) => (v === false ? false : undefined) as boolean | undefined)
 		.optional(),
+	// Absent = false, never stored false ([Tools 33]).
+	isDark: z
+		.boolean()
+		.transform((v) => (v || undefined) as boolean | undefined)
+		.optional(),
 	// Tile _ids, indexed [y][x]
 	terrain: z
 		.array(z.array(z.string().min(1)).min(1))
@@ -94,6 +99,7 @@ export const zoneDetailsSchema = zoneBaseSchema.pick({
 	difficultyId: true,
 	randomEncounters: true,
 	canRest: true,
+	isDark: true,
 })
 
 export type ZoneDetailsFormData = z.infer<typeof zoneDetailsSchema>

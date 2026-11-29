@@ -798,7 +798,7 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
 
 ## 13. Light and darkness
 
-_Decided with the owner on 2026-11-29 ([Game 29]). Not built yet. Names are provisional._
+_Decided with the owner on 2026-11-29 ([Game 29]). Built: `isDark` and `blocksView` in the tools ([Tools 33]); the rest isn't. Names are provisional._
 
 Darkness is **only in the game**: the tools never darken a zone the designer is working on. Plain darkness affects only what is drawn. Special monsters or kinds of darkness may come later.
 

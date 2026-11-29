@@ -129,6 +129,7 @@ export const ZoneBuilder = ({
 			difficultyId: initialZone?.difficultyId ?? '',
 			randomEncounters: initialZone?.randomEncounters ?? 'none',
 			canRest: initialZone?.canRest ?? true,
+			isDark: initialZone?.isDark ?? false,
 		},
 	})
 	const [triedToSave, setTriedToSave] = useState(false)

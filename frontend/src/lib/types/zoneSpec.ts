@@ -14,6 +14,7 @@ export interface ZoneSpec {
 	difficultyId: string // a difficulty configuration's _id (Tools 26)
 	randomEncounters?: RandomEncounters // as on a zone; absent = none (Tools 29)
 	canRest?: boolean // as on a zone; absent = true (Time 6)
+	isDark?: boolean // as on a zone; absent = false (Tools 33)
 	description: string // the pseudo prompt for the zone skill
 	status: ZoneSpecStatus
 }

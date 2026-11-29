@@ -20,6 +20,7 @@ const defaultValues: ZoneSpecFormData = {
 	difficultyId: '',
 	randomEncounters: 'none',
 	canRest: true,
+	isDark: false,
 	description: '',
 	status: 'pending', // not a visible field, but submitted with the form
 }

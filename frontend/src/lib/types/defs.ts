@@ -35,6 +35,8 @@ export interface TileDef extends BaseDef {
 	moveCost: number
 	isWalkable?: boolean
 	encounterRate?: number // the chance an encounter happens on a step; what appears is decided elsewhere ([Combat 8])
+	// Tall and solid: it blocks sight and light (DATA-MODEL.md 13.2); absent = false.
+	blocksView?: boolean
 }
 
 // Objects (isSolid) and spaces (!isSolid). Stored in entities.
@@ -51,6 +53,8 @@ export interface ObjectDef extends BaseDef {
 	weight?: number // as on an item; required when isMoveable
 	// A bed the party can rest in (DATA-MODEL.md 11.1). A space; absent = false.
 	isRestable?: boolean
+	// Tall and solid: it blocks sight and light (DATA-MODEL.md 13.2); absent = false.
+	blocksView?: boolean
 	moveCost?: number // spaces only; defaults to 1
 	numberOfUses?: number // absent = unlimited
 	container?: ContainerSpec

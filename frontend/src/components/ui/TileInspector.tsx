@@ -42,6 +42,7 @@ export const TileInspector = ({
 		{ key: 'Background', val: tile.glyph.bg },
 		{ key: 'Move Cost', val: tile.moveCost.toString() },
 		{ key: 'Walkable', val: tile.isWalkable ? 'Yes' : 'No' },
+		...(tile.blocksView ? [{ key: 'Blocks view', val: 'Yes' }] : []),
 		{ key: 'Description', val: tile.description },
 		{ key: 'Encounter Rate', val: tile.encounterRate?.toString() ?? '-' },
 	]

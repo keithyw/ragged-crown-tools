@@ -20,6 +20,7 @@ export const ObjectInspector = ({
 		...(object.isMoveable ? [{ key: 'Moveable', val: 'Yes' }] : []),
 		...(object.isStackable ? [{ key: 'Stackable', val: 'Yes' }] : []),
 		...(object.isRestable ? [{ key: 'Restable', val: 'Yes' }] : []),
+		...(object.blocksView ? [{ key: 'Blocks view', val: 'Yes' }] : []),
 		...(object.weight !== undefined
 			? [{ key: 'Weight', val: String(object.weight) }]
 			: []),

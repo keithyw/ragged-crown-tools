@@ -43,6 +43,11 @@ export const fields: FormField<TileDefinitionFormData>[] = [
 		type: 'checkbox',
 	},
 	{
+		name: 'blocksView',
+		label: 'Blocks view (tall and solid: nothing behind it is seen)',
+		type: 'checkbox',
+	},
+	{
 		name: 'description',
 		label: 'Description',
 		placeholder: 'Enter Description',

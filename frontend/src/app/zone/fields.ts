@@ -34,4 +34,9 @@ export const detailFields: FormField<ZoneDetailsFormData>[] = [
 		label: 'Resting allowed (off for a town)',
 		type: 'checkbox',
 	},
+	{
+		name: 'isDark',
+		label: 'Dark (underground, or indoors with no lights)',
+		type: 'checkbox',
+	},
 ]

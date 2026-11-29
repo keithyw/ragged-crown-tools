@@ -55,6 +55,11 @@ export const fields: FormField<ObjectDefinitionFormData>[] = [
 		type: 'checkbox',
 	},
 	{
+		name: 'blocksView',
+		label: 'Blocks view (tall and solid: nothing behind it is seen)',
+		type: 'checkbox',
+	},
+	{
 		name: 'moveCost',
 		label: 'Move Cost (spaces only)',
 		type: 'number',

@@ -28,6 +28,7 @@ const CreateObjectDefinitionPage = () => {
 			isMoveable: false,
 			isStackable: false,
 			isRestable: false,
+			blocksView: false,
 			moveCost: 1,
 			container: { capacity: 0, maxDepth: 0 },
 			description: '',

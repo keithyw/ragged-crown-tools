@@ -459,6 +459,13 @@ const baseDefSchema = z.object({
 	spriteId: optionalText, // a sprite's _id
 })
 
+// Absent = false, never stored false. Typed as a boolean so the forms keep a
+// plain checkbox.
+const blocksView = z
+	.boolean()
+	.transform((v) => (v || undefined) as boolean | undefined)
+	.optional()
+
 // A terrain's short key for writing a zone's terrain as a grid (Trello
 // [Terrain 1], [Infra 23]). Two lowercase letters or digits, unique per
 // tile_defs (index `code_unique`). Tools only for now: not in the shared types.
@@ -481,6 +488,7 @@ export const tileDefSchema = baseDefSchema.extend({
 	moveCost: z.number().min(0, 'Cannot be negative'),
 	isWalkable: z.boolean().optional(),
 	encounterRate: z.number().optional(),
+	blocksView,
 }) satisfies z.ZodType<TileDef>
 
 export const objectDefSchema = baseDefSchema.extend({
@@ -501,6 +509,7 @@ export const objectDefSchema = baseDefSchema.extend({
 		.boolean()
 		.optional()
 		.transform((v) => (v || undefined) as boolean | undefined),
+	blocksView,
 	// An item's weight rules; whether one is required depends on isMoveable,
 	// which the form and the MCP check (moveWeightProblem).
 	weight: z

@@ -25,6 +25,7 @@ const CreateTileDefinitionPage = () => {
 			glyph: { symbol: '??', color: 'text-white', bg: 'bg-black' },
 			moveCost: 1,
 			isWalkable: true,
+			blocksView: false,
 			description: '',
 		},
 		createFn: collectionService.create,

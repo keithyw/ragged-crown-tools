@@ -59,6 +59,11 @@ export const fields: FormField<ZoneSpecFormData>[] = [
 		type: 'checkbox',
 	},
 	{
+		name: 'isDark',
+		label: 'Dark (underground, or indoors with no lights)',
+		type: 'checkbox',
+	},
+	{
 		name: 'description',
 		label: 'Description',
 		required: true,
