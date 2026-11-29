@@ -750,13 +750,13 @@ _Decided with the owner on 2026-11-29 ([Status 1], epic [Status 2]). Built in th
 
 A status is a condition on a character. They are **runtime state** in the game, never authored data. Monsters don't fall asleep or unconscious.
 
-| Status        | Cause                                        | Ends                                                               | Fight XP | Fight loot |
-| ------------- | -------------------------------------------- | ------------------------------------------------------------------ | -------- | ---------- |
-| `asleep`      | An interrupted rest (11.1)                   | A re-roll, a hit, the end of the encounter, a full rest            | yes      | yes        |
-| `unconscious` | An attack that would take them to 0 hp       | Healing, a full rest (to 1 hp). Later, a spell. Never on their own | yes      | no         |
-| `dead`        | 0 hp                                         | Raising or resurrection (not built)                                | no       | no         |
+| Status        | Cause                                  | Ends                                                               | Fight XP | Fight coins |
+| ------------- | -------------------------------------- | ------------------------------------------------------------------ | -------- | ----------- |
+| `asleep`      | An interrupted rest (11.1)             | A re-roll, a hit, the end of the encounter, a full rest            | yes      | yes         |
+| `unconscious` | An attack that would take them to 0 hp | Healing, a full rest (to 1 hp). Later, a spell. Never on their own | yes      | no          |
+| `dead`        | 0 hp                                   | Raising or resurrection (not built)                                | no       | no          |
 
-"Loot" is items and coins.
+**Incapacitated** means dead or unconscious. An incapacitated character can't open things, but **can still get and take items** (from the map or the give menu), so that something usable on them can sit in their own pack (an Ankh of Life, a healing potion) without being passed around. Using items while incapacitated is not designed ([Status 4]).
 
 ### 12.1 The awaken chance
 
@@ -783,7 +783,7 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
 ### 12.3 Unconscious
 
 - When an **attack** would take a character to 0 hp or less, they roll the awaken chance: success leaves them unconscious at 0 hp, failure kills them. Other damage kills as before.
-- An unconscious character takes no turn and does nothing, in a fight or on the map: they can't open or get things, add no strength to a push, and receive no items or coins from a fight (the give menu refuses them).
+- An unconscious character takes no turn, adds no strength to a push and gets no share of a fight's coins.
 - They **can be targeted**, at maximum damage, and **any hit kills them**.
 - **Any healing** removes the status. A full rest restores 1 hp and removes it.
 - The end of an encounter doesn't remove it.
