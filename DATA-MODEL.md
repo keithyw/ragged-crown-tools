@@ -695,7 +695,7 @@ The game is time based: there is a set time before the end game, so time is a re
 
 ### 11.1 Resting
 
-_Decided with the owner on 2026-11-28 ([Time 5]). Built in the tools: the zone and bed flags ([Time 6]). Not built yet: the game's command ([Time 7])._
+_Decided with the owner on 2026-11-28 ([Time 5]). Healing and food decided the same day ([Time 8]). Built: the zone and bed flags ([Time 6]) and the game's `R` with healing ([Time 7]). Not built yet: food ([Time 11], [Time 12])._
 
 The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 
@@ -711,7 +711,22 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 - **The bed must be clear.** With anything lying on top of it, it doesn't count until that is moved off (`M`, or `G` for an item), so only the zone's own rule applies. Invisible objects don't count, as when moving things (section 9).
 - **A decorative bed is a separate def** without the flag. The flag is on the def, not the placement.
 - A bed is not used with (u)se: resting on one is the same `R` as anywhere else.
-- **How much a rest heals** is not decided ([Time 8]). **Random encounters can interrupt a rest**; the rule is not decided ([Time 9]).
+- **Random encounters can interrupt a rest**; the rule is not decided ([Time 9]).
+
+**Healing** (owner, 2026-11-28, [Time 8]).
+
+- A rest restores every living character to **full hp**, for now. This will change: resting will probably scale with hp or level, but the calculation isn't designed.
+- **Spell points recover too**, but that isn't built yet.
+- **The dead get nothing** until they are raised or resurrected.
+- Incapacitated characters can be awakened. Nothing incapacitates a character yet, so this is out of scope.
+
+**Food** (owner, 2026-11-28; [Time 11], [Time 12]).
+
+- **Food only matters away from a bed.** A bed means a proper establishment, where the party gets fed.
+- Resting anywhere else (camping outdoors, or in a dungeon) **uses up a food item** from the party's inventory.
+- Items need a flag saying they are food (`isFood` or `isEdible`, not settled).
+- Leaning: the player **picks** from a list of the food in the whole party's inventory, so the food chosen can later affect how well the party rests.
+- **Food quality** is out of scope for now. Inn quality and other factors come later too.
 - **Later:** inns (a store, not designed), a rest flag on terrain, being thrown out of someone else's bed (needs NPCs with schedules), and a sprite of the party asleep.
 
 ---
