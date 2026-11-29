@@ -65,7 +65,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | ---------- | ----------- | ------------------------------------------------------------------------------------ |
 | `terrain`  | `tile_defs` | Today's `TileDef` fields minus the glyph and `isConsumable`: `moveCost`, `isWalkable?`, `encounterRate?`, `code?` (tools only, below) |
 | `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9), `isRestable?` (section 11.1) |
-| `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `isCurrency?` (section 8), `container?`, `interactions?` (reserved for item use, deferred). `category` is deferred |
+| `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `isCurrency?` (section 8), `isFood?` (section 11.1), `container?`, `interactions?` (reserved for item use, deferred). `category` is deferred |
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
 | `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
@@ -695,7 +695,7 @@ The game is time based: there is a set time before the end game, so time is a re
 
 ### 11.1 Resting
 
-_Decided with the owner on 2026-11-28 ([Time 5]). Healing and food decided the same day ([Time 8]). Built: the zone and bed flags ([Time 6]) and the game's `R` with healing ([Time 7]). Interruptions decided too ([Time 9]) and built ([Time 13]). Not built yet: food ([Time 11], [Time 12])._
+_Decided with the owner on 2026-11-28 ([Time 5]). Healing and food decided the same day ([Time 8]). Built: the zone and bed flags ([Time 6]) and the game's `R` with healing ([Time 7]). Interruptions decided too ([Time 9]) and built ([Time 13]). Food: the tools mark it ([Time 11]); the game doesn't use it up yet ([Time 12])._
 
 The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 
@@ -725,7 +725,8 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 
 - **Food only matters away from a bed.** A bed means a proper establishment, where the party gets fed.
 - Resting anywhere else (camping outdoors, or in a dungeon) **uses up a food item** from the party's inventory.
-- Items need a flag saying they are food (`isFood` or `isEdible`, not settled).
+- An item is marked as food with **`isFood`** (`ItemDef` only; absent = false, never stored `false`).
+- **Drinks are not food** (ale, wine). Drinking will be something else, with its own effects (such as an inebriated debuff); not designed.
 - Leaning: the player **picks** from a list of the food in the whole party's inventory, so the food chosen can later affect how well the party rests.
 - **Food quality** is out of scope for now. Inn quality and other factors come later too.
 - The food is used **when the rest starts**. If the rest is interrupted, it is lost for good.

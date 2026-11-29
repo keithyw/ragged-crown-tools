@@ -38,6 +38,7 @@ Items are carried; objects stand on the map. A spear, a torch, a key, a bag of c
 - `container`: `{ "capacity": n }` for a bag, pouch or quiver that holds other things, `capacity` 1 or more. `maxDepth` only if it may hold other containers: counting itself, so 2 holds a bag that holds items. Leave it out otherwise. The engine caps it at 3.
 - `isQuestItem`: `true` only for a thing a quest needs the player to hold and hand in (the goblin head, a delivered letter), so the game can protect it from being dropped or deleted by accident. Set it only when the owner says it is a quest item, or the request is plainly about a quest object; **never send `false`** (absent means false). Weapons and armor carry the same flag.
 - `isCurrency`: `true` only on a currency item (below); **never send `false`**.
+- `isFood`: `true` only for **solid food** the party can eat while resting away from a bed (rations, bread, dried meat; DATA-MODEL.md 11.1, Trello [Time 11]). **Drinks are not food** (ale, wine): drinking will be its own thing, not designed yet. Plain items only, not weapons or armor. **Never send `false`**. Say in the proposal which items you are marking as food.
 - Don't send `stackable`: it is the retired predecessor of `maxQuantity`. Don't send `interactions`: using an item (a wand casting a spell) is a separate design that is deferred.
 
 ## Item, weapon or armor?

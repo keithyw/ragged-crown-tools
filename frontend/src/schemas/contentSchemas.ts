@@ -535,6 +535,11 @@ export const itemDefSchema = baseDefSchema.extend({
 	kind: z.literal('item'),
 	...carriedShape,
 	isCurrency: z.boolean().optional(),
+	// A flag that is off is left out, never stored false ([Time 11]).
+	isFood: z
+		.boolean()
+		.transform((v) => (v || undefined) as boolean | undefined)
+		.optional(),
 	container: containerSpecSchema.optional(),
 }) satisfies z.ZodType<ItemDef>
 

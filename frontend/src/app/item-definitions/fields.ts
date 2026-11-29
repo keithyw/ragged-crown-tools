@@ -57,6 +57,11 @@ export const fields: FormField<ItemDefinitionFormData>[] = [
 		type: 'checkbox',
 	},
 	{
+		name: 'isFood',
+		label: 'Food (resting away from a bed uses one up)',
+		type: 'checkbox',
+	},
+	{
 		name: 'container.capacity',
 		label: 'Container Capacity (0 = not a container)',
 		type: 'number',

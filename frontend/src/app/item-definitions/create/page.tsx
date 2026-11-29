@@ -25,6 +25,7 @@ const CreateItemDefinitionPage = () => {
 			glyph: { symbol: '??', color: 'text-white', bg: 'bg-black' },
 			isQuestItem: false,
 			isCurrency: false,
+			isFood: false,
 			container: { capacity: 0, maxDepth: 0 },
 			description: '',
 		},

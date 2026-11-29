@@ -71,6 +71,8 @@ export interface CarriedDef extends BaseDef {
 export interface ItemDef extends CarriedDef {
 	kind: 'item'
 	isCurrency?: boolean // absent = false. `id` names the currency (DATA-MODEL.md 8)
+	// Absent = false. Resting away from a bed uses one up (DATA-MODEL.md 11.1).
+	isFood?: boolean
 	container?: ContainerSpec
 }
 

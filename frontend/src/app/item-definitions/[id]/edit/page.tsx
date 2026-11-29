@@ -44,6 +44,7 @@ const EditItemDefinitionPage = () => {
 				numberOfUses: i.numberOfUses,
 				isQuestItem: i.isQuestItem ?? false,
 				isCurrency: i.isCurrency ?? false,
+				isFood: i.isFood ?? false,
 				container: {
 					capacity: i.container?.capacity ?? 0,
 					maxDepth: i.container?.maxDepth ?? 0,
