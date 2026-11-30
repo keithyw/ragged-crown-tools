@@ -279,6 +279,7 @@ interface Placement {
 	contents?: Placement[] // for containers; nested, depth-limited
 	destination?: Destination // portals only; required for a valid map
 	customValues?: Record<string, CustomValue> // the def's custom slots, filled in (4.6)
+	flagName?: string // its entry's key in the zone's flags; absent = its uid (4.9)
 }
 ```
 
@@ -338,8 +339,8 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 | Type           | Fields             |
 | -------------- | ------------------ |
 | `HAS_ITEM`     | `itemId`, `amount` |
-| `FLAG_SET`     | `flag`             |
-| `FLAG_NOT_SET` | `flag`             |
+| `FLAG_SET`     | `flag`: this object's own flag (4.9) |
+| `FLAG_NOT_SET` | `flag`: this object's own flag (4.9) |
 | `ENCOUNTER_BEATEN` | none: this placement's own set encounter has been won (section 10) |
 | `ENCOUNTER_NOT_BEATEN` | none: it hasn't |
 
@@ -349,7 +350,7 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 
 ### 4.4 Initial actions
 
-`SHOW_DIALOG`, `GIVE_ITEM { items }` (a list, below; `target` in section 8), `TAKE_ITEM`, `GIVE_CURRENCY` (always custom, section 8), `GIVE_LOOT` (always custom, section 10), `SET_FLAG`, `SPAWN { defKind, defId, quantity?, qualifiers? }` (adds to this cell's stack at runtime), `SPAWN_MONSTER` (a barrier's set encounter, below), `RANDOM_ENCOUNTER` (a random encounter space, below), `REMOVE_SELF`, `REMOVE_OBJECT` (removes another object in the zone, below), `TELEPORT { destination }`, `PLAY_SOUND`, `MODIFY_ATTRIBUTE`.
+`SHOW_DIALOG`, `GIVE_ITEM { items }` (a list, below; `target` in section 8), `TAKE_ITEM`, `GIVE_CURRENCY` (always custom, section 8), `GIVE_LOOT` (always custom, section 10), `SET_FLAG { flag }` (this object's own flag, 4.9), `SPAWN { defKind, defId, quantity?, qualifiers? }` (adds to this cell's stack at runtime), `SPAWN_MONSTER` (a barrier's set encounter, below), `RANDOM_ENCOUNTER` (a random encounter space, below), `REMOVE_SELF`, `REMOVE_OBJECT` (removes another object in the zone, below), `TELEPORT { destination }`, `PLAY_SOUND`, `MODIFY_ATTRIBUTE`.
 
 The engine implements them incrementally ([Game 2]). Fields not listed here are decided when each type is written.
 
@@ -502,6 +503,24 @@ Looking only tells the player what is there (4.7). **Searching** is deliberate: 
 - A nest keeps its fight on the bump and puts its treasure on the search (section 10).
 
 ---
+
+### 4.9 Flags
+
+_Decided with the owner on 2026-11-30 ([Interactions 17], epic [Interactions 23]). Only zone flags exist for now. Names are provisional._
+
+A flag is a piece of state an object remembers: a quest handed in, a chest unlocked.
+
+- **Each zone has its own flags**, so the same name in two zones never clashes.
+- **Each placed object has one entry** in its zone's flags. `SET_FLAG`, `FLAG_SET` and `FLAG_NOT_SET` read and write a **field inside that entry** (`unlocked`). So one def placed twice, in one zone or in two, keeps separate state.
+- **The entry's key is the placement's `uid`**, unless the placement has a **`flagName`**. A flag name is set on the placement in the zone builder, never on the def. It must be unique within its zone; the builder and the MCP refuse a duplicate. It makes the entry easy to find later and is never required.
+- A set flag is `true`. Unset reads as not set.
+- **Runtime state**, like interaction counts (section 5). The game keeps a zone's flags with its runtime copy, so a zone left and revisited remembers them.
+
+```ts
+type ZoneFlags = Record<string, Record<string, FlagValue>> // entry key (flagName or uid) -> flag -> value
+```
+
+**Later, not designed** (the epic [Interactions 23]): one object setting or checking another's entry (a lever and a drawbridge), flags at other levels (global, party, character), namespaces, a flag editor, and comparing values.
 
 ## 5. Authored vs runtime
 

@@ -24,6 +24,7 @@ export interface Placement {
 	contents?: Placement[] // containers; depth-limited
 	destination?: Destination // portals only
 	customValues?: Record<string, CustomValue> // keyed by the def's slot ids
+	flagName?: string // its entry's key in the zone's flags; absent = uid. Unique in the zone
 }
 
 // One monster group of an encounter ([Combat 7], [Combat 1]): a monster def

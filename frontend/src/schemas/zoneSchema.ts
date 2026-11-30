@@ -1,7 +1,7 @@
 import { z } from 'zod'
 // Relative, not '@/': the MCP runs this file through tsx (ARCHITECTURE.md 6.1).
 import { RANDOM_ENCOUNTERS } from '../lib/constants/encounters'
-import type { Zone } from '@/lib/types'
+import type { Placement, Zone } from '@/lib/types'
 import { ZONE_STATUSES } from '../lib/types/zoneReview'
 import { placementSchema, positionSchema } from './contentSchemas'
 
@@ -81,6 +81,28 @@ export const zoneSchema = zoneBaseSchema.superRefine((zone, ctx) => {
 				message: `A placement at ${key} is outside the map`,
 			})
 		}
+	}
+	// A flag name keys its object's entry in the zone's flags, so two would
+	// share one (DATA-MODEL.md 4.9). Container contents are included.
+	const named = new Map<string, string>()
+	const checkNames = (list: Placement[], path: (string | number)[]) =>
+		list.forEach((p, i) => {
+			if (p.flagName !== undefined) {
+				const first = named.get(p.flagName)
+				if (first) {
+					ctx.addIssue({
+						code: 'custom',
+						path: [...path, i, 'flagName'],
+						message: `Flag name '${p.flagName}' is already used at ${first}`,
+					})
+				} else {
+					named.set(p.flagName, [...path, i].slice(1).join('.'))
+				}
+			}
+			if (p.contents) checkNames(p.contents, [...path, i, 'contents'])
+		})
+	for (const [key, list] of Object.entries(zone.placements ?? {})) {
+		checkNames(list ?? [], ['placements', key])
 	}
 	// Without a note Claude can't tell what is being redone, or why.
 	if (zone.status === 'redo' && !zone.reviewNote) {

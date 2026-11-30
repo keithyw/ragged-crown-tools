@@ -62,6 +62,43 @@ interface StackDrawerProps {
 	onClose: () => void
 }
 
+// The placement's optional flag name (DATA-MODEL.md 4.9). It keeps its own
+// draft so a name already used in the zone can be shown without being saved;
+// blank removes it, and the entry is keyed by the uid again.
+const FlagNameInput = ({
+	value,
+	isTaken,
+	onChange,
+}: {
+	value: string | undefined
+	isTaken: (name: string) => boolean
+	onChange: (name: string | undefined) => void
+}) => {
+	const [draft, setDraft] = useState(value ?? '')
+	const name = draft.trim()
+	const taken = name !== '' && isTaken(name)
+	return (
+		<>
+			<TextInput
+				id='placement-flag-name'
+				label='Flag name (optional)'
+				placeholder='Its uid when blank'
+				value={draft}
+				onChange={(e) => {
+					setDraft(e.target.value)
+					const next = e.target.value.trim()
+					if (next === '' || !isTaken(next)) onChange(next || undefined)
+				}}
+			/>
+			{taken && (
+				<p className='mt-1 text-sm text-red-600'>
+					Another placement in this zone is already named &apos;{name}&apos;.
+				</p>
+			)}
+		</>
+	)
+}
+
 // One cell's placements, top first. Rows are reordered by dragging or with the
 // selected row's arrows, and the selected one can be deleted or have its def's
 // custom slots filled in. Every edit goes straight to the zone through
@@ -144,6 +181,28 @@ export const StackDrawer = ({
 				if (p.uid !== selectedUid) return p
 				const next = { ...p, qualifiers }
 				if (!qualifiers) delete next.qualifiers
+				return next
+			}),
+		)
+
+	// A flag name used by any other placement in the zone, contents included.
+	const isFlagNameTaken = (name: string) => {
+		const used = (list: Placement[]): boolean =>
+			list.some(
+				(p) =>
+					(p.uid !== selectedUid && p.flagName === name) ||
+					used(p.contents ?? []),
+			)
+		return Object.values(placements).some((list) => used(list ?? []))
+	}
+
+	// Blank removes the key, so the entry is keyed by the uid again.
+	const setFlagName = (flagName: string | undefined) =>
+		onChange(
+			stack.map((p) => {
+				if (p.uid !== selectedUid) return p
+				const next = { ...p, flagName }
+				if (!flagName) delete next.flagName
 				return next
 			}),
 		)
@@ -291,6 +350,24 @@ export const StackDrawer = ({
 									Clear
 								</Button>
 							</div>
+						</section>
+					)}
+					{(selected?.defKind === 'object' ||
+						selected?.defKind === 'portal') && (
+						<section className='mt-6 border-t border-gray-200 pt-4'>
+							<h3 className='mb-3 text-sm font-bold text-gray-900'>
+								Flags for {selectedName}
+							</h3>
+							<p className='mb-3 text-xs text-gray-500'>
+								Its flags are kept under this name in the zone. Blank uses its
+								uid.
+							</p>
+							<FlagNameInput
+								key={selected.uid}
+								value={selected.flagName}
+								isTaken={isFlagNameTaken}
+								onChange={setFlagName}
+							/>
 						</section>
 					)}
 					{selected && (

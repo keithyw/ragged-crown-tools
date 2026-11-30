@@ -292,6 +292,22 @@ export const ACTION_TYPES: ActionTypeConfig[] = [
 		summary: () => 'remove this object',
 	},
 	{
+		// A field in this object's own entry in its zone's flags
+		// ([Interactions 17]).
+		type: 'SET_FLAG',
+		label: "Set this object's flag",
+		fields: [
+			{
+				key: 'flag',
+				label: 'Flag',
+				input: 'text',
+				placeholder: 'unlocked',
+			},
+		],
+		blank: () => ({ type: 'SET_FLAG', flag: '' }),
+		summary: (a) => (a.type === 'SET_FLAG' ? `set flag "${a.flag}"` : ''),
+	},
+	{
 		type: 'LIGHT',
 		label: 'Light this item',
 		fields: [],
@@ -311,7 +327,8 @@ export interface ConditionField {
 	key: string // the property on the condition
 	label: string
 	// 'item' picks an item by name and sets its _id.
-	input: 'item' | 'number'
+	// 'text' is a flag's name.
+	input: 'item' | 'number' | 'text'
 	// Shown only when the chosen item is stackable (or the stored amount isn't
 	// 1, so stored data is never hidden).
 	stackableOnly?: boolean
@@ -326,8 +343,7 @@ export interface ConditionTypeConfig {
 	blank: () => Condition
 }
 
-// The condition types the editor can author, like ACTION_TYPES. The flag
-// conditions aren't here yet: stored ones are kept as they are.
+// The condition types the editor can author, like ACTION_TYPES.
 export const CONDITION_TYPES: ConditionTypeConfig[] = [
 	{
 		type: 'HAS_ITEM',
@@ -338,6 +354,20 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 			{ key: 'amount', label: 'Amount', input: 'number', stackableOnly: true },
 		],
 		blank: () => ({ type: 'HAS_ITEM', itemId: '', amount: 1 }),
+	},
+	{
+		// A field in this object's own entry in its zone's flags
+		// ([Interactions 17]).
+		type: 'FLAG_SET',
+		label: "This object's flag is set",
+		fields: [{ key: 'flag', label: 'Flag', input: 'text' }],
+		blank: () => ({ type: 'FLAG_SET', flag: '' }),
+	},
+	{
+		type: 'FLAG_NOT_SET',
+		label: "This object's flag is not set",
+		fields: [{ key: 'flag', label: 'Flag', input: 'text' }],
+		blank: () => ({ type: 'FLAG_NOT_SET', flag: '' }),
 	},
 	{
 		// This placement's own set encounter (DATA-MODEL.md 10).

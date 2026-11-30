@@ -475,6 +475,7 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 					'interactions',
 					'qualifiers',
 					'quantity',
+					'flagName',
 				]
 					.filter((k) => p[k] !== undefined)
 					.map((k) =>
@@ -482,7 +483,9 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 							? `contents x${(p.contents as unknown[]).length}`
 							: k === 'qualifiers'
 								? qualifiersText(p.qualifiers)
-								: k,
+								: k === 'flagName'
+									? `flag name '${String(p.flagName)}'`
+									: k,
 					)
 				return extra.length > 0 ? `${name} (${extra.join(', ')})` : name
 			})

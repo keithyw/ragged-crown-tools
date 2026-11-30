@@ -234,7 +234,7 @@ const InteractionForm = ({
 			<div className='space-y-3'>
 				{conditions.map((condition, i) => {
 					const config = CONDITION_TYPES.find((t) => t.type === condition.type)
-					// A type with no editor yet (a flag): shown, kept, removable.
+					// A type with no editor: shown, kept, removable.
 					if (!config) {
 						return (
 							<div
@@ -329,6 +329,18 @@ const InteractionForm = ({
 										/>
 									)
 								})}
+							{(condition.type === 'FLAG_SET' ||
+								condition.type === 'FLAG_NOT_SET') && (
+								<TextInput
+									id={`condition-${i}-flag`}
+									label='Flag'
+									placeholder='unlocked'
+									value={condition.flag}
+									onChange={(e) =>
+										setCondition(i, { ...condition, flag: e.target.value })
+									}
+								/>
+							)}
 							{config.customizable && !forItem && (
 								<CheckboxInput
 									id={`condition-${i}-custom`}

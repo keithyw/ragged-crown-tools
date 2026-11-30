@@ -739,4 +739,6 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 	},
 	destination: destinationSchema.optional(),
 	customValues: z.record(z.string().min(1), customValueSchema).optional(),
+	// Unique within the zone (checked by zoneSchema), DATA-MODEL.md 4.9.
+	flagName: z.string().trim().min(1).optional(),
 })
