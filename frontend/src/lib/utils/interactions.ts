@@ -19,6 +19,7 @@ export const INTERACTION_TRIGGERS: { value: InteractionType; label: string }[] =
 		{ value: 'WALK', label: 'Walk onto' },
 		{ value: 'TALK', label: 'Talk' },
 		{ value: 'OPEN', label: 'Open' },
+		{ value: 'SEARCH', label: 'Search' },
 		{ value: 'CLOSE', label: 'Close' },
 		{ value: 'USE', label: 'Use' },
 	]

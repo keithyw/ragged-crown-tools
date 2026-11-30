@@ -124,5 +124,6 @@ export type InteractionType =
 	| 'DROP'
 	| 'USE'
 	| 'OPEN'
+	| 'SEARCH'
 	| 'CLOSE'
 	| 'BUMP_INTERACT'

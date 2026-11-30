@@ -93,6 +93,7 @@ export const interactionTypeSchema = z.enum([
 	'DROP',
 	'USE',
 	'OPEN',
+	'SEARCH',
 	'CLOSE',
 	'BUMP_INTERACT',
 ]) satisfies z.ZodType<InteractionType>

@@ -311,7 +311,7 @@ interface Interaction {
 
 `Action` and `Condition` are **discriminated unions on `type`**, each type carrying only its own fields, not one bag of optionals. The old `tile` field is gone (appearance is the placement's def glyph).
 
-`InteractionType` keeps today's values: `WALK`, `TALK`, `PICKUP`, `DROP`, `USE`, `OPEN`, `CLOSE`, `BUMP_INTERACT`. Stepping onto a space is `WALK` (one movement point), so fire and the pirate mound trigger `on: WALK`.
+`InteractionType` is `WALK`, `TALK`, `PICKUP`, `DROP`, `USE`, `OPEN`, `CLOSE`, `BUMP_INTERACT` and `SEARCH` (4.8). Stepping onto a space is `WALK` (one movement point), so fire and the pirate mound trigger `on: WALK`.
 
 ### 4.1 Precedence (which interaction runs)
 
@@ -371,7 +371,7 @@ interface GiveEntry {
 - A fixed give needs at least one item; a custom value may be empty.
 - **Older gives** held one item in their own fields (`{ type: 'GIVE_ITEM', itemId, amount?, ... }`). They still load, as a list of one with no `uid`, and are saved as a list the next time the def or zone is saved. Nothing writes the old form.
 
-**A give with a chance (an item's `chance` and `giveLimit`, owner, 2026-11-25, [Interactions 16]; per item since 2026-11-27; names provisional).** A wine rack gives a bottle 5% of the times it is bumped, and only once, so it can't be farmed; a well gives water every time.
+**A give with a chance (an item's `chance` and `giveLimit`, owner, 2026-11-25, [Interactions 16]; per item since 2026-11-27; names provisional).** A wine rack gives a bottle 5% of the times it is searched, and only once, so it can't be farmed; a well gives water every time.
 - `chance`: a whole-number percentage, 0 to 100, rolled on each trigger. Absent = always gives.
 - `giveLimit`: how many times that item may **succeed**, a whole number, 1 or more. Absent = unlimited. It is separate from the interaction's `limit` (which counts runs, 4.2) and is runtime state per (placement `uid`, item `uid`), never zone data.
 - **A failed item is left out on its own** and the rest are still given: a missed roll for a relic doesn't cost the player the rest of a dragon's hoard.
@@ -485,6 +485,19 @@ Rules:
   - If **several** conditional interactions fail (the same locked door can be opened with a key or a crowbar), the engine does not pick one. It shows the object's `description` and ignores their hints. The author uses the description to say what is needed, or to hint at it ("A dragon's head is carved above the lock").
   - An unconditional fallback interaction (a "locked" dialog) makes all of this moot.
 - **Not designed, on purpose:** evolving flavor text (the door's text changes after one of two gems is inserted) and per-object interfaces (Wizardry 6's door and chest menus, where the player picks a method). Both are more than the current milestones need. Evolving text would probably become a kind of interaction later.
+
+### 4.8 Searching
+
+_Owner, 2026-11-30 ([Interactions 21]). The tools author it; the game's command is [Game 38]._
+
+Looking only tells the player what is there (4.7). **Searching** is deliberate: the player knows or suspects there is something useful, and there may be consequences (uncovering a trap is out of scope for now). A bump is easy to make by accident, so what a container holds or hides belongs on a search.
+
+- An object or space answers with an interaction **`on: SEARCH`**. For now it may run any action an object's interactions can.
+- A search **chooses a character**.
+- Spaces can be searched, and so can the party's own cell.
+- **Terrain** has no interactions, so searching it is treated as searching an empty cell ("Search what?").
+- Containers that hand something over (a cask, a crate, a wine rack) do it on a search.
+- A nest keeps its fight on the bump and puts its treasure on the search (section 10).
 
 ---
 
@@ -669,13 +682,16 @@ interface LootTable {
 - Conditions `ENCOUNTER_BEATEN` and `ENCOUNTER_NOT_BEATEN` read it for the placement they are on. They carry no name, so two nests from one def never share it (unlike a flag, [Interactions 17]).
 - `fleeText` is shown after a flee, so the player knows the monsters are still there.
 
-**Worked example: a rat's nest.** One object, the barrier, with three `BUMP_INTERACT` interactions (searching comes later, [Milestone 4]); the first whose conditions pass runs:
+**Worked example: a rat's nest.** One object, the barrier, with four interactions. For each trigger, the first whose conditions pass runs:
 
-1. `ENCOUNTER_BEATEN`, `limit: 1`: "The nest is now empty but you found something shiny inside!", then give loot.
-2. `ENCOUNTER_NOT_BEATEN`: "You've disturbed a giant nest of rats!", then the encounter (`keepOnWin`, `fleeText`: "You've fled from the rats, who bare their teeth at you, daring you to trespass on their home.").
-3. No conditions: "The nest is empty."
+| `on`            | Conditions                       | What happens |
+| --------------- | -------------------------------- | ------------ |
+| `BUMP_INTERACT` | `ENCOUNTER_NOT_BEATEN`           | "You've disturbed a giant nest of rats!", then the encounter (`keepOnWin`, `fleeText`: "You've fled from the rats, who bare their teeth at you, daring you to trespass on their home.") |
+| `BUMP_INTERACT` | none                             | "The nest is quiet now." |
+| `SEARCH`        | `ENCOUNTER_BEATEN`, `limit: 1`   | "The nest is now empty but you found something shiny inside!", then give loot |
+| `SEARCH`        | `ENCOUNTER_BEATEN`               | "The nest is empty." |
 
-Fleeing leaves it unbeaten, so the rats must be defeated before the nest can be searched.
+Fleeing leaves it unbeaten, so the rats must be defeated before the nest can be searched: until then both searches fail, and the player sees the nest's description (4.7). The placement needs `keepOnWin`, or a win leaves nothing to search.
 
 **First content.** Pools of what exists: poor jewelry (a copper or iron ring, the old necklace) and weapons of better quality, such as the short sword under the goblin boss.
 
