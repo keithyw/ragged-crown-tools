@@ -8,6 +8,7 @@ import type {
 	Kind,
 	StatTarget,
 } from '@/lib/types'
+import { ITEM_ONLY_ACTIONS, ITEM_USE_ACTIONS } from '@/lib/constants/items'
 import { giveEntries } from './gives'
 
 // What can start an interaction on an object or space. PICKUP and DROP are for
@@ -289,6 +290,20 @@ export const ACTION_TYPES: ActionTypeConfig[] = [
 		blank: () => ({ type: 'REMOVE_SELF' }),
 		summary: () => 'remove this object',
 	},
+	{
+		type: 'LIGHT',
+		label: 'Light this item',
+		fields: [],
+		blank: () => ({ type: 'LIGHT' }),
+		summary: () => 'light it',
+	},
+	{
+		type: 'REFILL_LIGHT',
+		label: 'Refill a light (the player picks one)',
+		fields: [],
+		blank: () => ({ type: 'REFILL_LIGHT' }),
+		summary: () => 'refill a light',
+	},
 ]
 
 export interface ConditionField {
@@ -337,6 +352,20 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 		blank: () => ({ type: 'ENCOUNTER_NOT_BEATEN' }),
 	},
 ]
+
+// What the editor offers: an item's uses have their own short list.
+export const actionTypesFor = (forItem: boolean) =>
+	ACTION_TYPES.filter((t) =>
+		forItem
+			? ITEM_USE_ACTIONS.includes(t.type)
+			: !ITEM_ONLY_ACTIONS.includes(t.type),
+	)
+
+// A carried item has no placement, so it can only check what the user holds.
+export const conditionTypesFor = (forItem: boolean) =>
+	forItem
+		? CONDITION_TYPES.filter((t) => t.type === 'HAS_ITEM')
+		: CONDITION_TYPES
 
 export const summarizeAction = (
 	action: Action,

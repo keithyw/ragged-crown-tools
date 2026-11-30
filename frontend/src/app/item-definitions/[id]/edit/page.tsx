@@ -2,7 +2,8 @@
 
 import { useCallback } from 'react'
 import { useParams } from 'next/navigation'
-import { EditFormLayout } from '@/components'
+import { Controller } from 'react-hook-form'
+import { EditFormLayout, InteractionsEditor } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { collectionService } from '@/lib/services'
@@ -22,6 +23,7 @@ const EditItemDefinitionPage = () => {
 			name: '',
 			glyph: { symbol: '', color: '', bg: '' },
 			container: { capacity: 0, maxDepth: 0 },
+			light: { radius: 0, minutes: 0, isRefillable: false },
 			description: '',
 		},
 		getData: collectionService.get,
@@ -30,7 +32,7 @@ const EditItemDefinitionPage = () => {
 		redirectUrl: URLS.ITEM_DEFINITIONS,
 		schema: itemDefinitionSchema,
 		// Everything the doc holds except _id/updated_at, so the full-replace
-		// PUT keeps fields the form doesn't show (interactions).
+		// PUT keeps every field.
 		handleFetchCallback: useCallback(
 			(i: ItemDef) => ({
 				kind: 'item' as const,
@@ -49,6 +51,12 @@ const EditItemDefinitionPage = () => {
 					capacity: i.container?.capacity ?? 0,
 					maxDepth: i.container?.maxDepth ?? 0,
 				},
+				light: {
+					radius: i.light?.radius ?? 0,
+					minutes: i.light?.minutes ?? 0,
+					isRefillable: i.light?.isRefillable ?? false,
+				},
+				litSpriteId: i.litSpriteId,
 				interactions: i.interactions,
 			}),
 			[],
@@ -76,11 +84,17 @@ const EditItemDefinitionPage = () => {
 			control={editController.control}
 			errors={editController.fieldErrors}
 		>
-			{/* TODO: item use (for example a wand casting a spell) is a separate,
-			deferred design. See DATA-MODEL.md, open questions. */}
-			<p className='text-sm text-gray-500'>
-				Item use (for example a wand casting a spell): coming later.
-			</p>
+			<Controller
+				name='interactions'
+				control={editController.control}
+				render={({ field }) => (
+					<InteractionsEditor
+						forItem
+						value={field.value}
+						onChange={field.onChange}
+					/>
+				)}
+			/>
 		</EditFormLayout>
 	)
 }

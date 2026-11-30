@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import type { ItemLightSpec } from '@/lib/types'
 import { currencyIdProblem } from '../lib/constants/currency'
+import { itemUseProblems } from '../lib/constants/items'
 import { itemDefSchema } from './contentSchemas'
 
 const wholeNumber = (label: string) =>
@@ -9,8 +11,9 @@ const wholeNumber = (label: string) =>
 		.min(0, 'Cannot be negative')
 
 // The item form: the stored item def, plus a required legacy id (the edit hook
-// needs one) and the container as two inputs that default to 0. Same idea as
-// the object form: capacity 0 means "not a container", so it is left out.
+// needs one), the container as two inputs that default to 0, and the light's
+// inputs. Same idea as the object form: capacity 0 means "not a container" and
+// radius 0 "not a light", so each is left out.
 export const itemDefinitionSchema = itemDefSchema
 	.extend({
 		id: z
@@ -24,21 +27,59 @@ export const itemDefinitionSchema = itemDefSchema
 				maxDepth: wholeNumber('Depth'),
 			})
 			.optional(),
+		light: z
+			.object({
+				radius: wholeNumber('Light radius').optional(),
+				minutes: wholeNumber('Minutes').optional(),
+				isRefillable: z.boolean().optional(),
+			})
+			.optional(),
 	})
 	.superRefine((item, ctx) => {
+		const light = item.light?.radius ? item.light : undefined
+		if (light && !light.minutes) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['light', 'minutes'],
+				message: 'Enter how many minutes it burns',
+			})
+		}
+		// Shown under the radius, which is what a use or lit sprite is missing.
+		for (const problem of itemUseProblems({ ...item, light })) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['light', 'radius'],
+				message: problem.message,
+			})
+		}
 		const why = item.isCurrency && currencyIdProblem(item.id)
 		if (why) ctx.addIssue({ code: 'custom', path: ['id'], message: why })
 	})
 	// Typed as its own input, so the form keeps a plain boolean for the flags.
-	.transform((item): typeof item => ({
-		...item,
-		// A flag that is off is left out ("absent = false"), not saved as false.
-		isQuestItem: item.isQuestItem || undefined,
-		isCurrency: item.isCurrency || undefined,
-		container:
-			item.container && item.container.capacity > 0
-				? item.container
+	// Only the light is retyped: it comes out as the stored one.
+	.transform((item) => {
+		const { light } = item
+		const saved: Omit<typeof item, 'light'> & { light?: ItemLightSpec } = {
+			...item,
+			// A flag that is off is left out ("absent = false"), not saved as false.
+			isQuestItem: item.isQuestItem || undefined,
+			isCurrency: item.isCurrency || undefined,
+			container:
+				item.container && item.container.capacity > 0
+					? item.container
+					: undefined,
+			light: light?.radius
+				? {
+						radius: light.radius,
+						minutes: light.minutes ?? 0, // checked above
+						isRefillable: (light.isRefillable || undefined) as
+							boolean | undefined,
+					}
 				: undefined,
-	}))
+			// No uses is saved as no key, not an empty array.
+			interactions: item.interactions?.length ? item.interactions : undefined,
+		}
+		return saved
+	})
 
 export type ItemDefinitionFormData = z.infer<typeof itemDefinitionSchema>

@@ -23,7 +23,9 @@ import type {
 } from '@/lib/types'
 import {
 	ACTION_TYPES,
+	actionTypesFor,
 	CONDITION_TYPES,
+	conditionTypesFor,
 	giveEntries,
 	INTERACTION_TRIGGERS,
 	parseNumberInput,
@@ -90,6 +92,7 @@ const issueText = (issue: { path: PropertyKey[]; message: string }) => {
 }
 
 interface InteractionFormProps {
+	forItem: boolean
 	initial: Interaction
 	defs: PlaceableDef[]
 	defsLoading: boolean
@@ -101,12 +104,15 @@ interface InteractionFormProps {
 // time the modal opens. Not a <form>: this modal sits inside the object's own
 // form, and a nested form's submit would also submit that one.
 const InteractionForm = ({
+	forItem,
 	initial,
 	defs,
 	defsLoading,
 	onClose,
 	onSave,
 }: InteractionFormProps) => {
+	const actionTypes = actionTypesFor(forItem)
+	const conditionTypes = conditionTypesFor(forItem)
 	const [on, setOn] = useState<InteractionType>(initial.on)
 	const [limit, setLimit] = useState(initial.limit ? String(initial.limit) : '')
 	const [actions, setActions] = useState<Action[]>(initial.actions)
@@ -191,19 +197,22 @@ const InteractionForm = ({
 				as='h3'
 				className='text-lg leading-6 font-medium text-gray-900'
 			>
-				Interaction
+				{forItem ? 'Use' : 'Interaction'}
 			</DialogTitle>
 
 			<div className='mt-4 flex flex-wrap gap-4'>
-				<div className='min-w-40'>
-					<SelectDropdown
-						id='interaction-on'
-						label='Trigger'
-						options={INTERACTION_TRIGGERS}
-						selectedValue={on}
-						onSelect={(v) => v && setOn(v as InteractionType)}
-					/>
-				</div>
+				{/* An item's is always USE, so there is nothing to pick. */}
+				{!forItem && (
+					<div className='min-w-40'>
+						<SelectDropdown
+							id='interaction-on'
+							label='Trigger'
+							options={INTERACTION_TRIGGERS}
+							selectedValue={on}
+							onSelect={(v) => v && setOn(v as InteractionType)}
+						/>
+					</div>
+				)}
 				<div>
 					<TextInput
 						id='interaction-limit'
@@ -257,7 +266,7 @@ const InteractionForm = ({
 							<SelectDropdown
 								id={`condition-${i}-type`}
 								label={`Condition ${i + 1}`}
-								options={CONDITION_TYPES.map((t) => ({
+								options={conditionTypes.map((t) => ({
 									value: t.type,
 									label: t.label,
 								}))}
@@ -320,7 +329,7 @@ const InteractionForm = ({
 										/>
 									)
 								})}
-							{config.customizable && (
+							{config.customizable && !forItem && (
 								<CheckboxInput
 									id={`condition-${i}-custom`}
 									label='Set per placement (custom value)'
@@ -353,7 +362,7 @@ const InteractionForm = ({
 					type='button'
 					actionType='neutral'
 					onClick={() =>
-						setConditions((prev) => [...prev, CONDITION_TYPES[0].blank()])
+						setConditions((prev) => [...prev, conditionTypes[0].blank()])
 					}
 				>
 					Add condition
@@ -382,7 +391,7 @@ const InteractionForm = ({
 							<SelectDropdown
 								id={`action-${i}-type`}
 								label={`Action ${i + 1}`}
-								options={ACTION_TYPES.map((t) => ({
+								options={actionTypes.map((t) => ({
 									value: t.type,
 									label: t.label,
 								}))}
@@ -521,7 +530,7 @@ const InteractionForm = ({
 									itemsLoading={defsLoading}
 								/>
 							)}
-							{config?.customizable && (
+							{config?.customizable && !forItem && (
 								<CheckboxInput
 									id={`action-${i}-custom`}
 									label='Set per placement (custom value)'
@@ -547,7 +556,7 @@ const InteractionForm = ({
 					type='button'
 					actionType='neutral'
 					onClick={() =>
-						setActions((prev) => [...prev, ACTION_TYPES[0].blank()])
+						setActions((prev) => [...prev, actionTypes[0].blank()])
 					}
 				>
 					Add action
@@ -567,7 +576,7 @@ const InteractionForm = ({
 					Cancel
 				</Button>
 				<Button type='button' actionType='submit' onClick={handleSave}>
-					Save interaction
+					{forItem ? 'Save use' : 'Save interaction'}
 				</Button>
 			</div>
 		</div>
@@ -575,6 +584,7 @@ const InteractionForm = ({
 }
 
 interface InteractionModalProps {
+	forItem?: boolean // editing an item's use
 	isOpen: boolean
 	// The interaction to edit, or a blank one when adding.
 	initial: Interaction | null
@@ -591,10 +601,12 @@ export const InteractionModal = ({
 	defsLoading,
 	onClose,
 	onSave,
+	forItem = false,
 }: InteractionModalProps) => (
 	<BaseModal isOpen={isOpen} onClose={onClose} panelClassName='max-w-xl'>
 		{initial && (
 			<InteractionForm
+				forItem={forItem}
 				initial={initial}
 				defs={defs}
 				defsLoading={defsLoading}

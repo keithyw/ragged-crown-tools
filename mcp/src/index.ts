@@ -17,6 +17,7 @@ import {
 } from '../../frontend/src/schemas/contentSchemas'
 import { currencyIdProblem } from '../../frontend/src/lib/constants/currency'
 import { qualifierProblem } from '../../frontend/src/lib/constants/gear'
+import { itemUseProblems } from '../../frontend/src/lib/constants/items'
 import { moveWeightProblem } from '../../frontend/src/lib/constants/objects'
 import { SPRITE_CATEGORIES } from '../../frontend/src/lib/types/sprite'
 import {
@@ -618,6 +619,14 @@ function validate(
 		const why = moveWeightProblem(data)
 		if (why) problems.push(`- weight: ${why}`)
 	}
+	// Items' uses and lights; also refuses item-only actions on other defs.
+	if ('kind' in data) {
+		for (const p of itemUseProblems(
+			data as Parameters<typeof itemUseProblems>[0],
+		)) {
+			problems.push(`- ${p.path}: ${p.message}`)
+		}
+	}
 	if (data.kind === 'item' && data.isCurrency) {
 		const why = currencyIdProblem(data.id)
 		if (why) problems.push(`- id: ${why}`)
@@ -737,6 +746,7 @@ async function checkReferences(doc: unknown) {
 	const def = doc as {
 		kind?: string
 		spriteId?: string
+		litSpriteId?: string
 		terrainIds?: string[]
 		lootTableId?: string
 		interactions?: { conditions?: Loose[]; actions: Loose[] }[]
@@ -765,6 +775,14 @@ async function checkReferences(doc: unknown) {
 			path: 'spriteId',
 			collection: 'sprites',
 			_id: def.spriteId,
+			what: 'sprite',
+		})
+	}
+	if (def.litSpriteId) {
+		refs.push({
+			path: 'litSpriteId',
+			collection: 'sprites',
+			_id: def.litSpriteId,
 			what: 'sprite',
 		})
 	}
@@ -867,7 +885,7 @@ async function checkReferences(doc: unknown) {
 			) {
 				// The forms only offer sprites of the def's own category.
 				problems.push(
-					`- spriteId: sprite '${target.id ?? r._id}' is in category ` +
+					`- ${r.path}: sprite '${target.id ?? r._id}' is in category ` +
 						`'${target.category}', but this is a ${def.kind} def`,
 				)
 			}

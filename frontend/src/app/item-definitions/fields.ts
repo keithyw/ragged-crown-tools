@@ -62,6 +62,33 @@ export const fields: FormField<ItemDefinitionFormData>[] = [
 		type: 'checkbox',
 	},
 	{
+		name: 'light.radius',
+		label:
+			'Light Radius (a carried light; cells lit each way, 0 = not a light)',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 0, step: 1 },
+	},
+	{
+		name: 'light.minutes',
+		label: 'Light Minutes (how long it burns)',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 0, step: 1 },
+	},
+	{
+		name: 'light.isRefillable',
+		label:
+			'Refillable light (a lantern: left empty when burnt out, not removed)',
+		type: 'checkbox',
+	},
+	{
+		name: 'litSpriteId',
+		label: 'Lit sprite (drawn while it is lit)',
+		type: 'sprite',
+		spriteCategory: 'item',
+	},
+	{
 		name: 'container.capacity',
 		label: 'Container Capacity (0 = not a container)',
 		type: 'number',

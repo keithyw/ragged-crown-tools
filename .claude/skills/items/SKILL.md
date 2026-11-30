@@ -12,7 +12,7 @@ An item is something the player picks up and keeps in their inventory, which is 
 - Collection: `items`, `kind: "item"`.
 - Sprite category: `item`.
 - Batch cap: the default, 10.
-- Extra proposal columns: its `weight`, and which of `maxQuantity` / `numberOfUses` / `container` it has.
+- Extra proposal columns: its `weight`, which of `maxQuantity` / `numberOfUses` / `container` it has, its light if it is one, and what using it does if it can be used.
 - Sandbox UI page: item definitions.
 
 ## Item or object?
@@ -34,12 +34,15 @@ Items are carried; objects stand on the map. A spear, a torch, a key, a bag of c
 
 - `weight`: **required**; the MCP refuses an item without one. The weight of **one** item (a pile is `weight x quantity`, so arrows are 0.1 each, not 2 for a bundle of 20). A number, 0 or more, at most 2 decimals; one decimal is usually enough. The scale is pound-sized and the unit has no name yet, so just call it "weight". Calibrate against the existing items (read them, below) and these: a key or parchment 0.1, a medallion or empty pouch 0.5, a torch or pair of pants 1, a ragged tunic 2, a spear 4. A currency item is the exception: send `0` (see Currency items). Heavy armour does not exist yet; don't guess at it. Show the weight in the proposal for the owner to correct, and say it is a guess when it is.
 - `maxQuantity`: only for things that **pile**: arrows, gold, lockpicks, throwing spears. A whole number, 2 or more; leave it out for a single item (never `1`). It is not charges: a wand with 100 charges is one thing with 100 uses (`numberOfUses`), while 100 arrows are 100 things in one pile.
-- `numberOfUses`: how many times the thing can be used before it is gone; a whole number, 1 or more; leave it out for unlimited. A torch burns out, a wand has charges.
+- `numberOfUses`: how many times the thing can be used before it is gone; a whole number, 1 or more; leave it out for unlimited. A bandage or an oil flask has 1, so each use takes one from the pile. A torch has none: it goes when it burns out.
 - `container`: `{ "capacity": n }` for a bag, pouch or quiver that holds other things, `capacity` 1 or more. `maxDepth` only if it may hold other containers: counting itself, so 2 holds a bag that holds items. Leave it out otherwise. The engine caps it at 3.
 - `isQuestItem`: `true` only for a thing a quest needs the player to hold and hand in (the goblin head, a delivered letter), so the game can protect it from being dropped or deleted by accident. Set it only when the owner says it is a quest item, or the request is plainly about a quest object; **never send `false`** (absent means false). Weapons and armor carry the same flag.
 - `isCurrency`: `true` only on a currency item (below); **never send `false`**.
 - `isFood`: `true` only for **solid food** the party can eat while resting away from a bed (rations, bread, dried meat; DATA-MODEL.md 11.1, Trello [Time 11]). **Drinks are not food** (ale, wine): drinking will be its own thing, not designed yet. Plain items only, not weapons or armor. **Never send `false`**. Say in the proposal which items you are marking as food.
-- Don't send `stackable`: it is the retired predecessor of `maxQuantity`. Don't send `interactions`: using an item (a wand casting a spell) is a separate design that is deferred.
+- Don't send `stackable`: it is the retired predecessor of `maxQuantity`.
+- `light`: only on something a character carries to see by (DATA-MODEL.md 13.4, Trello [Interactions 20]): `{ "radius": n, "minutes": m }`, plus `"isRefillable": true` for one that is left empty and filled again (never send `false`). A square `n` cells each way, burning for `m` minutes; both whole numbers, 1 or more. A torch is `{ "radius": 3, "minutes": 30 }`, a lantern `{ "radius": 4, "minutes": 60, "isRefillable": true }`. A light also needs a use that lights it.
+- `litSpriteId`: the `_id` of an `item` sprite drawn while the light is lit. Give every light one (a second sprite, `<ID>_LIT`, the same shape with the flame showing), under the sprite steps in RULES.md.
+- `interactions`: only an item's **uses** (DATA-MODEL.md 14), and only when the request asks for something usable. One interaction `{ "id": "<uuid>", "on": "USE", "actions": [...] }` (`uuidgen | tr A-Z a-z`), with these actions and no others: `{ "type": "LIGHT" }` (lights this item; needs `light`), `{ "type": "REFILL_LIGHT" }` (the player picks a refillable light to fill and light; oil), `{ "type": "MODIFY_ATTRIBUTE", "attribute": "hp", "amount": 8, "bar": "current", "target": "character" }` (the player picks who; a bandage). Show the amount in the proposal. Anything else (a wand casting a spell) isn't designed: leave it out and say so.
 
 ## Item, weapon or armor?
 

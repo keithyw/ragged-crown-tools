@@ -25,6 +25,7 @@ import type {
 	Interaction,
 	InteractionType,
 	ItemDef,
+	ItemLightSpec,
 	Kind,
 	LightSpec,
 	Material,
@@ -430,6 +431,8 @@ export const actionSchema = z.discriminatedUnion('type', [
 	randomEncounterSchema,
 	removeObjectSchema,
 	z.object({ type: z.literal('REMOVE_SELF') }),
+	z.object({ type: z.literal('LIGHT') }),
+	z.object({ type: z.literal('REFILL_LIGHT') }),
 	z.object({ type: z.literal('TELEPORT'), destination: destinationSchema }),
 	z.object({ type: z.literal('PLAY_SOUND'), sound: z.string().min(1) }),
 	modifyAttributeSchema,
@@ -454,6 +457,15 @@ export const containerSpecSchema = z.object({
 export const lightSpecSchema = z.object({
 	radius: z.number().int().min(1),
 }) satisfies z.ZodType<LightSpec>
+
+export const itemLightSchema = lightSpecSchema.extend({
+	minutes: z.number().int().min(1),
+	// A flag that is off is left out.
+	isRefillable: z
+		.boolean()
+		.transform((v) => (v || undefined) as boolean | undefined)
+		.optional(),
+}) satisfies z.ZodType<ItemLightSpec>
 
 const baseDefSchema = z.object({
 	id: optionalText, // legacy, display only
@@ -556,6 +568,8 @@ export const itemDefSchema = baseDefSchema.extend({
 		.transform((v) => (v || undefined) as boolean | undefined)
 		.optional(),
 	container: containerSpecSchema.optional(),
+	light: itemLightSchema.optional(),
+	litSpriteId: optionalText, // a sprite's _id
 }) satisfies z.ZodType<ItemDef>
 
 // A dice roll (RandomRoll), the same shape wherever dice are stored.

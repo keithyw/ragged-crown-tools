@@ -2,6 +2,7 @@
 
 import { Button, TileDetails, TileGlyph } from '@/components'
 import { ItemDef } from '@/lib/types'
+import { summarizeAction } from '@/lib/utils'
 
 interface ItemInspectorProps {
 	item: ItemDef
@@ -28,6 +29,22 @@ export const ItemInspector = ({
 			val: item.container
 				? `Capacity ${item.container.capacity}, depth ${item.container.maxDepth ?? 0}`
 				: 'No',
+		},
+		...(item.light
+			? [
+					{
+						key: 'Light',
+						val: `Radius ${item.light.radius}, ${item.light.minutes} minutes${item.light.isRefillable ? ', refillable' : ''}`,
+					},
+					{ key: 'Lit sprite', val: item.litSpriteId ? 'Yes' : 'None' },
+				]
+			: []),
+		{
+			key: 'When used',
+			val:
+				item.interactions
+					?.flatMap((i) => i.actions.map((a) => summarizeAction(a)))
+					.join(', ') || 'Nothing',
 		},
 		{ key: 'Description', val: item.description ?? '-' },
 	]

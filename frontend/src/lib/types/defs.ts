@@ -34,6 +34,12 @@ export interface LightSpec {
 	radius: number
 }
 
+// A light a character carries, lit by using the item (DATA-MODEL.md 13.4).
+export interface ItemLightSpec extends LightSpec {
+	minutes: number // how long it burns
+	isRefillable?: boolean // absent = false: removed when burnt out, not left empty
+}
+
 // Terrain. Stored in tile_defs.
 export interface TileDef extends BaseDef {
 	kind: 'terrain'
@@ -85,6 +91,8 @@ export interface ItemDef extends CarriedDef {
 	// Absent = false. Resting away from a bed uses one up (DATA-MODEL.md 11.1).
 	isFood?: boolean
 	container?: ContainerSpec
+	light?: ItemLightSpec // absent = not a light
+	litSpriteId?: string // a sprite's _id; drawn while it is lit
 }
 
 // How common a monster is in random encounters, most common first

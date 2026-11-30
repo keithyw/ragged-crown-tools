@@ -39,6 +39,8 @@ var referenceSources = map[string][]refSource{
 	"sprites": {
 		{"tile_defs", "spriteId"},
 		{"items", "spriteId"},
+		// a carried light's sprite while it is lit
+		{"items", "litSpriteId"},
 		{"entities", "spriteId"},
 		{"monsters", "spriteId"},
 	},

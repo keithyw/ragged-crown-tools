@@ -10,6 +10,7 @@ interface InteractionsEditorProps {
 	value: Interaction[] | undefined
 	onChange: (next: Interaction[]) => void
 	defaultTrigger?: InteractionType // what a new interaction starts on
+	forItem?: boolean // the list is an item's uses (on: USE)
 }
 
 // The list of an object's interactions, with a modal to add and edit one.
@@ -19,6 +20,7 @@ export const InteractionsEditor = ({
 	value,
 	onChange,
 	defaultTrigger,
+	forItem = false,
 }: InteractionsEditorProps) => {
 	const list = value ?? []
 	const { defs, isLoading, defName } = usePlaceableDefs()
@@ -31,9 +33,13 @@ export const InteractionsEditor = ({
 
 	return (
 		<section>
-			<h3 className='mb-2 text-sm font-bold text-gray-700'>Interactions</h3>
+			<h3 className='mb-2 text-sm font-bold text-gray-700'>
+				{forItem ? 'Uses (the use command)' : 'Interactions'}
+			</h3>
 			{list.length === 0 ? (
-				<p className='mb-3 text-sm text-gray-500'>No interactions.</p>
+				<p className='mb-3 text-sm text-gray-500'>
+					{forItem ? "No uses: the item can't be used." : 'No interactions.'}
+				</p>
 			) : (
 				// Dragged by the grip, since the order is behaviour: the first
 				// interaction whose conditions pass runs (DATA-MODEL 4.1). Nothing
@@ -78,14 +84,15 @@ export const InteractionsEditor = ({
 				onClick={() =>
 					setEditing({
 						index: null,
-						interaction: blankInteraction(defaultTrigger),
+						interaction: blankInteraction(forItem ? 'USE' : defaultTrigger),
 					})
 				}
 			>
-				Add interaction
+				{forItem ? 'Add use' : 'Add interaction'}
 			</Button>
 
 			<InteractionModal
+				forItem={forItem}
 				isOpen={editing !== null}
 				initial={editing?.interaction ?? null}
 				defs={defs}

@@ -1,7 +1,7 @@
 'use client'
 
-import { get } from 'react-hook-form'
-import { CreateFormLayout, FormInput } from '@/components'
+import { Controller, get } from 'react-hook-form'
+import { CreateFormLayout, FormInput, InteractionsEditor } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { collectionService } from '@/lib/services'
@@ -27,6 +27,7 @@ const CreateItemDefinitionPage = () => {
 			isCurrency: false,
 			isFood: false,
 			container: { capacity: 0, maxDepth: 0 },
+			light: { radius: 0, minutes: 0, isRefillable: false },
 			description: '',
 		},
 		createFn: collectionService.create,
@@ -57,11 +58,17 @@ const CreateItemDefinitionPage = () => {
 					errorMessage={get(errors, f.name)?.message}
 				/>
 			))}
-			{/* TODO: item use (for example a wand casting a spell) is a separate,
-			deferred design. See DATA-MODEL.md, open questions. */}
-			<p className='text-sm text-gray-500'>
-				Item use (for example a wand casting a spell): coming later.
-			</p>
+			<Controller
+				name='interactions'
+				control={control}
+				render={({ field }) => (
+					<InteractionsEditor
+						forItem
+						value={field.value}
+						onChange={field.onChange}
+					/>
+				)}
+			/>
 		</CreateFormLayout>
 	)
 }

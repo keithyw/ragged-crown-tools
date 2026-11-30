@@ -798,7 +798,7 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
 
 ## 13. Light and darkness
 
-_Decided with the owner on 2026-11-29 ([Game 29]). Built: `isDark` and `blocksView` ([Tools 33], [Game 34]), and fixed lights ([Tools 34], [Game 35]); the rest isn't. Names are provisional._
+_Decided with the owner on 2026-11-29 ([Game 29]). Built: `isDark` and `blocksView` ([Tools 33], [Game 34]), and fixed lights ([Tools 34], [Game 35]). Carried lights are in the tools ([Interactions 20]) but not the game. Names are provisional._
 
 Darkness is **only in the game**: the tools never darken a zone the designer is working on. Plain darkness affects only what is drawn. Special monsters or kinds of darkness may come later.
 
@@ -845,10 +845,10 @@ Flags are absent = false and never stored `false`.
 
 ## 14. Using items
 
-_Decided with the owner on 2026-11-29 ([Interactions 19], [Game 29]). Not built yet. Names are provisional. Using things on the map is separate and not designed ([Game 32])._
+_Decided with the owner on 2026-11-29 ([Interactions 19], [Game 29]). Built in the tools ([Interactions 20]), not in the game yet. Names are provisional. Using things on the map is separate and not designed ([Game 32])._
 
 - A character **(u)ses** an item in their own pack, from the character sheet.
-- An item is usable when its def has an interaction **`on: USE`** in `interactions`. The shape is an object's (section 4), with optional conditions and one or more actions; the trigger isn't something the designer picks. `HAS_ITEM` and `TAKE_ITEM` read **the user's own pack**.
+- An item is usable when its def has an interaction **`on: USE`** in `interactions`. The shape is an object's (section 4), with optional conditions and one or more actions; the trigger isn't something the designer picks. The actions are only those below: **no `TAKE_ITEM`** (owner, 2026-11-29). The only condition is `HAS_ITEM` (never custom), which reads **the user's own pack**.
 - Only a character who isn't incapacitated can use an item ([Status 4] may change that).
 - Using costs **a minute**.
 - **In a fight** items will be usable too, through a combat option that is its own later work ([Combat 28]).
