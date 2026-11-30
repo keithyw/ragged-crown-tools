@@ -476,7 +476,8 @@ Rules:
 
 ### 4.7 Feedback (engine behavior and hints)
 
-- **Interacting with an object always tells the player something.** There is no "look" command yet, so at minimum the object's `name` and `description` go to the game log when the player interacts with it. This is game-side behavior, not authored per interaction.
+- **Interacting with an object always tells the player something.** At minimum the object's `name` and `description` go to the game log when the player interacts with it. This is game-side behavior, not authored per interaction.
+- **Looking** ([Game 37], owner, 2026-11-30): `l`, then a direction, shows `name: description` of the cell beside the party (never its own): the top thing drawn there (invisible objects are passed over), else the terrain. It costs a minute and runs no interaction.
 - **When an interaction's conditions fail, the player gets a message saying what is missing.** By default the engine builds it from the conditions ("The chest requires Rusty Key"). An interaction may carry an optional `hint` that **replaces** the default, so a puzzle doesn't give its answer away ("The lock has a dragon's head on it").
 - The tools only store `hint`. It is offered in the editor only when the interaction has conditions.
 - **Which message is shown when nothing passes:**
