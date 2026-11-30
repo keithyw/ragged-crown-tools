@@ -843,7 +843,7 @@ Flags are absent = false and never stored `false`.
 - A lit light that is **dropped is gone**.
 - Average ones: torch `{ radius: 3, minutes: 30 }`, lantern `{ radius: 4, minutes: 60, isRefillable: true }`. Better ones may come later.
 - **Torches pile** (`maxQuantity` 10; owner, 2026-11-29), since the party goes through many. Lighting one splits it from the pile, and a lit one is never topped up. A torch still has no `numberOfUses`.
-- **Holding:** a light takes a hand like a one-handed weapon (section 7). Equipping from a pile takes one torch, and the rest stay stowed.
+- **Holding:** a light takes a hand like a one-handed weapon (section 7). Equipping from a pile takes one torch, and the rest stay stowed. An **unlit** one that leaves the hand rejoins its pile (owner, 2026-11-29).
 
 ## 14. Using items
 
