@@ -488,13 +488,15 @@ Rules:
 
 ### 4.8 Searching
 
-_Owner, 2026-11-30 ([Interactions 21]). The tools author it; the game's command is [Game 38]._
+_Owner, 2026-11-30 ([Interactions 21]). The tools author it; the game's command is `s` ([Game 38])._
 
 Looking only tells the player what is there (4.7). **Searching** is deliberate: the player knows or suspects there is something useful, and there may be consequences (uncovering a trap is out of scope for now). A bump is easy to make by accident, so what a container holds or hides belongs on a search.
 
 - An object or space answers with an interaction **`on: SEARCH`**. For now it may run any action an object's interactions can.
-- A search **chooses a character**.
+- The command is `s`, then a direction (Space for the party's own cell), then who searches. It costs a minute. The party moves with the **arrow keys** only (owner, 2026-11-30).
+- A search **chooses a character**. The dead and unconscious can't search.
 - Spaces can be searched, and so can the party's own cell.
+- Only the top of a cell's stack is searched (2.1). With nothing there to find, the player is told so.
 - **Terrain** has no interactions, so searching it is treated as searching an empty cell ("Search what?").
 - Containers that hand something over (a cask, a crate, a wine rack) do it on a search.
 - A nest keeps its fight on the bump and puts its treasure on the search (section 10).
