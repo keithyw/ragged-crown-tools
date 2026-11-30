@@ -798,7 +798,7 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
 
 ## 13. Light and darkness
 
-_Decided with the owner on 2026-11-29 ([Game 29]). Built: `isDark` and `blocksView` ([Tools 33], [Game 34]), and an object's `light` in the tools ([Tools 34]); the rest isn't. Names are provisional._
+_Decided with the owner on 2026-11-29 ([Game 29]). Built: `isDark` and `blocksView` ([Tools 33], [Game 34]), and fixed lights ([Tools 34], [Game 35]); the rest isn't. Names are provisional._
 
 Darkness is **only in the game**: the tools never darken a zone the designer is working on. Plain darkness affects only what is drawn. Special monsters or kinds of darkness may come later.
 
@@ -818,6 +818,7 @@ Flags are absent = false and never stored `false`.
 - With no light the radius is **1** (3x3). An average **torch is 3**, an average **lantern 4**. The radius is the total, not an addition to the base.
 - Several lights don't add up; the strongest counts.
 - In a dark zone, cells outside the light are **hidden**. Nothing is remembered, and there is no mini map (maybe if zones grow to something like 32x32).
+- **The edge of the light is hazy** (owner, 2026-11-29), as in Ultima 6: the ring of cells just past the light is **hinted**. The half of a cell facing the lit cell beside it is dithered (every other pixel black), the rest is black, and a cell touching the light only at a corner shows that quarter. Only cells the party has a line of sight to are hinted, so nothing shows through a wall, and a hinted cell gives no name. Lit zones have no haze.
 - Outdoor darkness waits for night, which isn't designed.
 
 ### 13.2 Sight
@@ -830,6 +831,7 @@ Flags are absent = false and never stored `false`.
 
 - An object def with `light` gives light (fireplaces, cauldrons). There is no separate flag, so a flag and a radius can't disagree. It never runs out.
 - In a dark zone a fixed light is seen only if **its radius reaches the party**: the party is within it with nothing blocking the way. Then the light and the cells it lights are seen, where line of sight allows. The party's own light doesn't stretch that reach: a fireplace lighting 6 cells isn't seen from 14 away.
+- A light on a cell that blocks view (a fireplace set into a wall) **lights the whole room in front of it** (owner, 2026-11-29): it also shines from the open cells beside it, so the wall on either side doesn't shade the room. Its square stays centred on the light.
 
 ### 13.4 Carried lights
 
