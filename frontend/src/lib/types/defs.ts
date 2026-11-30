@@ -29,6 +29,11 @@ export interface ContainerSpec {
 	maxDepth?: number // total nesting levels, counting itself; absent, 0 or 1 = no nesting
 }
 
+// Light given off: a square of `radius` cells each way (DATA-MODEL.md 13).
+export interface LightSpec {
+	radius: number
+}
+
 // Terrain. Stored in tile_defs.
 export interface TileDef extends BaseDef {
 	kind: 'terrain'
@@ -55,6 +60,8 @@ export interface ObjectDef extends BaseDef {
 	isRestable?: boolean
 	// Tall and solid: it blocks sight and light (DATA-MODEL.md 13.2); absent = false.
 	blocksView?: boolean
+	// A fixed light, such as a fireplace; it never runs out. Absent = no light.
+	light?: LightSpec
 	moveCost?: number // spaces only; defaults to 1
 	numberOfUses?: number // absent = unlimited
 	container?: ContainerSpec

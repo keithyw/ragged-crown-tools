@@ -26,6 +26,7 @@ import type {
 	InteractionType,
 	ItemDef,
 	Kind,
+	LightSpec,
 	Material,
 	MonsterDef,
 	ObjectDef,
@@ -450,6 +451,10 @@ export const containerSpecSchema = z.object({
 	maxDepth: z.number().int().min(0).optional(),
 }) satisfies z.ZodType<ContainerSpec>
 
+export const lightSpecSchema = z.object({
+	radius: z.number().int().min(1),
+}) satisfies z.ZodType<LightSpec>
+
 const baseDefSchema = z.object({
 	id: optionalText, // legacy, display only
 	kind: kindSchema,
@@ -510,6 +515,7 @@ export const objectDefSchema = baseDefSchema.extend({
 		.optional()
 		.transform((v) => (v || undefined) as boolean | undefined),
 	blocksView,
+	light: lightSpecSchema.optional(),
 	// An item's weight rules; whether one is required depends on isMoveable,
 	// which the form and the MCP check (moveWeightProblem).
 	weight: z

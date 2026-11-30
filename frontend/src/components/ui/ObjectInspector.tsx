@@ -21,6 +21,9 @@ export const ObjectInspector = ({
 		...(object.isStackable ? [{ key: 'Stackable', val: 'Yes' }] : []),
 		...(object.isRestable ? [{ key: 'Restable', val: 'Yes' }] : []),
 		...(object.blocksView ? [{ key: 'Blocks view', val: 'Yes' }] : []),
+		...(object.light
+			? [{ key: 'Light', val: `Radius ${object.light.radius}` }]
+			: []),
 		...(object.weight !== undefined
 			? [{ key: 'Weight', val: String(object.weight) }]
 			: []),

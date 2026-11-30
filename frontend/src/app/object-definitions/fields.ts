@@ -60,6 +60,13 @@ export const fields: FormField<ObjectDefinitionFormData>[] = [
 		type: 'checkbox',
 	},
 	{
+		name: 'light.radius',
+		label: 'Light Radius (cells lit each way; 0 = no light)',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 0, step: 1 },
+	},
+	{
 		name: 'moveCost',
 		label: 'Move Cost (spaces only)',
 		type: 'number',
