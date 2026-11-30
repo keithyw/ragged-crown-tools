@@ -64,7 +64,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | Kind       | Collection  | Kind-specific fields                                                                 |
 | ---------- | ----------- | ------------------------------------------------------------------------------------ |
 | `terrain`  | `tile_defs` | Today's `TileDef` fields minus the glyph and `isConsumable`: `moveCost`, `isWalkable?`, `encounterRate?`, `code?` (tools only, below), `blocksView?` (section 13) |
-| `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9), `isRestable?` (section 11.1), `light?`, `blocksView?` (section 13) |
+| `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9), `isRestable?` (section 11.1), `light?`, `blocksView?` (section 13), `altLook?` (section 14.2) |
 | `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `isCurrency?` (section 8), `isFood?` (section 11.1), `container?`, `interactions?` (item use, section 14). `light?`, `litSpriteId?` (section 13). `category` is deferred |
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
@@ -350,7 +350,7 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 
 ### 4.4 Initial actions
 
-`SHOW_DIALOG`, `GIVE_ITEM { items }` (a list, below; `target` in section 8), `TAKE_ITEM`, `GIVE_CURRENCY` (always custom, section 8), `GIVE_LOOT` (always custom, section 10), `SET_FLAG { flag }` (this object's own flag, 4.9), `SPAWN { defKind, defId, quantity?, qualifiers? }` (adds to this cell's stack at runtime), `SPAWN_MONSTER` (a barrier's set encounter, below), `RANDOM_ENCOUNTER` (a random encounter space, below), `REMOVE_SELF`, `REMOVE_OBJECT` (removes another object in the zone, below), `TELEPORT { destination }`, `PLAY_SOUND`, `MODIFY_ATTRIBUTE`.
+`SHOW_DIALOG`, `GIVE_ITEM { items }` (a list, below; `target` in section 8), `TAKE_ITEM`, `GIVE_CURRENCY` (always custom, section 8), `GIVE_LOOT` (always custom, section 10), `SET_FLAG { flag }` (this object's own flag, 4.9), `SPAWN { defKind, defId, quantity?, qualifiers? }` (adds to this cell's stack at runtime), `SPAWN_MONSTER` (a barrier's set encounter, below), `RANDOM_ENCOUNTER` (a random encounter space, below), `REMOVE_SELF`, `REMOVE_OBJECT` (removes another object in the zone, below), `SWITCH_LOOK` (this object's second look, 14.2), `TELEPORT { destination }`, `PLAY_SOUND`, `MODIFY_ATTRIBUTE`.
 
 The engine implements them incrementally ([Game 2]). Fields not listed here are decided when each type is written.
 
@@ -885,7 +885,7 @@ Flags are absent = false and never stored `false`.
 
 ## 14. Using items
 
-_Decided with the owner on 2026-11-29 ([Interactions 19], [Game 29]). Built in the tools ([Interactions 20]) and the game ([Game 33]). Names are provisional. Using things on the map is separate and not designed ([Game 32])._
+_Decided with the owner on 2026-11-29 ([Interactions 19], [Game 29]). Built in the tools ([Interactions 20]) and the game ([Game 33]). Names are provisional. Using objects on the map is 14.1._
 
 - A character **(u)ses** an item in their own pack, from the character sheet.
 - An item is usable when its def has an interaction **`on: USE`** in `interactions`. The shape is an object's (section 4), with optional conditions and one or more actions; the trigger isn't something the designer picks. The actions are only those below: **no `TAKE_ITEM`** (owner, 2026-11-29). The only condition is `HAS_ITEM` (never custom), which reads **the user's own pack**.
@@ -903,6 +903,57 @@ _Decided with the owner on 2026-11-29 ([Interactions 19], [Game 29]). Built in t
 - **Bandages** work on anyone injured. They bring an unconscious character round, do nothing for the dead, and aren't used up on someone at full hp.
 - **Using up** is `numberOfUses`: oil and bandages have 1, so each use takes one from the pile. A torch has none: it goes when it burns out.
 - **Later:** a first aid skill that increases bandage healing and may need better materials.
+- **Charges** (owner, 2026-11-30; not built). A wand's charges work like the oil and the torch: each use spends one of its `numberOfUses`, and when they run out the item disappears or is left unusable (as a burnt-out lantern is left empty). What a use does is the item's own action, run by the use; the wand's spell action isn't designed.
+
+### 14.1 Using objects on the map
+
+_Decided with the owner on 2026-11-30 ([Interactions 19]). Tools: [Interactions 22]. Game: [Game 32]. Names are provisional._
+
+Using is **mechanical**, often with an item: a key turned in a lock, a hoe taken to a wheat field, a lever pulled. It is not bumping (knocking into something, repeated freely), searching (finding what a container holds, 4.8) or opening.
+
+- An object answers with an interaction **`on: USE`**, which may run any object action. **Any object can be used, spaces included**, but only beside the party: there is no own-cell use.
+- **The command** is `u`, then a direction, then the character who uses it. With no use interaction there: "Use what?". The dead and unconscious can't use. It costs a minute.
+- **An item on the object.** When the object's use interactions have `HAS_ITEM` conditions, the character then **picks one item from their own pack**, and `HAS_ITEM` checks the item picked (not the whole pack). If no use interaction passes with it: **"Cannot use item on this!"**. Backing out of the pick uses nothing. Whether the item is used up is the interaction's own `TAKE_ITEM`; without one it stays (a hoe).
+- **One item per use.** Something that needs two (the ruby eyes of an idol) is used once per item, and the object remembers each with its own flags (4.9). The designer writes what is still missing as dialog: an interaction for "the right eye" with `FLAG_NOT_SET right_eye` sets the flag and says "The right eye is now in place, but the left eye socket is still empty."
+- **Portals** are spaces, but nothing locked uses one for now. A locked door would be an object placed over the portal that removes itself once used with its key, or later a condition on the portal's own interactions (a password gate). Not designed further until a zone needs it.
+- **Not designed:** picking a lock (a thief's skill, waiting for classes) and a reusable "locked" condition. Locks use a flag (`unlocked`) until locked things are common.
+
+**Worked example: a wheat field.** A space. Used with a hoe, it gives wheat and becomes a ploughed field:
+
+| `on`  | Conditions     | Limit | What happens                                                          |
+| ----- | -------------- | ----- | --------------------------------------------------------------------- |
+| `USE` | `HAS_ITEM` hoe | 1     | gives `WHEAT` (an item, not food), switches to its second look (14.2) |
+
+**Worked example: a locked chest.**
+
+| `on`   | Conditions          | Limit | What happens                                                                 |
+| ------ | ------------------- | ----- | ---------------------------------------------------------------------------- |
+| `USE`  | `HAS_ITEM` key      | 1     | takes the key, sets `unlocked`, switches to its second look, "The lock clicks open." |
+| `OPEN` | `FLAG_SET unlocked` |       | gives what it holds                                                          |
+| `OPEN` | none                |       | "It's locked!"                                                               |
+
+### 14.2 An object's second look
+
+_Owner, 2026-11-30 ([Interactions 19])._ An object can change once a condition is met: a field is ploughed, a chest is unlocked. Rather than a second definition, the definition carries **one alternate look**, and an action switches a placement to it.
+
+```ts
+interface AltLook {
+	name?: string
+	description?: string
+	spriteId?: string
+	isSolid?: boolean
+	blocksView?: boolean
+	light?: { radius: number }
+}
+// on an object def: altLook?: AltLook
+// the action: { type: 'SWITCH_LOOK' }
+```
+
+- **Two looks only**: the definition's own and its alternate. A field left out of `altLook` keeps the definition's value. No glyph: sprites have replaced them.
+- **`SWITCH_LOOK`** switches this placement. It is combined with flags: the interaction's conditions check what is needed, and its actions set the flag and switch the look. It is **one way** for now; switching back waits for a real case.
+- **Runtime state per placement**, kept with the zone's copy like its flags (4.9). Zone data is never changed.
+- **On the definition only.** A placement overriding the look waits for a real need.
+- **Later:** changing a zone's own properties the same way (stealing in a bank turns the town hostile, reset when the party leaves and returns).
 
 ## Open questions
 
@@ -915,7 +966,7 @@ _Decided with the owner on 2026-11-29 ([Interactions 19], [Game 29]). Built in t
   - What `isQuestItem` enforces in the game ([Inventory 18]).
   - No subcategories and no recursive category logic (decided). Character skills (a "swords" skill covering all swords) come later; AD&D-style specialization is not decided.
 - **Gold and currency.** _Decided 2026-11-27: section 8._ Loot tables: section 10. Still open: banks and stores ([Currency 1]).
-- **Item use.** Using an item from the inventory is settled (section 14). Still open: using things on the map ([Game 32]), what a wand does and how its charges are spent, skill checks as conditions (thieves' tools), and use by an incapacitated character ([Status 4]).
+- **Item use.** Using an item from the inventory and an object on the map is settled (section 14). Still open: what a wand's use does, skill checks as conditions (thieves' tools), and use by an incapacitated character ([Status 4]).
 - **Portal rules.** `twoWay` exists on the def but is unused for now (section 1.3), and a key requirement is a `HAS_ITEM` condition on the def's `WALK` interaction. Still open: single use, blocking the player, and where those live in the data. Designed with the portals ([Tools: Portals 1]) when the first interior building is built.
 - **Boolean logic and branching in conditions.** Today all conditions must pass (AND). Out of scope for the current milestones, so nothing is implemented:
   - **NOT is the first operator wanted**, as a general operator rather than a negated twin per condition (`FLAG_NOT_SET` is the only twin so far, and a `NOT_HAS_ITEM` would be the next). Use cases so far: a quest giver that only offers the quest to a player who does **not** carry the quest item; a reminder dialog that stops once a quest flag is set; a guard who only admits someone not carrying a weapon. When it is designed, decide what happens to `FLAG_NOT_SET` (kept, or replaced by NOT around `FLAG_SET`). Tracked by [Interactions 9].
