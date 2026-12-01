@@ -11,6 +11,7 @@ interface ZoneRedoModalProps {
 	// Saves the note and queues the zone for Claude. Resolves when done.
 	onSave: (note: string) => Promise<void>
 	onClose: () => void
+	question?: string // for a document that isn't a zone, such as a theme
 }
 
 // A zone and one field: what needs to change in it. Mounted only while a zone
@@ -21,6 +22,7 @@ export const ZoneRedoModal = ({
 	zone,
 	onSave,
 	onClose,
+	question = 'What needs to change in the zone?',
 }: ZoneRedoModalProps) => {
 	const [note, setNote] = useState(
 		() => loadRedoDraft(zone._id) ?? zone.reviewNote ?? '',
@@ -46,7 +48,7 @@ export const ZoneRedoModal = ({
 				<span className='ml-2 text-xs text-gray-500'>{zone.id}</span>
 			</DialogTitle>
 			<label className='mt-4 block text-sm font-medium text-gray-700'>
-				What needs to change in the zone?
+				{question}
 				<textarea
 					value={note}
 					onChange={(e) => {

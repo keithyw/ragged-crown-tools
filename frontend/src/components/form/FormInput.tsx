@@ -11,6 +11,7 @@ import {
 	CheckboxInput,
 	ColorPicker,
 	CurrencyRollsPicker,
+	DefListField,
 	InputErrorMessage,
 	LootTablePicker,
 	MonsterPoolPicker,
@@ -147,6 +148,28 @@ export const FormInput = <
 							<TagInput
 								id={inputProps.id}
 								label={field.label}
+								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'defList':
+			if (!control || !field.defCollection) {
+				console.error('Control and defCollection are required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<DefListField
+								label={field.label}
+								collection={field.defCollection!}
 								value={(cf.value as string[] | undefined) ?? []}
 								onChange={cf.onChange}
 							/>

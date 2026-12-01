@@ -12,6 +12,7 @@ export const URLS = {
 	SPRITES_REVIEW: '/sprites/review',
 	ZONE: '/zone',
 	ZONE_SPECS: '/zone/specs',
+	ZONE_THEMES: '/zone/themes',
 	ZONE_REVIEW: '/zone/review',
 	ZONE_DIFFICULTY: '/zone/difficulty',
 	LOOT_TABLES: '/loot',
