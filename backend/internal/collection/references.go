@@ -35,6 +35,8 @@ var referenceSources = map[string][]refSource{
 		// the terrains a monster can turn up on ([Monsters 11]); equality on an
 		// array field matches any element
 		{"monsters", "terrainIds"},
+		// a theme's lists (DATA-MODEL.md 2.6); the same for each kind below
+		{"themes", "terrainIds"},
 	},
 	"sprites": {
 		{"tile_defs", "spriteId"},
@@ -61,16 +63,21 @@ var referenceSources = map[string][]refSource{
 		{"entities", "interactions.actions.defId"},
 		// a line of an item pool ([Currency 15])
 		{"loot_tables", "entries.itemId"},
+		{"themes", "itemIds"},
 	},
 	"entities": {
 		// SPAWN actions
 		{"items", "interactions.actions.defId"},
 		{"entities", "interactions.actions.defId"},
+		// objects and portals have their own lists on a theme
+		{"themes", "objectIds"},
+		{"themes", "portalIds"},
 	},
 	"monsters": {
 		// the monster pool of a difficulty configuration ([Tools 27]); equality on
 		// an array field matches any element
 		{"difficulty_configs", "monsterIds"},
+		{"themes", "monsterIds"},
 	},
 	// Pools listed by another pool, and pools a loot table draws from
 	// ([Currency 15]). Both live in loot_tables, told apart by kind.

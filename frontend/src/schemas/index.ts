@@ -1,4 +1,5 @@
 export * from './tagSchema'
+export * from './themeSchema'
 export * from './tileDefinitionSchema'
 export * from './contentSchemas'
 export * from './objectDefinitionSchema'

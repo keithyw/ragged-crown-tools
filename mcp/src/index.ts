@@ -34,6 +34,7 @@ import {
 	lootTableSchema,
 } from '../../frontend/src/schemas/lootSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
+import { themeSchema } from '../../frontend/src/schemas/themeSchema'
 import type { PoolEntry } from '../../frontend/src/lib/types/loot'
 import { poolGraph, reaches } from '../../frontend/src/lib/utils/loot'
 import { spriteSchema } from '../../frontend/src/schemas/spriteSchema'
@@ -61,6 +62,7 @@ const COLLECTIONS = [
 	'difficulty_configs',
 	'loot_tables',
 	'tags',
+	'themes',
 	'events',
 ] as const
 
@@ -589,9 +591,11 @@ function validate(
 						? lootDocSchema
 						: collection === 'tags'
 							? tagSchema
-							: allowed
-								? defSchema
-								: zoneSchema
+							: collection === 'themes'
+								? themeSchema
+								: allowed
+									? defSchema
+									: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -664,9 +668,11 @@ function validate(
 							: [lootTableSchema.shape, 'a loot table']
 						: collection === 'tags'
 							? [tagSchema.shape, 'a tag']
-							: collection === 'zones'
-								? [zoneSchema.shape, 'a zone']
-								: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+							: collection === 'themes'
+								? [themeSchema.shape, 'a theme']
+								: collection === 'zones'
+									? [zoneSchema.shape, 'a zone']
+									: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -981,6 +987,48 @@ async function checkMonsterPool(collection: string, doc: unknown) {
 	)
 	if (problems.length > 0) {
 		problems.sort()
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
+	}
+}
+
+// Where each of a theme's lists points, and the kinds it accepts
+// (DATA-MODEL.md 2.6).
+const THEME_LISTS = [
+	{ field: 'terrainIds', collection: 'tile_defs', kinds: ['terrain'] },
+	{ field: 'objectIds', collection: 'entities', kinds: ['object'] },
+	{ field: 'portalIds', collection: 'entities', kinds: ['portal'] },
+	{ field: 'itemIds', collection: 'items', kinds: ['item', 'weapon', 'armor'] },
+	{ field: 'monsterIds', collection: 'monsters', kinds: ['monster'] },
+] as const
+
+// Every _id a theme lists must exist and be of the list's kind.
+async function checkTheme(collection: string, doc: unknown) {
+	if (collection !== 'themes') return
+	const theme = doc as Record<string, string[] | undefined>
+	const problems: string[] = []
+	for (const list of THEME_LISTS) {
+		const ids = theme[list.field]
+		if (!ids?.length) continue
+		// One listing per list: a theme may name many defs.
+		const defs: Record<string, string>[] = await (
+			await apiGet(`/collection/${list.collection}`)
+		).json()
+		const byId = new Map(defs.map((d) => [d._id, d]))
+		ids.forEach((_id, i) => {
+			const path = `${list.field}.${i}`
+			const def = byId.get(_id)
+			if (!def) {
+				problems.push(
+					`- ${path}: no def with _id '${_id}' in ${list.collection}`,
+				)
+			} else if (!(list.kinds as readonly string[]).includes(def.kind)) {
+				problems.push(
+					`- ${path}: '${def.id ?? _id}' has kind '${def.kind}', not ${list.kinds.join(' or ')}`,
+				)
+			}
+		})
+	}
+	if (problems.length > 0) {
 		throw new Error(`Invalid document:\n${problems.join('\n')}`)
 	}
 }
@@ -1330,6 +1378,7 @@ server.registerTool(
 			await checkTags(data)
 			await checkDifficulty(collection, data)
 			await checkMonsterPool(collection, data)
+			await checkTheme(collection, data)
 			await checkLoot(collection, data)
 			await checkZonePlacements(collection, data)
 			const res = await apiPost(`/collection/${collection}`, data)
@@ -1401,6 +1450,7 @@ server.registerTool(
 			await checkTags(data)
 			await checkDifficulty(collection, data)
 			await checkMonsterPool(collection, data)
+			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)
 			await checkZonePlacements(collection, data)
 			const res = await apiPut(`/collection/${collection}/${_id}`, data)
