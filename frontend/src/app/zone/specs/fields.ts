@@ -1,6 +1,6 @@
 import { RANDOM_ENCOUNTER_LABELS, RANDOM_ENCOUNTERS } from '@/lib/constants'
 import type { StoredDoc } from '@/lib/services'
-import type { DifficultyConfig, FormField } from '@/lib/types'
+import type { DifficultyConfig, FormField, Theme } from '@/lib/types'
 import { MAX_ZONE_SIZE, MIN_ZONE_SIZE } from '@/lib/utils'
 import type { ZoneSpecFormData } from '@/schemas'
 
@@ -43,6 +43,14 @@ export const fields: FormField<ZoneSpecFormData>[] = [
 		required: true,
 		type: 'select',
 		placeholder: 'Pick a difficulty',
+	},
+	{
+		// Its options are the themes, filled in by the page.
+		name: 'themeId',
+		label: 'Theme (optional)',
+		type: 'select',
+		placeholder: 'No theme',
+		clearable: true,
 	},
 	{
 		name: 'randomEncounters',
@@ -105,5 +113,16 @@ export const withDifficulties = (
 						label: `${d.name} (level ${d.level})`,
 					})),
 				}
+			: f,
+	)
+
+// Fills the theme select with the themes that exist.
+export const withThemes = (
+	list: FormField<ZoneSpecFormData>[],
+	themes: StoredDoc<Theme>[],
+): FormField<ZoneSpecFormData>[] =>
+	list.map((f) =>
+		f.name === 'themeId'
+			? { ...f, options: themes.map((t) => ({ value: t._id, label: t.name })) }
 			: f,
 	)

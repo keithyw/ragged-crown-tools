@@ -15,6 +15,7 @@ export interface ZoneSpec {
 	randomEncounters?: RandomEncounters // as on a zone; absent = none (Tools 29)
 	canRest?: boolean // as on a zone; absent = true (Time 6)
 	isDark?: boolean // as on a zone; absent = false (Tools 33)
+	themeId?: string // a theme's _id (DATA-MODEL.md 2.6); at most one
 	description: string // the pseudo prompt for the zone skill
 	status: ZoneSpecStatus
 }

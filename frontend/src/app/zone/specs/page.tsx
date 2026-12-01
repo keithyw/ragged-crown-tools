@@ -15,6 +15,7 @@ import {
 	DifficultyConfig,
 	TableColumn,
 	TableRowAction,
+	Theme,
 	ZoneSpec,
 } from '@/lib/types'
 
@@ -22,6 +23,7 @@ type StoredZoneSpec = StoredDoc<ZoneSpec>
 
 const specColumns = (
 	difficulties: StoredDoc<DifficultyConfig>[],
+	themes: StoredDoc<Theme>[],
 ): TableColumn<StoredZoneSpec>[] => [
 	{ header: 'Name', accessor: 'name' },
 	{ header: 'ID', accessor: 'id' },
@@ -32,6 +34,13 @@ const specColumns = (
 			const d = difficulties.find((c) => c._id === s.difficultyId)
 			return d ? `${d.name} (level ${d.level})` : 'missing'
 		},
+	},
+	{
+		header: 'Theme',
+		render: (s) =>
+			s.themeId
+				? (themes.find((t) => t._id === s.themeId)?.name ?? 'missing')
+				: 'none',
 	},
 	{
 		header: 'Encounters',
@@ -52,6 +61,7 @@ const ZoneSpecsPage = () => {
 
 	const { items: difficulties } =
 		useCollection<DifficultyConfig>('difficulty_configs')
+	const { items: themes } = useCollection<Theme>('themes')
 
 	const deleteController = useDeleteRecord<StoredZoneSpec>({
 		collectionName: 'zone_specs',
@@ -90,7 +100,7 @@ const ZoneSpecsPage = () => {
 			</CreateItemSection>
 			<DataTable
 				data={specs}
-				columns={specColumns(difficulties)}
+				columns={specColumns(difficulties, themes)}
 				rowKey='_id'
 				actions={actions}
 				emptyMessage='No zone specs have been created yet. Click on Create New Zone Spec to request your first zone.'

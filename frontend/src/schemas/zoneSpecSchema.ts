@@ -37,6 +37,13 @@ export const zoneSpecSchema = z.object({
 		.boolean()
 		.transform((v) => (v || undefined) as boolean | undefined)
 		.optional(),
+	// "No theme" arrives from the select as null or ''; both are stored as absent.
+	// The MCP checks the theme exists.
+	themeId: z
+		.string()
+		.nullable()
+		.transform((v) => v || undefined)
+		.optional(),
 	description: z.string().trim().min(1, 'Description is required'),
 	status: z.enum(ZONE_SPEC_STATUSES).default('pending'),
 }) satisfies z.ZodType<ZoneSpec>

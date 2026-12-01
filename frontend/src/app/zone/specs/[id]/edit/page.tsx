@@ -6,10 +6,14 @@ import { EditFormLayout } from '@/components'
 import { useCollection, useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { collectionService } from '@/lib/services'
-import type { DifficultyConfig, ZoneSpec } from '@/lib/types'
+import type { DifficultyConfig, Theme, ZoneSpec } from '@/lib/types'
 import { MAX_ZONE_SIZE } from '@/lib/utils'
 import { zoneSpecSchema, type ZoneSpecFormData } from '@/schemas'
-import { editFields, withDifficulties } from '@/app/zone/specs/fields'
+import {
+	editFields,
+	withDifficulties,
+	withThemes,
+} from '@/app/zone/specs/fields'
 
 const EditZoneSpecPage = () => {
 	const params = useParams()
@@ -17,6 +21,7 @@ const EditZoneSpecPage = () => {
 		'difficulty_configs',
 		{ sort: 'level' },
 	)
+	const { items: themes } = useCollection<Theme>('themes', { sort: 'name' })
 
 	const editController = useEditRecord({
 		collectionName: 'zone_specs',
@@ -27,6 +32,7 @@ const EditZoneSpecPage = () => {
 			width: MAX_ZONE_SIZE,
 			height: MAX_ZONE_SIZE,
 			difficultyId: '',
+			themeId: '',
 			randomEncounters: 'none',
 			canRest: true,
 			isDark: false,
@@ -46,6 +52,7 @@ const EditZoneSpecPage = () => {
 				width: s.width,
 				height: s.height,
 				difficultyId: s.difficultyId,
+				themeId: s.themeId ?? '',
 				randomEncounters: s.randomEncounters ?? 'none',
 				canRest: s.canRest ?? true,
 				isDark: s.isDark ?? false,
@@ -63,7 +70,7 @@ const EditZoneSpecPage = () => {
 		<EditFormLayout
 			item={editController.data as ZoneSpecFormData}
 			title='Edit Zone Spec'
-			fields={withDifficulties(editFields, difficulties)}
+			fields={withThemes(withDifficulties(editFields, difficulties), themes)}
 			isLoading={editController.isLoading}
 			isSubmitting={editController.isSubmitting}
 			loadingError={editController.loadingError}

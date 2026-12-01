@@ -92,6 +92,9 @@ var referenceSources = map[string][]refSource{
 		{"zones", "difficultyId"},
 		{"zone_specs", "difficultyId"},
 	},
+	"themes": {
+		{"zone_specs", "themeId"},
+	},
 	"zones": {
 		// TELEPORT actions on a def (the editor doesn't offer them yet). Portal
 		// destinations and TELEPORTs on placements are found by the placement

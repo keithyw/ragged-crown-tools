@@ -961,6 +961,18 @@ async function checkDifficulty(collection: string, doc: unknown) {
 	}
 }
 
+// A spec's theme (DATA-MODEL.md 2.3) must exist.
+async function checkSpecTheme(collection: string, doc: unknown) {
+	if (collection !== 'zone_specs') return
+	const { themeId } = doc as { themeId?: string }
+	if (!themeId) return
+	if (!(await lookup('themes', themeId))) {
+		throw new Error(
+			`Invalid document:\n- themeId: no theme with _id '${themeId}'`,
+		)
+	}
+}
+
 // A difficulty configuration's monster pool ([Tools 27]) must name monsters
 // that exist, aren't unique and fit its level, as the picker guarantees in the
 // UI.
@@ -1377,6 +1389,7 @@ server.registerTool(
 			await checkReferences(data)
 			await checkTags(data)
 			await checkDifficulty(collection, data)
+			await checkSpecTheme(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data)
@@ -1449,6 +1462,7 @@ server.registerTool(
 			await checkReferences(data)
 			await checkTags(data)
 			await checkDifficulty(collection, data)
+			await checkSpecTheme(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

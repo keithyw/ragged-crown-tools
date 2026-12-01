@@ -8,8 +8,8 @@ import { URLS } from '@/lib/constants'
 import { collectionService } from '@/lib/services'
 import { MAX_ZONE_SIZE } from '@/lib/utils'
 import { zoneSpecSchema, type ZoneSpecFormData } from '@/schemas'
-import type { DifficultyConfig } from '@/lib/types'
-import { fields, withDifficulties } from '@/app/zone/specs/fields'
+import type { DifficultyConfig, Theme } from '@/lib/types'
+import { fields, withDifficulties, withThemes } from '@/app/zone/specs/fields'
 import { clearDraft, loadDraft, saveDraft } from '@/app/zone/specs/draft'
 
 const defaultValues: ZoneSpecFormData = {
@@ -18,6 +18,8 @@ const defaultValues: ZoneSpecFormData = {
 	width: MAX_ZONE_SIZE,
 	height: MAX_ZONE_SIZE,
 	difficultyId: '',
+	// '' rather than absent, so the draft can restore a picked theme.
+	themeId: '',
 	randomEncounters: 'none',
 	canRest: true,
 	isDark: false,
@@ -30,6 +32,7 @@ const CreateZoneSpecPage = () => {
 		'difficulty_configs',
 		{ sort: 'level' },
 	)
+	const { items: themes } = useCollection<Theme>('themes', { sort: 'name' })
 	const {
 		control,
 		onSubmit,
@@ -72,15 +75,17 @@ const CreateZoneSpecPage = () => {
 			]}
 			handleSubmit={onSubmit}
 		>
-			{withDifficulties(fields, difficulties).map((f, idx) => (
-				<FormInput
-					key={idx}
-					control={control}
-					field={f}
-					register={register}
-					errorMessage={get(errors, f.name)?.message}
-				/>
-			))}
+			{withThemes(withDifficulties(fields, difficulties), themes).map(
+				(f, idx) => (
+					<FormInput
+						key={idx}
+						control={control}
+						field={f}
+						register={register}
+						errorMessage={get(errors, f.name)?.message}
+					/>
+				),
+			)}
 		</CreateFormLayout>
 	)
 }

@@ -344,6 +344,7 @@ export const FormInput = <
 								onBlur={controllerField.onBlur}
 								disabled={controllerField.disabled}
 								placeholder={field.placeholder}
+								clearable={field.clearable}
 							/>
 							<InputErrorMessage errorMessage={errorMessage as string} />
 						</>
