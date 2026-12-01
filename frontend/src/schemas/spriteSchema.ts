@@ -7,6 +7,7 @@ import {
 	SPRITE_SIZE,
 	SPRITE_STATUSES,
 } from '../lib/types/sprite'
+import { tagListSchema } from './tagSchema'
 
 const paletteIndex = z
 	.number()
@@ -14,12 +15,13 @@ const paletteIndex = z
 	.min(0)
 	.max(EGA_PALETTE.length - 1)
 
-// A sprite as stored (DATA-MODEL.md 1.2). No tags, on purpose.
+// A sprite as stored (DATA-MODEL.md 1.2).
 export const spriteSchema = z.object({
 	// Required, like the other defs: the edit hook needs one.
 	id: z.string().trim().min(1, 'ID is required'),
 	name: z.string().trim().min(1, 'Name is required'),
 	category: z.enum(SPRITE_CATEGORIES, { error: 'Pick a category' }),
+	tags: tagListSchema.optional(),
 	background: z.union([z.literal('transparent'), paletteIndex]),
 	pixels: z.array(paletteIndex.nullable()).length(SPRITE_SIZE * SPRITE_SIZE),
 	// Optional so older sprites and the MCP's writes stay valid. The forms carry

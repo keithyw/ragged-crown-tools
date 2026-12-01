@@ -21,6 +21,7 @@ var validCollections = map[string]bool{
 	"zone_specs": true,
 	"difficulty_configs": true,
 	"loot_tables": true,
+	"tags":        true,
 }
 
 type ValidationMiddleware struct {

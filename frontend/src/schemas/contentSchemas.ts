@@ -11,6 +11,7 @@ import {
 } from '../lib/constants/gear'
 import { MONSTER_RARITIES } from '../lib/constants/monsters'
 import { giveEntries } from '../lib/utils/gives'
+import { tagListSchema } from './tagSchema'
 import type {
 	Action,
 	ArmorDef,
@@ -476,6 +477,7 @@ const baseDefSchema = z.object({
 	description: optionalText,
 	glyph: glyphSchema,
 	spriteId: optionalText, // a sprite's _id
+	tags: tagListSchema.optional(),
 })
 
 // Absent = false, never stored false. Typed as a boolean so the forms keep a

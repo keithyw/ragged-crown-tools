@@ -25,7 +25,7 @@ export REAL_API_URL SANDBOX_API_URL
 # KEEP IN SYNC with scripts/ensure-indexes.js (and validCollections in
 # backend/internal/collection/middleware.go, mcp/src/index.ts). `events` is
 # left out: it is reserved and unused.
-COLLECTIONS="tile_defs items entities monsters zones sprites zone_specs difficulty_configs loot_tables"
+COLLECTIONS="tile_defs items entities monsters zones sprites zone_specs difficulty_configs loot_tables tags"
 
 step="checking the setup"
 reset_done=0
@@ -99,10 +99,12 @@ step="checking the result"
 echo "== 6/6 Check"
 node scripts/compare-databases.mjs --verify $COLLECTIONS
 for c in $COLLECTIONS; do
+	index="id_unique"
+	[ "$c" = "tags" ] && index="tag_unique"
 	has_index="$(docker exec rc_mongodb_sandbox mongosh --quiet "$SANDBOX_DB" \
-		--eval "print(db.getCollection('$c').getIndexes().some(i => i.name === 'id_unique'))")"
-	[ "$has_index" = "true" ] || { echo "$c has no id_unique index"; exit 1; }
+		--eval "print(db.getCollection('$c').getIndexes().some(i => i.name === '$index'))")"
+	[ "$has_index" = "true" ] || { echo "$c has no $index index"; exit 1; }
 done
-echo "indexes: id_unique present on every collection"
+echo "indexes: the unique index is present on every collection"
 echo ""
 echo "Sandbox refreshed from $archive"

@@ -58,6 +58,7 @@ export interface Sprite extends SpriteArt {
 	id?: string
 	name: string
 	category: SpriteCategory
+	tags?: string[] // tag values, as on a def (DATA-MODEL.md 1.7)
 	// Absent on sprites made before review existed. A hand-drawn one is saved
 	// as `approved`; Claude's are `review`.
 	status?: SpriteStatus

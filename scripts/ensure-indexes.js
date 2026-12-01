@@ -1,4 +1,5 @@
-// Creates the unique index on the user-facing `id` for each collection.
+// Creates the unique index on the user-facing `id` for each collection. `tags`
+// has no `id`: it is unique on `tag` instead.
 // Run through the Makefile (make db-indexes / make sandbox-indexes), which
 // pipes this file into mongosh inside the right container and database.
 //
@@ -11,7 +12,7 @@
 // reserved and unused. To run only some collections:
 //   make db-indexes COLLECTIONS="new_thing other_thing"
 
-const all = ['tile_defs', 'items', 'entities', 'monsters', 'zones', 'sprites', 'zone_specs', 'difficulty_configs', 'loot_tables']
+const all = ['tile_defs', 'items', 'entities', 'monsters', 'zones', 'sprites', 'zone_specs', 'difficulty_configs', 'loot_tables', 'tags']
 const only = (process.env.RC_COLLECTIONS || '').split(' ').filter(Boolean)
 const names = only.length > 0 ? only : all
 
@@ -20,12 +21,13 @@ for (const name of names) {
 	try {
 		// Partial: documents with no string `id` are not indexed, so they
 		// don't collide with each other as "null".
+		const key = name === 'tags' ? 'tag' : 'id'
 		db.getCollection(name).createIndex(
-			{ id: 1 },
+			{ [key]: 1 },
 			{
-				name: 'id_unique',
+				name: `${key}_unique`,
 				unique: true,
-				partialFilterExpression: { id: { $type: 'string' } },
+				partialFilterExpression: { [key]: { $type: 'string' } },
 			},
 		)
 		// Terrain also has a short `code` for zone grids ([Terrain 1]).

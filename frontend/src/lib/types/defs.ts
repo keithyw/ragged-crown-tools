@@ -22,6 +22,7 @@ export interface BaseDef {
 	description?: string
 	glyph: Glyph // the backfill when there is no sprite
 	spriteId?: string // a sprite's _id; drawn instead of the glyph (DATA-MODEL.md 1.2)
+	tags?: string[] // tag values, for filtering; not shown to the player (DATA-MODEL.md 1.7)
 }
 
 export interface ContainerSpec {

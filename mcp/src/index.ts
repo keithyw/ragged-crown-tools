@@ -33,6 +33,7 @@ import {
 	lootDocSchema,
 	lootTableSchema,
 } from '../../frontend/src/schemas/lootSchema'
+import { tagSchema } from '../../frontend/src/schemas/tagSchema'
 import type { PoolEntry } from '../../frontend/src/lib/types/loot'
 import { poolGraph, reaches } from '../../frontend/src/lib/utils/loot'
 import { spriteSchema } from '../../frontend/src/schemas/spriteSchema'
@@ -59,6 +60,7 @@ const COLLECTIONS = [
 	'zone_specs',
 	'difficulty_configs',
 	'loot_tables',
+	'tags',
 	'events',
 ] as const
 
@@ -585,9 +587,11 @@ function validate(
 					? difficultyConfigSchema
 					: collection === 'loot_tables'
 						? lootDocSchema
-						: allowed
-							? defSchema
-							: zoneSchema
+						: collection === 'tags'
+							? tagSchema
+							: allowed
+								? defSchema
+								: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -658,9 +662,11 @@ function validate(
 						? (data.kind as string) === 'pool'
 							? [itemPoolSchema.shape, 'an item pool']
 							: [lootTableSchema.shape, 'a loot table']
-						: collection === 'zones'
-							? [zoneSchema.shape, 'a zone']
-							: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+						: collection === 'tags'
+							? [tagSchema.shape, 'a tag']
+							: collection === 'zones'
+								? [zoneSchema.shape, 'a zone']
+								: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -915,6 +921,23 @@ async function checkReferences(doc: unknown) {
 	)
 	if (problems.length > 0) {
 		problems.sort()
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
+	}
+}
+
+// A def's or sprite's tags must already be in the `tags` collection
+// (DATA-MODEL.md 1.7), so a new tag is always created on purpose.
+async function checkTags(doc: unknown) {
+	const { tags } = doc as { tags?: string[] }
+	if (!tags?.length) return
+	const stored: { tag: string }[] = await (
+		await apiGet('/collection/tags')
+	).json()
+	const known = new Set(stored.map((t) => t.tag))
+	const problems = tags.flatMap((tag, i) =>
+		known.has(tag) ? [] : [`- tags.${i}: no tag '${tag}' in tags`],
+	)
+	if (problems.length > 0) {
 		throw new Error(`Invalid document:\n${problems.join('\n')}`)
 	}
 }
@@ -1304,6 +1327,7 @@ server.registerTool(
 				{ create: true },
 			)
 			await checkReferences(data)
+			await checkTags(data)
 			await checkDifficulty(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkLoot(collection, data)
@@ -1374,6 +1398,7 @@ server.registerTool(
 				),
 			)
 			await checkReferences(data)
+			await checkTags(data)
 			await checkDifficulty(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkLoot(collection, data, _id)
