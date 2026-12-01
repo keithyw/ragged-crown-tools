@@ -12,7 +12,7 @@ An object def is something placed on top of the terrain: scenery, furniture, a c
 - Collection: `entities`, `kind: "object"`. The collection also holds creatures and portals; don't touch those here.
 - Sprite category: `object`.
 - Batch cap: the default, 10.
-- Extra proposal columns: solid or space (and `moveCost` if set), invisible or not, moveable (with its weight) and stackable, restable (beds only), blocks view, light radius if it gives light, `container` capacity if any, what it says when bumped or walked on (the line, if it has dialog), what it gives and its `limit` (if it gives an item), its second look if any (what changes, and its sprite), the behaviour you are leaving out if the request implied one.
+- Extra proposal columns: solid or space (and `moveCost` if set), invisible or not, moveable (with its weight) and stackable, restable (beds only), blocks view, light radius if it gives light, `container` capacity if any, what it says when bumped or walked on (the line, if it has dialog), what it gives and its `limit` (if it gives an item), its second look if any (what changes, and its sprite), its `tags`, the behaviour you are leaving out if the request implied one.
 - Sandbox UI page: object definitions.
 
 **Interactions: the simple ones only.** An NPC or sign can say a fixed line, or leave the line to each placement; a space can show a line when walked on; a solid object can give an item when searched, with a `limit`; an invisible space can start a random encounter; the rules are in "Simple interactions" in `RULES.md` (Trello [Skills 14]). Everything else (uses with the use command, keys, items taken, conditions, flags, switching to a second look, stat effects, quest givers) is **not created here yet**: make the body, say plainly what behaviour was left out, and let the owner add it in the interaction editor in the UI. Other objects get no interactions at all. A flag (`SET_FLAG`, `FLAG_SET`, `FLAG_NOT_SET`) is a field in the object's **own** entry in its zone's flags, so every placement keeps its own state (DATA-MODEL.md 4.9); there is no global flag to share.
@@ -31,10 +31,12 @@ An object def is something placed on top of the terrain: scenery, furniture, a c
   "description": "A long oak counter, ringed with old cup marks.",
   "glyph": { "symbol": "=", "color": "text-amber-500", "bg": "bg-black" },
   "spriteId": "<the _id of its sprite>",
+  "tags": ["furniture"],
   "isSolid": true
 }
 ```
 
+- `tags`: optional (RULES, Tags). For objects: `furniture`, `dining`, `npc`, `animal`, `farm`, `trigger`. Containers and lights are fields, not tags.
 - `isSolid`: required, **always set it**, `true` or `false`.
 - `isInvisible`: the game draws what is below it instead of the def (the next placement down the stack, or the terrain), and the zone builder outlines the cell (DATA-MODEL.md 2.1, Trello [Tools 30]). Set it **only** when the request calls for something the player must not see: a hidden trigger space, a random encounter space that looks like plain ground. Send `true` or leave it out; never `false`. Any object or space may have it, solid or not. **An invisible def needs no sprite** (nothing of it is drawn): leave `spriteId` out and keep the default `??` glyph, and say so in the proposal's sprite column ("none, invisible"). It is not a disguise: for something that should look like another thing, use that thing's sprite.
 - `isMoveable`: the party can push it (DATA-MODEL.md 9, Trello [Tools 31]). `true` for things a few people could shove: a chair, a stool, a carpet, a bed, a crate, a chest. Leave it out for walls, fireplaces, fixtures, people and anything built in. Send `true` or leave it out; never `false`.
@@ -56,6 +58,7 @@ An object def is something placed on top of the terrain: scenery, furniture, a c
   "description": "A weathered farmer in a straw hat.",
   "glyph": { "symbol": "👨", "color": "text-yellow-600", "bg": "bg-black" },
   "spriteId": "<the _id of its sprite>",
+  "tags": ["npc"],
   "isSolid": true,
   "interactions": [
     { "id": "<uuid>", "on": "BUMP_INTERACT", "actions": [{ "type": "SHOW_DIALOG", "text": "Howdy!" }] }

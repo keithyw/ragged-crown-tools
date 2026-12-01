@@ -194,6 +194,8 @@ tags?: string[] // tag values, not _ids
 - **Several per def**, and none is fine.
 - **On `BaseDef` in the shared types**, because the game will need tags later. The game doesn't use or show them yet. The `Tag` document type is tools only.
 - **Meaningful and few** (owner, 2026-11-30). A tag exists to find a group the designer will actually filter for (undead, furniture), never to restate a look or a detail ("green" on a goblin). When unsure, leave it out.
+- **Never restate a field** (owner, 2026-11-30). No tag for what a `kind` or a flag already says (weapon, armor, currency, container, light, food).
+- **A game rule may check a tag later** (owner, 2026-11-30): a weapon's attack type is its tags (`edged`, `piercing`, `blunt`, several if they fit), so priests could be barred from edged weapons; `humanoid` classifies monsters for bonuses against them; `alcohol` is for a future inebriated debuff. None of this is built. What each tag in use covers is listed in the creation rules (`.claude/skills/shared/RULES.md`).
 - **Claude's tagging is reviewed in the conversation**, not on a page: the def skills propose the tags in their batch table, and tagging existing defs runs in batches, shown as a table first.
 - **Not covered yet:** renaming or deleting a tag in use (the value is stored on each document, so a rename touches each one), and a tag filter on the list pages.
 
@@ -1027,7 +1029,7 @@ interface AltLook {
 - **Content delivery.** _Decided 2026-11-11: hybrid ([Game 8])._ The game reads through one two-method content source: the tools API in development, and exported files with the same shape as the API's responses in a published build. Dev runs against the real or the sandbox API depending on the game's port; exported files, when they exist, are committed in the game repo; sprites are an ordinary collection that the game draws with the tools' display logic. Nothing gates what is served yet (what belongs in the game is deferred), and the content version stamp is parked ([Game 9]).
 - **The item model.** Weapons and armor are settled as far as section 1.3 says; the rest of the inventory design depends on combat, character classes, skills and races, so it can only be settled while the game side is developed alongside it. Tracked by the epic [Inventory 1]. Still open:
   - Ammo (arrows, bolts, stones) as its own concept, and a weapon's `requiredBy` check, made only in combat. `ARROWS` is a plain item until then.
-  - Damage types (slashing, piercing, crushing) and what armor does against them, the sharp/blunt flag, `magical`, and what to do with things hurled that fit no weapon type.
+  - Attack types are tags (`edged`, `piercing`, `blunt`, section 1.7). Still open: what armor does against them, `magical`, and what to do with things hurled that fit no weapon type.
   - What allowed materials carry (bonuses, penalties, a penalised wooden sword; the lists themselves are settled, [Inventory 14]), the shape of an item instance and where the game stores it ([Inventory 9], [Inventory 17]), and how a placement or `GIVE_ITEM` names a quality or material.
   - What `isQuestItem` enforces in the game ([Inventory 18]).
   - No subcategories and no recursive category logic (decided). Character skills (a "swords" skill covering all swords) come later; AD&D-style specialization is not decided.

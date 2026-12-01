@@ -12,7 +12,7 @@ A weapon is a def the player can carry **and wield**. It is its own kind, not a 
 - Collection: `items`, `kind: "weapon"`.
 - Sprite category: `item` (there is no weapon category).
 - Batch cap: the default, 10.
-- Extra proposal columns: `type`, damage (`1d8`), the flags it has, `weight`, and the sprite plan (own, or shared with which weapon).
+- Extra proposal columns: `type`, damage (`1d8`), the flags it has, `weight`, its `tags`, and the sprite plan (own, or shared with which weapon).
 - Sandbox UI page: Weapon Definitions.
 
 ## Weapon, item or armor?
@@ -27,6 +27,7 @@ A weapon is something you hit or shoot with. A sword, a sling, a club: weapons, 
   "description": "A well-balanced steel sword with a straight double edge.",
   "glyph": { "symbol": "🗡", "color": "text-zinc-300", "bg": "bg-black" },
   "spriteId": "<the _id of its sprite>",
+  "tags": ["edged"],
   "type": "sword",
   "damage": { "count": 1, "die": 8 },
   "weight": 4
@@ -34,6 +35,7 @@ A weapon is something you hit or shoot with. A sword, a sling, a club: weapons, 
 ```
 
 - `type`: **required**, exactly one value from `WEAPON_TYPES` in `frontend/src/lib/constants/gear.ts` (read the file; it wins over any list in this skill). A broadsword, scimitar and bastard sword are all `sword`. Don't invent a type: if a request needs one the list lacks (a whip, a net), make what fits, say it is missing, and let the owner add it.
+- `tags`: **give every weapon its attack type**: `edged`, `piercing`, `blunt`, several if they fit (RULES, Tags). Others only if they fit too (a hoe is `tool` and `farm`).
 - `damage`: **required**. `count` is a whole number, 1 or more (almost always 1); `die` is one of 4, 6, 8, 10, 12, 20, 100. So 2d4 is `{ "count": 2, "die": 4 }`. No size-dependent damage (a large-target column), no bonuses: those are instance data.
 - `weight`: **required**, the weight of **one**, pound-sized (RULES and the items skill have the scale). Use the AD&D table below as the starting point, show it in the proposal, and say when it is a guess.
 - Flags, each only when true, **never `false`** (absent means false):
@@ -71,7 +73,7 @@ A bastard sword can be held either way; the model has no "either", so it carries
 
 ## Never put these in the data
 
-**Material, quality, magic and bonuses are instance data** ([Inventory 13], [Inventory 14]): there is no "Steel Long Sword", "Shoddy Dagger" or "+2 Sword" def. Strip them from the `id`, `name` and `description` and say what you left out. Likewise left out, even when a request implies them: who may wield it (class restrictions), rarity, damage types (slashing, piercing), modifiers, `requiredBy` (ammo) and a named magic item. Create the plain weapon and **say what you left out**; don't hide it in the description ("Slashing, fighters only").
+**Material, quality, magic and bonuses are instance data** ([Inventory 13], [Inventory 14]): there is no "Steel Long Sword", "Shoddy Dagger" or "+2 Sword" def. Strip them from the `id`, `name` and `description` and say what you left out. Likewise left out, even when a request implies them: who may wield it (class restrictions), rarity, damage types beyond the attack-type tags, modifiers, `requiredBy` (ammo) and a named magic item. Create the plain weapon and **say what you left out**; don't hide it in the description ("Fighters only, +1 against goblins").
 
 ## Match what exists
 

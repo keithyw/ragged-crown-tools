@@ -12,7 +12,7 @@ A monster is something the party fights. It is placed on the map like other defs
 - Collection: **`monsters`**, `kind: "monster"`. It is its own collection, not `entities`.
 - Sprite category: `monster`.
 - Batch cap: the default, 10.
-- Extra proposal columns: `level`, `hp`, `defenseValue`, `damage` (`1d4`), `removalChance`, `initiative`, `xp`, `rarity`, `numberAppearing` (`2d4`), `currency` (`2d6 silver`), whether it is unique, and the sprite plan.
+- Extra proposal columns: `level`, `hp`, `defenseValue`, `damage` (`1d4`), `removalChance`, `initiative`, `xp`, `rarity`, `numberAppearing` (`2d4`), `currency` (`2d6 silver`), whether it is unique, its `tags`, and the sprite plan.
 - Sandbox UI page: Monster Definitions.
 
 ## Monster, object or item?
@@ -27,6 +27,7 @@ A monster is what the party **fights**. A townsperson, a guard who only talks, o
   "description": "A small, wiry raider with yellow eyes and a rusty knife.",
   "glyph": { "symbol": "g", "color": "text-emerald-400", "bg": "bg-black" },
   "spriteId": "<the _id of its sprite>",
+  "tags": ["humanoid"],
   "level": 1,
   "hp": 6,
   "defenseValue": 1,
@@ -39,6 +40,7 @@ A monster is what the party **fights**. A townsperson, a guard who only talks, o
 }
 ```
 
+- `tags`: optional (RULES, Tags). Usually what the monster is: `humanoid`, `animal`, `insect` or `undead`.
 - `level`: **required**, a whole number, 0 or more.
 - `hp`: **required**, a set number, 1 or more. Not dice.
 - `defenseValue`: **required**, a whole number, 0 or more, no ceiling. The same name and kind of number as armor's `defenseValue` (small and progressive: cloth 1, leather 2). **How it is used in a hit, and the scale monsters sit on, is not decided yet ([Combat 10])**, so use the starting values below, say they are placeholders, and don't invent a rule.

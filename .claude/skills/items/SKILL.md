@@ -12,7 +12,7 @@ An item is something the player picks up and keeps in their inventory, which is 
 - Collection: `items`, `kind: "item"`.
 - Sprite category: `item`.
 - Batch cap: the default, 10.
-- Extra proposal columns: its `weight`, which of `maxQuantity` / `numberOfUses` / `container` it has, its light if it is one, and what using it does if it can be used.
+- Extra proposal columns: its `weight`, which of `maxQuantity` / `numberOfUses` / `container` it has, its light if it is one, what using it does if it can be used, and its `tags`.
 - Sandbox UI page: item definitions.
 
 ## Item or object?
@@ -27,11 +27,13 @@ Items are carried; objects stand on the map. A spear, a torch, a key, a bag of c
   "description": "Goose-feathered arrows, bundled for a hunting bow.",
   "glyph": { "symbol": "↑", "color": "text-amber-300", "bg": "bg-black" },
   "spriteId": "<the _id of its sprite>",
+  "tags": ["piercing"],
   "weight": 0.1,
   "maxQuantity": 20
 }
 ```
 
+- `tags`: optional (RULES, Tags). `alcohol` on an intoxicating drink, an attack type on ammo or a thing used as a weapon, `jewelry`, `clothing`, `tool` or `farm` where they fit. Currency, food, lights and containers are fields, not tags.
 - `weight`: **required**; the MCP refuses an item without one. The weight of **one** item (a pile is `weight x quantity`, so arrows are 0.1 each, not 2 for a bundle of 20). A number, 0 or more, at most 2 decimals; one decimal is usually enough. The scale is pound-sized and the unit has no name yet, so just call it "weight". Calibrate against the existing items (read them, below) and these: a key or parchment 0.1, a medallion or empty pouch 0.5, a torch or pair of pants 1, a ragged tunic 2, a spear 4. A currency item is the exception: send `0` (see Currency items). Heavy armour does not exist yet; don't guess at it. Show the weight in the proposal for the owner to correct, and say it is a guess when it is.
 - `maxQuantity`: only for things that **pile**: arrows, gold, lockpicks, throwing spears. A whole number, 2 or more; leave it out for a single item (never `1`). It is not charges: a wand with 100 charges is one thing with 100 uses (`numberOfUses`), while 100 arrows are 100 things in one pile.
 - `numberOfUses`: how many times the thing can be used before it is gone; a whole number, 1 or more; leave it out for unlimited. A bandage or an oil flask has 1, so each use takes one from the pile. A torch has none: it goes when it burns out.

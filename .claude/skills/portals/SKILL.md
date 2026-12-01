@@ -12,7 +12,7 @@ A portal def is a spot that moves the player to another zone: a door into a buil
 - Collection: `entities`, `kind: "portal"`. The collection also holds objects and creatures; don't touch those here.
 - Sprite category: `portal`.
 - Batch cap: none.
-- Extra proposal columns: `twoWay`, the behaviour you are leaving out if the request implied one.
+- Extra proposal columns: `twoWay`, `tags` (usually none), the behaviour you are leaving out if the request implied one.
 - Sandbox UI page: portal definitions.
 
 **This skill makes the def only.** Two things are out of scope:

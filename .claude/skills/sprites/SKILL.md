@@ -20,10 +20,11 @@ That is the standard EGA order. If `EGA_PALETTE` in `frontend/src/lib/types/spri
 ## Document
 
 ```json
-{ "id": "FARM_HAND", "name": "Farm hand", "category": "object", "background": "transparent", "status": "review", "rows": ["................", "...16 strings of 16 characters..."] }
+{ "id": "FARM_HAND", "name": "Farm hand", "category": "object", "tags": ["npc"], "background": "transparent", "status": "review", "rows": ["................", "...16 strings of 16 characters..."] }
 ```
 
 - `category`: `terrain`, `object`, `item`, `portal` or `monster`. Weapons and armor use `item`.
+- `tags`: the same as the thing it depicts (RULES, Tags). Leave it out when there are none. In a proposal table, show them as a column.
 - `background` is `"transparent"` unless asked otherwise (or a palette index).
 - `status` is `"review"` on every sprite you create or redraw (see Review below). Never `"approved"`: only the owner approves.
 - `rows` is the text form from above as an array of 16 strings of 16 characters. Send it **instead of** `pixels`: the MCP turns it into the 256-entry array itself, so you never type that array (typing it by hand has failed before, always on the long runs of empty cells). A wrong row count, a short row or a stray character is refused with the row and column. Sending both `rows` and `pixels` is refused.
@@ -64,7 +65,7 @@ When asked to work through the redo queue (or to redo specific sprites from thei
 
 1. List them: `list_collection` on the sandbox `sprites` with `filters: { status: "redo" }` (add `id` to narrow). Each has a `reviewNote`: what the owner wants changed. That note is the brief; there is no other feedback.
 2. Redraw each from its note, same `id`, following Drawing and the render step. Several at once go to the `sprite-artist` subagent, one line per sprite in its report.
-3. `replace_doc` the **whole** document: the same `id`, `name`, `category` and `background`, the new `rows`, `status: "review"`, and **no** `reviewNote` (it is answered; leaving it out clears it, and the owner writes a fresh one if it still isn't right). Keeping the same document means defs and zones already pointing at it show the new art.
+3. `replace_doc` the **whole** document: the same `id`, `name`, `category`, `background` and `tags`, the new `rows`, `status: "review"`, and **no** `reviewNote` (it is answered; leaving it out clears it, and the owner writes a fresh one if it still isn't right). Keeping the same document means defs and zones already pointing at it show the new art.
 4. If a note is unclear or can't be drawn at 16x16, leave that sprite in `redo`, don't replace it, and say why in the report.
 5. Report the `id`s redone, one line each on what you changed, and any left in `redo`. The owner reviews them on the review page again.
 
@@ -97,7 +98,7 @@ Never run `APPLY=1` without that go-ahead, never promote "everything", and don't
 
 ## Fixing one
 
-Find it with `list_collection` (`filters: { id }`) to get its `_id`, change the rows, and `replace_doc` with the **whole** document (PUT replaces everything: send `id`, `name`, `category`, `background`, `status` and the changed `rows`; set `status` to `review`, and drop `reviewNote`, as in a redo round). For a redo from the queue use the Redo round above. `list_collection` still returns `pixels`; turn them into rows rather than sending that array back by hand. Keep the same `id`, so the owner is still judging the same sprite.
+Find it with `list_collection` (`filters: { id }`) to get its `_id`, change the rows, and `replace_doc` with the **whole** document (PUT replaces everything: send `id`, `name`, `category`, `background`, `tags` if it has any, `status` and the changed `rows`; set `status` to `review`, and drop `reviewNote`, as in a redo round). For a redo from the queue use the Redo round above. `list_collection` still returns `pixels`; turn them into rows rather than sending that array back by hand. Keep the same `id`, so the owner is still judging the same sprite.
 
 ## Don't
 

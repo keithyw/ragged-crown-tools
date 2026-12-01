@@ -12,7 +12,7 @@ A terrain def is the ground a zone is painted with (DATA-MODEL.md 1.3, 1.5). It 
 - Collection: `tile_defs`, `kind: "terrain"`.
 - Sprite category: `terrain`.
 - Batch cap: none.
-- Extra proposal columns: `moveCost`, `encounterRate`, walkable, blocks view.
+- Extra proposal columns: `moveCost`, `encounterRate`, walkable, blocks view, `tags` (usually none).
 - Sandbox UI page: tile definitions.
 
 ## Document

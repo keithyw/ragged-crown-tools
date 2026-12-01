@@ -25,8 +25,42 @@ Required: the MCP refuses a def without one, and review and promotion depend on 
 ## Fields
 
 - `name`: a short human label. `description`: one plain sentence of flavour, not a place for stats or rules.
-- Only send the fields the kind's skill lists. Don't invent fields (category, tags, room type, stats), and don't hide them in the text. When a request asks for something the model doesn't have, create what it can hold and **say what you left out**.
+- Only send the fields the kind's skill lists. Don't invent fields (category, room type, stats), and don't hide them in the text. When a request asks for something the model doesn't have, create what it can hold and **say what you left out**.
 - A misspelt or unknown top-level field is dropped, and the MCP names it in a `Warnings:` block after the stored copy: read it, and fix the spelling.
+
+## Tags
+
+A tag groups defs and sprites so a long list can be narrowed down, and a game rule may check one later (DATA-MODEL.md 1.7, Trello [Skills 22]). Every def and sprite may carry `tags`, a list of values. None is fine.
+
+- **Meaningful and few.** Only a group the designer would filter for, never a look or a detail ("green" on a goblin). When unsure, leave it out.
+- **Never restate a field.** No tag for what the `kind` or a flag already says: no `weapon`, `armor`, `currency`, `container`, `light` or `food`.
+- **Reuse before creating.** Read the list first: `list_collection` on the sandbox `tags`. A new tag is lowercase and singular.
+- **The owner approves them.** The proposal table shows each entry's tags and marks one that doesn't exist yet `(new)`. Write only the approved ones. Create each approved new tag before anything that names it (`create_doc` into `tags`, `{ "tag": "insect" }`), because the MCP refuses a def or sprite with a tag that isn't there. A 409 means it already exists: use it.
+- **With no table** (a single thing asked for by name), use the existing tags that clearly fit and name them in the report; ask before creating one. **A zone run** doesn't stop for approval, so it uses existing tags only and lists in its report any new one it wanted.
+- **A sprite gets the same tags as the thing it depicts.** A reused sprite is left as it is.
+- Test documents (`ZZ_`) get none.
+
+What the tags in use mean (owner, 2026-11-30):
+
+| Tag | Goes on |
+| --- | --- |
+| `humanoid` | Humanoid monsters (goblins, bandits). A classification a rule may check, such as a bonus against humanoids. |
+| `giant` | Giants (a hill giant), alongside `humanoid`. |
+| `undead` | Undead monsters. |
+| `animal` | Animals, monster or object: a rat, a chicken, a horse. |
+| `insect` | Insects, and spiders. |
+| `npc` | People who are objects (a farmer, a quest giver). Monsters use `humanoid`. |
+| `edged`, `piercing`, `blunt` | The attack type: every weapon, and a plain item used as one (a spear) or fired (arrows). Several if they fit (a spear is `edged` and `piercing`). A rule may check these, such as priests barred from edged weapons. |
+| `tool` | Typical tools: a hoe, a rake, a shovel, a hammer. |
+| `farm` | The mood of a farm, alongside `tool` where both fit. |
+| `clothing` | Everyday wear: hats, tunics, pants, belts, sandals, cloaks. Not leather or metal armor. |
+| `jewelry` | Necklaces, rings, medallions. |
+| `alcohol` | A drink that intoxicates (ale, wine). Not water or juice, and not the cask or rack that holds it. |
+| `furniture` | Tables, chairs, beds, rugs, cabinets. |
+| `dining` | Cups, mugs, plates. A dining table is `furniture` and `dining`. |
+| `trigger` | The designer's logic spots: a message space, a random encounter space. |
+
+Other food and drink tags are undecided: don't add one without asking. Terrain and portals have none so far. When the owner approves a tag that needs explaining, add its row here.
 
 ## Glyph
 
@@ -48,7 +82,7 @@ Every new def gets a sprite (owner, 2026-11-04). The MCP checks the sprite exist
    for p in 8080 8081; do curl -s "localhost:$p/collection/sprites?category=<category>" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).map(d=>d.id+" ("+d.name+")").join(", ")))'; done
    ```
    Suitable means it really is that thing, not merely close (a rake is not a spear). Reusing one is fine, for example one sprite for two defs; say which and why. Use that sprite's `_id` from the server you are writing to (the sandbox).
-2. **Otherwise have a new one drawn by the `sprite-artist` subagent** (Agent tool, `subagent_type: "sprite-artist"`), not in the main session, so the drawing and renders stay out of its context (Trello [Skills 15]). Hand it every new sprite in the batch at once, after the owner approves the proposal: for each, the `id`, `name`, category and what it should show. Use the `_id`s from its report. It writes them with `status: "review"`. Only when the owner asks for a sprite to be drawn in the main session, use the sprites skill directly.
+2. **Otherwise have a new one drawn by the `sprite-artist` subagent** (Agent tool, `subagent_type: "sprite-artist"`), not in the main session, so the drawing and renders stay out of its context (Trello [Skills 15]). Hand it every new sprite in the batch at once, after the owner approves the proposal: for each, the `id`, `name`, category, `tags` and what it should show. Use the `_id`s from its report. It writes them with `status: "review"`. Only when the owner asks for a sprite to be drawn in the main session, use the sprites skill directly.
 3. **Don't stop for sprite approval.** Create the def with `spriteId` straight away, pointing at the new sprite while it is in review. The owner approves or sends it back on the review page afterwards. Redraws happen in a redo round (the sprites skill), from the owner's notes, not in the middle of a run.
 
 If the owner says a def needs no sprite, leave `spriteId` out.
@@ -63,8 +97,8 @@ If the owner says a def needs no sprite, leave `spriteId` out.
 
 Over the cap, say so and propose the most useful ones up to the cap, or split it into rounds, each reviewed before the next.
 
-1. Read what exists, then **propose first**: a table with `id`, name, the columns the skill lists, the sprite (reuse an existing one, new, or none), and a one-line reason it earns its place. Merge entries that differ only by name. Every entry needs a reason the player would see it or use it; "fills the list" isn't one.
-2. Wait for the owner to approve or trim the table. Then follow the Sprites steps: the `sprite-artist` subagent creates the new sprites and checks them as a set. You don't stop for their review.
+1. Read what exists, then **propose first**: a table with `id`, name, the columns the skill lists, `tags` (new ones marked, see Tags), the sprite (reuse an existing one, new, or none), and a one-line reason it earns its place. Merge entries that differ only by name. Every entry needs a reason the player would see it or use it; "fills the list" isn't one.
+2. Wait for the owner to approve or trim the table. Create the approved new tags, then follow the Sprites steps: the `sprite-artist` subagent creates the new sprites and checks them as a set. You don't stop for their review.
 3. Create exactly the approved list, with the new sprites linked.
 4. Report the `id`s in the same order, with what you left out and any doubts, and end with **the sprites now waiting for review** (their `id`s). Review is in the sandbox UI: `pnpm dev:sandbox` in `frontend/`, on :3001: the page the skill names for the defs, and Sprites, "Review Generated Sprites" for the sprites.
 
