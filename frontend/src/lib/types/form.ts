@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import type { Path } from 'react-hook-form'
 import type { InputWidth } from '@/components'
-import type { ColorKind, SpriteCategory } from '@/lib/types'
+import type { ColorKind, Kind, SpriteCategory } from '@/lib/types'
 
 export interface OptionType {
 	value: number | string
@@ -30,5 +30,6 @@ export interface FormField<T extends Record<string, any>> {
 	colorKind?: ColorKind
 	spriteCategory?: SpriteCategory // for type 'sprite': which sprites to offer
 	defCollection?: string // for type 'defList': where the listed _ids live
+	defKinds?: Kind[] // for type 'defList': which defs there belong in the list
 	switchLabels?: [off: string, on: string] // for type 'switch': a boolean as two buttons
 }

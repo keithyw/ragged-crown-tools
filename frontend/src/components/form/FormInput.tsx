@@ -157,8 +157,8 @@ export const FormInput = <
 				/>
 			)
 		case 'defList':
-			if (!control || !field.defCollection) {
-				console.error('Control and defCollection are required')
+			if (!control || !field.defCollection || !field.defKinds) {
+				console.error('Control, defCollection and defKinds are required')
 				return null
 			}
 			return (
@@ -170,6 +170,7 @@ export const FormInput = <
 							<DefListField
 								label={field.label}
 								collection={field.defCollection!}
+								kinds={field.defKinds!}
 								value={(cf.value as string[] | undefined) ?? []}
 								onChange={cf.onChange}
 							/>

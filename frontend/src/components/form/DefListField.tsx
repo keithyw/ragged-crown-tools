@@ -1,30 +1,41 @@
 'use client'
 
-import { XMarkIcon } from '@heroicons/react/20/solid'
-import { TileGlyph } from '@/components'
+import { useState } from 'react'
+import { PlusIcon, XMarkIcon } from '@heroicons/react/20/solid'
+import {
+	Button,
+	DefPickerDrawer,
+	TileGlyph,
+	type ListedDef,
+} from '@/components'
 import { useCollection } from '@/hooks'
-import type { Glyph } from '@/lib/types'
-
-// What a tile needs to draw and name a def, whatever its kind.
-type ListedDef = { name: string; glyph: Glyph; spriteId?: string }
+import type { Kind } from '@/lib/types'
 
 interface DefListFieldProps {
 	label: string
 	collection: string // where the listed _ids live
+	kinds: Kind[] // which of that collection's defs belong in this list
 	// Def _ids.
 	value: string[]
 	onChange: (next: string[]) => void
 }
 
 // A list of defs (a theme's, DATA-MODEL.md 2.6), each drawn with its sprite or
-// glyph and removable. Adding is not here yet ([Tools: Zone Specs 11]).
+// glyph and removable. Add opens a drawer to check more.
 export const DefListField = ({
 	label,
 	collection,
+	kinds,
 	value,
 	onChange,
 }: DefListFieldProps) => {
-	const { items: defs, isLoading, error } = useCollection<ListedDef>(collection)
+	const [isPicking, setIsPicking] = useState(false)
+	// `entities` holds objects and portals, so the kinds narrow the fetch.
+	const {
+		items: defs,
+		isLoading,
+		error,
+	} = useCollection<ListedDef>(collection, { filter: { kind: kinds } })
 
 	return (
 		<div className='mb-4'>
@@ -68,6 +79,26 @@ export const DefListField = ({
 					})}
 				</ul>
 			)}
+			<Button
+				actionType='neutral'
+				type='button'
+				className='mt-2'
+				icon={<PlusIcon className='h-4 w-4' />}
+				onClick={() => setIsPicking(true)}
+				disabled={isLoading || !!error}
+			>
+				Add
+				<span className='sr-only'> {label}</span>
+			</Button>
+			<DefPickerDrawer
+				title={label}
+				isOpen={isPicking}
+				onClose={() => setIsPicking(false)}
+				defs={defs}
+				kinds={kinds}
+				value={value}
+				onChange={onChange}
+			/>
 		</div>
 	)
 }
