@@ -25,6 +25,7 @@ Every def shares a base:
 | `description`  | string?  |                                                             |
 | `glyph`        | `Glyph`  | What it looks like on the map (1.2).                        |
 | `spriteId`     | string?  | A sprite's `_id`. Drawn instead of the glyph (1.2).         |
+| `tags`         | string[]?| Tag values, for filtering (1.7). Not shown to the player.   |
 
 ```ts
 type Kind = 'terrain' | 'object' | 'item' | 'weapon' | 'armor' | 'monster' | 'portal'
@@ -51,7 +52,7 @@ A thing meant to go unnoticed either uses a glyph that blends in or, for an obje
 **Sprites (in progress).** Sprites were first deferred, with the glyph as the only appearance. That changed on 2026-10-23: standard unicode characters turned out not to be enough to bring objects and other tiles to life, so the sprite builder moved into the current milestones (Trello epic [Sprite 1]). Not every def needs a sprite, but the tool and how sprites render must exist before more content is built.
 
 - A sprite is **16×16** pixels drawn with the **16 EGA colours**, in the style of Ultima 5 / Magic Candle, built in an editor modelled on Adventure Construction Set's. One sprite fills one tile; there are no multi-tile objects.
-- Sprites live in their own `sprites` collection (section 6): `{ _id, id?, name, category, background, pixels, status?, reviewNote? }`. `pixels` is 256 palette indices (`null` = empty), `background` is `'transparent'` (the default) or a palette index, and `category` is a def kind (terrain, object, item, portal, monster; portraits later). There are no tags.
+- Sprites live in their own `sprites` collection (section 6): `{ _id, id?, name, category, background, pixels, tags?, status?, reviewNote? }`. `pixels` is 256 palette indices (`null` = empty), `background` is `'transparent'` (the default) or a palette index, and `category` is a def kind (terrain, object, item, portal, monster; portraits later). `tags` are the same as a def's (1.7), so the long sprite list can be filtered.
 - A def references its sprite by the sprite's `_id` (`spriteId`), not by sheet coordinates. A def **with a sprite draws the sprite instead of its glyph**. The glyph stays as the backfill for a def with no sprite (or a missing one), and its default is `??` in `text-white` on `bg-black`, saved into the data, so a def always has something to draw. The legacy `spriteCoords` is retired (no data uses it). The terrain, object, item, portal and monster forms can pick a sprite of their own category ([Tools 17], [Tools 18], [Tools: Portals 2], [Monsters 4]); weapons and armor use the `item` category. Drawing the sprite in place of the glyph is [Sprite 10].
 - Saving a sprite writes only its document. Making sprites available to the game (what "published" means, and the sheet image plus a manifest from `_id` to position) is separate and undecided ([Sprite 8], [Sprite 9]).
 - **Review status** ([Sprite 12]). `status` is `review` (waiting for the owner), `redo` (the owner left a note; queued for Claude) or `approved`; absent on a sprite that predates review (all existing ones were backfilled to `approved`, [Sprite 17]). `reviewNote` is the owner's one current note for a redo, cleared once Claude redraws it; there is no history. A sprite drawn by hand on the create form is saved as `approved`; Claude's are written as `review`. Creation runs don't stop for sprite approval: a def points at a sprite that is still in review, and the owner works through the queue later (the review page, or "send for review" on the sprites page). A redraw keeps the sprite's `_id`, so defs and zones show the new art. Only `approved` sprites are promoted (ARCHITECTURE.md 6.4). These fields are tools only, not in the shared types the game copies (`lib/types/shared.ts`).
@@ -173,6 +174,29 @@ interface ContainerSpec {
 
 ---
 
+### 1.7 Tags
+
+_Decided with the owner on 2026-11-30 ([Tools: Zone Specs 8]). Names are provisional._
+
+A **tag** groups defs and sprites so a long list can be narrowed down: humanoid (goblins, kobolds, ogres) and undead (skeletons, zombies, vampires) for monsters, furniture (tables, chairs, beds) and dining (plates, cups, pitchers) for objects. The theme picker (2.6) and the sprite list need it first; more uses are expected later.
+
+```ts
+interface Tag {
+	tag: string // the tag itself, unique; no id
+}
+// on every def (BaseDef) and on a sprite:
+tags?: string[] // tag values, not _ids
+```
+
+- **One shared list, in the `tags` collection.** A tag is one document, unique on `tag` (index `tag_unique`), so an existing "undead" is never created twice. It is shared by every kind of def and by sprites; a list per kind may come later.
+- **Free text**, typed by the designer: a new value creates a new tag. Stored lowercase and trimmed.
+- **A def or sprite stores the tag values**, not the tags' `_id`s, so a document reads plainly. Every value must be a tag in the collection.
+- **Several per def**, and none is fine.
+- **On `BaseDef` in the shared types**, because the game will need tags later. The game doesn't use or show them yet. The `Tag` document type is tools only.
+- **Meaningful and few** (owner, 2026-11-30). A tag exists to find a group the designer will actually filter for (undead, furniture), never to restate a look or a detail ("green" on a goblin). When unsure, leave it out.
+- **Claude's tagging is reviewed in the conversation**, not on a page: the def skills propose the tags in their batch table, and tagging existing defs runs in batches, shown as a table first.
+- **Not covered yet:** renaming or deleting a tag in use (the value is stored on each document, so a rename touches each one), and a tag filter on the list pages.
+
 ## 2. Zones
 
 ```ts
@@ -291,7 +315,7 @@ interface Theme {
 - **A def may be in any number of themes** (the sword in Castle and Pirates). The theme points at the defs; a def knows nothing of its themes.
 - **How one is built:** the designer writes the `id`, name and description, and may pick a few things the theme must have. A separate **theme skill** fleshes it out: it fills the lists with suitable existing defs and creates what is missing through the def skills (with sprites, as usual), adding each new def back to the theme's lists. The designer reviews, and the loop repeats.
 - **Review state** as on a zone (2.4): `status` `review` (the theme skill wrote it), `redo` (the owner left a `reviewNote`; a `redo` without a note is refused) or `approved`. Absent on a theme that has not been through the skill.
-- **Picking defs in the form** happens in a drawer, not an inline grid like the monster's terrain picker, since the lists can grow long. It filters by kind and by **tag** (humanoid, undead; furniture, dining). Tags don't exist yet; they are their own design ([Tools: Zone Specs 8]).
+- **Picking defs in the form** happens in a drawer, not an inline grid like the monster's terrain picker, since the lists can grow long. It filters by kind and by **tag** (humanoid, undead; furniture, dining; section 1.7).
 - **References:** the backend's reference map (`references.go`) covers every theme list, so deleting a def a theme lists warns first. The MCP refuses an `_id` that doesn't exist or is in the wrong list.
 
 **A zone spec has at most one theme** (`themeId`, optional): no mixed metaphors. The theme is the base; the spec says the specific things (a quest giver, a set encounter, story elements).
@@ -580,6 +604,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `sprites`   | Sprite art (section 1.2)                                 |
 | `zone_specs` | Requests for a generated zone. Tools only; the game never reads them |
 | `themes` | Themes: the defs that suit a kind of zone (section 2.6). Tools only |
+| `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
 | `events`    | Reserved, unused (kept in case reusable interaction templates are ever saved) |
