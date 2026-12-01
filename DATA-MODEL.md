@@ -229,6 +229,7 @@ interface ZoneSpec {
 	randomEncounters?: 'none' | 'terrain' | 'config' // as on a zone; absent = none (section 2.5)
 	canRest?: boolean // as on a zone (section 11.1)
 	isDark?: boolean // as on a zone (section 13)
+	themeId?: string // a theme's _id (section 2.6); at most one
 	description: string // a pseudo prompt: the general idea of the zone
 	status: 'pending' | 'processed' // defaults to pending
 }
@@ -261,6 +262,43 @@ _Decided 2026-11-25 ([Combat 23], [Combat 8])._ A zone says where its random enc
 - **A zone that can't produce an encounter produces none** (an empty pool, no monster for the terrain, a level that excludes everyone). The game doesn't force one, and the tools don't warn: the designer play tests the zone and adjusts the tables (owner, 2026-11-25).
 - **Zone specs carry the setting too**, so asking for a town gets a zone with `none` ([Tools 29]). A spec still needs a difficulty configuration ready; having the AI generate one is later work.
 - `moveCost` and `isWalkable` are not touched: terrain effects beyond encounters are a separate system (time) and out of scope.
+
+### 2.6 Themes
+
+_Decided with the owner on 2026-11-30 ([Tools: Zone Specs 7]). Names are provisional._
+
+A **theme** is the feeling of a zone, and the set of things that belong in it, kept so it can be reused. Think of Lego themes: Castle, Pirates, Space, Town. You won't find Duplo in Space, but a cockpit turns up in Space and in Town, and swords in Castle and in Pirates. A crypt theme has graves, burial chambers, dirt, cobwebs, bats and undead, and no prancing unicorn or Santa Claus gnomes; a cold mountain theme has a fur cloak, a sunny beach doesn't.
+
+It gives the zone skill a pool to draw from, so it stops guessing each time, and it is the resource later generated dungeons ([Procgen 1]) will draw from.
+
+```ts
+interface Theme {
+	id: string
+	name: string
+	description: string // what the theme is about; the prompt the theme skill fleshes out
+	terrainIds?: string[] // terrain defs
+	objectIds?: string[] // object defs
+	portalIds?: string[] // portal defs
+	itemIds?: string[] // item, weapon and armor defs
+	monsterIds?: string[] // monster defs
+	status?: 'review' | 'redo' | 'approved'
+	reviewNote?: string
+}
+```
+
+- **Its own collection, `themes`**, like a configuration. **Tools only**: the game never reads one, so the type is not in the shared types. That may change when random dungeons are built.
+- **Flat lists by `_id`**, one per kind of def (the names follow `terrainIds` and `monsterIds`). There is no mark for "the designer picked this" against "the AI added this": the designer can always edit a list down.
+- **A def may be in any number of themes** (the sword in Castle and Pirates). The theme points at the defs; a def knows nothing of its themes.
+- **How one is built:** the designer writes the `id`, name and description, and may pick a few things the theme must have. A separate **theme skill** fleshes it out: it fills the lists with suitable existing defs and creates what is missing through the def skills (with sprites, as usual), adding each new def back to the theme's lists. The designer reviews, and the loop repeats.
+- **Review state** as on a zone (2.4): `status` `review` (the theme skill wrote it), `redo` (the owner left a `reviewNote`; a `redo` without a note is refused) or `approved`. Absent on a theme that has not been through the skill.
+- **Picking defs in the form** happens in a drawer, not an inline grid like the monster's terrain picker, since the lists can grow long. It filters by kind and by **tag** (humanoid, undead; furniture, dining). Tags don't exist yet; they are their own design ([Tools: Zone Specs 8]).
+- **References:** the backend's reference map (`references.go`) covers every theme list, so deleting a def a theme lists warns first. The MCP refuses an `_id` that doesn't exist or is in the wrong list.
+
+**A zone spec has at most one theme** (`themeId`, optional): no mixed metaphors. The theme is the base; the spec says the specific things (a quest giver, a set encounter, story elements).
+
+- **The zone skill builds from the theme's elements**, and supplements them only with what the spec asks for specifically.
+- **Generic defs it creates go back into the theme**, so the next zone with that theme can use them. Things specific to that zone's story (a named quest giver) do not.
+- **What stays on the spec:** the zone's own settings (`isDark`, `randomEncounters`, `canRest`, the difficulty configuration). A theme holds content, never settings.
 
 ---
 
@@ -541,6 +579,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `zones`     | Zones                                                    |
 | `sprites`   | Sprite art (section 1.2)                                 |
 | `zone_specs` | Requests for a generated zone. Tools only; the game never reads them |
+| `themes` | Themes: the defs that suit a kind of zone (section 2.6). Tools only |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
 | `events`    | Reserved, unused (kept in case reusable interaction templates are ever saved) |
