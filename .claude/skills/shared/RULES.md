@@ -94,6 +94,7 @@ If the owner says a def needs no sprite, leave `spriteId` out.
 | Sprites, items, objects, and any new kind unless its skill says otherwise | 10 |
 | Terrain, portals | none, but the same steps apply |
 | Zones | one at a time, always reviewed on their own |
+| Themes | one at a time; the defs a theme run creates follow their own kind's cap |
 
 Over the cap, say so and propose the most useful ones up to the cap, or split it into rounds, each reviewed before the next.
 
