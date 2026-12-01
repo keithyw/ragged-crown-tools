@@ -4,7 +4,7 @@ import { get } from 'react-hook-form'
 import { CreateFormLayout, FormInput } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { taggedService } from '@/lib/services'
 import { armorDefinitionSchema } from '@/schemas'
 import { fields } from '@/app/armor-definitions/fields'
 
@@ -27,7 +27,7 @@ const CreateArmorDefinitionPage = () => {
 			isQuestItem: false,
 			description: '',
 		},
-		createFn: collectionService.create,
+		createFn: taggedService.create,
 		redirectUrl: URLS.ARMOR_DEFINITIONS,
 		successMessage: () => {
 			return `Armor Definition Created`

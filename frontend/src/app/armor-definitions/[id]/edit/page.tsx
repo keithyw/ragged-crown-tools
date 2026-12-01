@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { EditFormLayout } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { ArmorDef } from '@/lib/types'
 import { armorDefinitionSchema, type ArmorDefinitionFormData } from '@/schemas'
 import { fields } from '@/app/armor-definitions/fields'
@@ -25,7 +25,7 @@ const EditArmorDefinitionPage = () => {
 			description: '',
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load armor definition',
 		redirectUrl: URLS.ARMOR_DEFINITIONS,
 		schema: armorDefinitionSchema,
@@ -36,6 +36,7 @@ const EditArmorDefinitionPage = () => {
 				kind: 'armor' as const,
 				id: a.id ?? '',
 				name: a.name,
+				tags: a.tags,
 				description: a.description,
 				glyph: a.glyph,
 				spriteId: a.spriteId,

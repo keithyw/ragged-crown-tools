@@ -1,4 +1,4 @@
-import { glyphFields } from '@/components'
+import { glyphFields, tagField } from '@/components'
 import { DICE, MONSTER_RARITIES } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { MonsterDefinitionFormData } from '@/schemas'
@@ -139,4 +139,5 @@ export const fields: FormField<MonsterDefinitionFormData>[] = [
 		placeholder: 'Enter Description',
 		type: 'textarea',
 	},
+	tagField<MonsterDefinitionFormData>(),
 ]

@@ -1,3 +1,4 @@
+import { tagField } from '@/components'
 import type { FormField } from '@/lib/types'
 import type { SpriteFormData } from '@/schemas'
 
@@ -29,4 +30,5 @@ export const fields: FormField<SpriteFormData>[] = [
 			{ value: 'monster', label: 'Monster' },
 		],
 	},
+	tagField<SpriteFormData>(),
 ]

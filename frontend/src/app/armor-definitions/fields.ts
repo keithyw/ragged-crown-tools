@@ -1,4 +1,4 @@
-import { glyphFields } from '@/components'
+import { glyphFields, tagField } from '@/components'
 import { ARMOR_TYPES } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { ArmorDefinitionFormData } from '@/schemas'
@@ -77,4 +77,5 @@ export const fields: FormField<ArmorDefinitionFormData>[] = [
 		placeholder: 'Enter Description',
 		type: 'textarea',
 	},
+	tagField<ArmorDefinitionFormData>(),
 ]

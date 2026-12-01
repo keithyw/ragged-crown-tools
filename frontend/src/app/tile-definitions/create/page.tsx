@@ -4,7 +4,7 @@ import { get } from 'react-hook-form'
 import { CreateFormLayout, FormInput } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { taggedService } from '@/lib/services'
 import { tileDefinitionSchema } from '@/schemas'
 import { fields } from '@/app/tile-definitions/fields'
 
@@ -28,7 +28,7 @@ const CreateTileDefinitionPage = () => {
 			blocksView: false,
 			description: '',
 		},
-		createFn: collectionService.create,
+		createFn: taggedService.create,
 		redirectUrl: URLS.TILE_DEFINITIONS,
 		successMessage: () => {
 			return `Tile Definition Created`

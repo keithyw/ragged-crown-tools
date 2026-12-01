@@ -1,4 +1,4 @@
-import { glyphFields } from '@/components'
+import { glyphFields, tagField } from '@/components'
 import type { FormField } from '@/lib/types'
 import type { ItemDefinitionFormData } from '@/schemas'
 
@@ -108,4 +108,5 @@ export const fields: FormField<ItemDefinitionFormData>[] = [
 		placeholder: 'Enter Description',
 		type: 'textarea',
 	},
+	tagField<ItemDefinitionFormData>(),
 ]

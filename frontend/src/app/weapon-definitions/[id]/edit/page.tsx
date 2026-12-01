@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { EditFormLayout } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { WeaponDef } from '@/lib/types'
 import {
 	weaponDefinitionSchema,
@@ -28,7 +28,7 @@ const EditWeaponDefinitionPage = () => {
 			description: '',
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load weapon definition',
 		redirectUrl: URLS.WEAPON_DEFINITIONS,
 		schema: weaponDefinitionSchema,
@@ -39,6 +39,7 @@ const EditWeaponDefinitionPage = () => {
 				kind: 'weapon' as const,
 				id: w.id ?? '',
 				name: w.name,
+				tags: w.tags,
 				description: w.description,
 				glyph: w.glyph,
 				spriteId: w.spriteId,

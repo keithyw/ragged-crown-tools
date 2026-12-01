@@ -6,7 +6,7 @@ import { Controller } from 'react-hook-form'
 import { EditFormLayout, InteractionsEditor } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { ObjectDef } from '@/lib/types'
 import {
 	objectDefinitionSchema,
@@ -37,7 +37,7 @@ const EditObjectDefinitionPage = () => {
 			description: '',
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load object definition',
 		redirectUrl: URLS.OBJECT_DEFINITIONS,
 		schema: objectDefinitionSchema,
@@ -48,6 +48,7 @@ const EditObjectDefinitionPage = () => {
 				kind: 'object' as const,
 				id: o.id ?? '',
 				name: o.name,
+				tags: o.tags,
 				description: o.description,
 				glyph: o.glyph,
 				spriteId: o.spriteId,

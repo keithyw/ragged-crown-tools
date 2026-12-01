@@ -1,4 +1,4 @@
-import { glyphFields } from '@/components'
+import { glyphFields, tagField } from '@/components'
 import type { FormField } from '@/lib/types'
 import type { TileDefinitionFormData } from '@/schemas'
 
@@ -60,4 +60,5 @@ export const fields: FormField<TileDefinitionFormData>[] = [
 		type: 'number',
 		inputAttrs: { min: 0, max: 1, step: 0.01 },
 	},
+	tagField<TileDefinitionFormData>(),
 ]

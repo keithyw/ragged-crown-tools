@@ -6,7 +6,7 @@ import { Controller } from 'react-hook-form'
 import { EditFormLayout, InteractionsEditor } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { ItemDef } from '@/lib/types'
 import { itemDefinitionSchema, type ItemDefinitionFormData } from '@/schemas'
 import { fields } from '@/app/item-definitions/fields'
@@ -27,7 +27,7 @@ const EditItemDefinitionPage = () => {
 			description: '',
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load item definition',
 		redirectUrl: URLS.ITEM_DEFINITIONS,
 		schema: itemDefinitionSchema,
@@ -38,6 +38,7 @@ const EditItemDefinitionPage = () => {
 				kind: 'item' as const,
 				id: i.id ?? '',
 				name: i.name,
+				tags: i.tags,
 				description: i.description,
 				glyph: i.glyph,
 				spriteId: i.spriteId,

@@ -1,4 +1,4 @@
-import { glyphFields } from '@/components'
+import { glyphFields, tagField } from '@/components'
 import { DICE, WEAPON_TYPES } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { WeaponDefinitionFormData } from '@/schemas'
@@ -99,4 +99,5 @@ export const fields: FormField<WeaponDefinitionFormData>[] = [
 		placeholder: 'Enter Description',
 		type: 'textarea',
 	},
+	tagField<WeaponDefinitionFormData>(),
 ]

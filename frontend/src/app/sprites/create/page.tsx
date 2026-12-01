@@ -10,7 +10,7 @@ import {
 } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { taggedService } from '@/lib/services'
 import { emptySpriteArt } from '@/lib/types'
 import { spriteSchema } from '@/schemas'
 import { fields } from '@/app/sprites/fields'
@@ -35,7 +35,7 @@ const CreateSpritePage = () => {
 			status: 'approved',
 			...emptySpriteArt(),
 		},
-		createFn: collectionService.create,
+		createFn: taggedService.create,
 		redirectUrl: URLS.SPRITES,
 		successMessage: () => 'Sprite Created',
 	})

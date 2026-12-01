@@ -4,7 +4,7 @@ import { get } from 'react-hook-form'
 import { CreateFormLayout, FormInput } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { taggedService } from '@/lib/services'
 import { monsterDefinitionSchema } from '@/schemas'
 import { fields } from '@/app/monster-definitions/fields'
 
@@ -32,7 +32,7 @@ const CreateMonsterDefinitionPage = () => {
 			isUnique: false,
 			description: '',
 		},
-		createFn: collectionService.create,
+		createFn: taggedService.create,
 		redirectUrl: URLS.MONSTER_DEFINITIONS,
 		successMessage: () => {
 			return `Monster Definition Created`

@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { EditFormLayout } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { MonsterDef } from '@/lib/types'
 import {
 	monsterDefinitionSchema,
@@ -33,7 +33,7 @@ const EditMonsterDefinitionPage = () => {
 			description: '',
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load monster definition',
 		redirectUrl: URLS.MONSTER_DEFINITIONS,
 		schema: monsterDefinitionSchema,
@@ -42,6 +42,7 @@ const EditMonsterDefinitionPage = () => {
 				kind: 'monster' as const,
 				id: m.id ?? '',
 				name: m.name,
+				tags: m.tags,
 				description: m.description,
 				glyph: m.glyph,
 				spriteId: m.spriteId,

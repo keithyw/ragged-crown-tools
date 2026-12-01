@@ -15,7 +15,7 @@ import {
 } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { emptySpriteArt, Sprite } from '@/lib/types'
 import { spriteSchema, type SpriteFormData } from '@/schemas'
 import { fields } from '@/app/sprites/fields'
@@ -45,7 +45,7 @@ const EditSpritePage = () => {
 			...emptySpriteArt(),
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load sprite',
 		redirectUrl: URLS.SPRITES,
 		schema: spriteSchema,
@@ -55,6 +55,7 @@ const EditSpritePage = () => {
 			(s: Sprite) => ({
 				id: s.id ?? '',
 				name: s.name,
+				tags: s.tags,
 				category: s.category,
 				background: s.background,
 				pixels: s.pixels,

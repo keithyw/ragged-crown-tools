@@ -7,7 +7,7 @@ import { Controller, get } from 'react-hook-form'
 import { CreateFormLayout, FormInput, InteractionsEditor } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { PortalDef } from '@/lib/types'
 import { portalDefinitionSchema } from '@/schemas'
 import { fields } from '@/app/portal-definitions/fields'
@@ -33,7 +33,7 @@ const CreatePortalDefinitionForm = () => {
 			glyph: { symbol: '??', color: 'text-white', bg: 'bg-black' },
 			description: '',
 		},
-		createFn: collectionService.create,
+		createFn: taggedService.create,
 		redirectUrl: URLS.PORTAL_DEFINITIONS,
 		successMessage: () => {
 			return `Portal Definition Created`

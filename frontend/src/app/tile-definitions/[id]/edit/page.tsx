@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation'
 import { EditFormLayout } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { TileDef } from '@/lib/types'
 import { tileDefinitionSchema, type TileDefinitionFormData } from '@/schemas'
 import { fields } from '@/app/tile-definitions/fields'
@@ -27,7 +27,7 @@ const EditTileDefinitionPage = () => {
 			description: '',
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: '',
 		redirectUrl: '',
 		schema: tileDefinitionSchema,
@@ -39,6 +39,7 @@ const EditTileDefinitionPage = () => {
 				id: t.id ?? '',
 				code: t.code,
 				name: t.name,
+				tags: t.tags,
 				description: t.description,
 				glyph: t.glyph,
 				spriteId: t.spriteId,

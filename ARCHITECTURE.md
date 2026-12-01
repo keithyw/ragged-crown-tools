@@ -184,6 +184,8 @@ collectionService.delete(collection, _id); // DELETE
 
 Every read/write returns `StoredDoc<T>` = `T & { _id: string; updated_at: string }`. One service handles every collection; the type parameter is chosen per call.
 
+`tags.ts` wraps `create` and `put` as `taggedService`, used by the def and sprite create and edit pages: any of the document's `tags` that isn't in the `tags` collection is created first, then the document is saved. The input is `TagInput` (`FormInput` type `tags`, added to a form with `tagField()`).
+
 ### 4.2 Generic hooks (`hooks/`)
 
 | Hook                     | Responsibility                                                                                                                      |

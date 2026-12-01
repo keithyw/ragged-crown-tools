@@ -4,7 +4,7 @@ import { Controller, get } from 'react-hook-form'
 import { CreateFormLayout, FormInput, InteractionsEditor } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { taggedService } from '@/lib/services'
 import { objectDefinitionSchema } from '@/schemas'
 import { fields } from '@/app/object-definitions/fields'
 
@@ -34,7 +34,7 @@ const CreateObjectDefinitionPage = () => {
 			container: { capacity: 0, maxDepth: 0 },
 			description: '',
 		},
-		createFn: collectionService.create,
+		createFn: taggedService.create,
 		redirectUrl: URLS.OBJECT_DEFINITIONS,
 		successMessage: () => {
 			return `Object Definition Created`

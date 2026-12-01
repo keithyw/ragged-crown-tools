@@ -1,4 +1,4 @@
-import { glyphFields } from '@/components'
+import { glyphFields, tagField } from '@/components'
 import type { FormField } from '@/lib/types'
 import type { ObjectDefinitionFormData } from '@/schemas'
 
@@ -100,6 +100,7 @@ export const fields: FormField<ObjectDefinitionFormData>[] = [
 		placeholder: 'Enter Description',
 		type: 'textarea',
 	},
+	tagField<ObjectDefinitionFormData>(),
 	// The second look, switched to by an interaction (DATA-MODEL.md 14.2).
 	// Anything left blank keeps the value above.
 	{

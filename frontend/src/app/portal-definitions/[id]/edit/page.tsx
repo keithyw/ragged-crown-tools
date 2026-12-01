@@ -6,7 +6,7 @@ import { Controller } from 'react-hook-form'
 import { EditFormLayout, InteractionsEditor } from '@/components'
 import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
-import { collectionService } from '@/lib/services'
+import { collectionService, taggedService } from '@/lib/services'
 import { PortalDef } from '@/lib/types'
 import {
 	portalDefinitionSchema,
@@ -29,7 +29,7 @@ const EditPortalDefinitionPage = () => {
 			description: '',
 		},
 		getData: collectionService.get,
-		updateData: collectionService.put,
+		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load portal definition',
 		redirectUrl: URLS.PORTAL_DEFINITIONS,
 		schema: portalDefinitionSchema,
@@ -40,6 +40,7 @@ const EditPortalDefinitionPage = () => {
 				kind: 'portal' as const,
 				id: p.id ?? '',
 				name: p.name,
+				tags: p.tags,
 				description: p.description,
 				glyph: p.glyph,
 				spriteId: p.spriteId,
