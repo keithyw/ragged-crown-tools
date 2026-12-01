@@ -11,6 +11,7 @@ interface InteractionsEditorProps {
 	onChange: (next: Interaction[]) => void
 	defaultTrigger?: InteractionType // what a new interaction starts on
 	forItem?: boolean // the list is an item's uses (on: USE)
+	forObject?: boolean // offers the actions only an object has
 }
 
 // The list of an object's interactions, with a modal to add and edit one.
@@ -21,6 +22,7 @@ export const InteractionsEditor = ({
 	onChange,
 	defaultTrigger,
 	forItem = false,
+	forObject = false,
 }: InteractionsEditorProps) => {
 	const list = value ?? []
 	const { defs, isLoading, defName } = usePlaceableDefs()
@@ -93,6 +95,7 @@ export const InteractionsEditor = ({
 
 			<InteractionModal
 				forItem={forItem}
+				forObject={forObject}
 				isOpen={editing !== null}
 				initial={editing?.interaction ?? null}
 				defs={defs}

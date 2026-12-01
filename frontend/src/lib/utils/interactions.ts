@@ -9,6 +9,7 @@ import type {
 	StatTarget,
 } from '@/lib/types'
 import { ITEM_ONLY_ACTIONS, ITEM_USE_ACTIONS } from '@/lib/constants/items'
+import { OBJECT_ONLY_ACTIONS } from '@/lib/constants/objects'
 import { giveEntries } from './gives'
 
 // What can start an interaction on an object or space. PICKUP and DROP are for
@@ -308,6 +309,14 @@ export const ACTION_TYPES: ActionTypeConfig[] = [
 		summary: (a) => (a.type === 'SET_FLAG' ? `set flag "${a.flag}"` : ''),
 	},
 	{
+		// The def's altLook (DATA-MODEL.md 14.2). Objects only.
+		type: 'SWITCH_LOOK',
+		label: 'Switch to its second look',
+		fields: [],
+		blank: () => ({ type: 'SWITCH_LOOK' }),
+		summary: () => 'switch to its second look',
+	},
+	{
 		type: 'LIGHT',
 		label: 'Light this item',
 		fields: [],
@@ -384,12 +393,14 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 	},
 ]
 
-// What the editor offers: an item's uses have their own short list.
-export const actionTypesFor = (forItem: boolean) =>
+// What the editor offers: an item's uses have their own short list, and a
+// second look is only an object's.
+export const actionTypesFor = (forItem: boolean, forObject = false) =>
 	ACTION_TYPES.filter((t) =>
 		forItem
 			? ITEM_USE_ACTIONS.includes(t.type)
-			: !ITEM_ONLY_ACTIONS.includes(t.type),
+			: !ITEM_ONLY_ACTIONS.includes(t.type) &&
+				(forObject || !OBJECT_ONLY_ACTIONS.includes(t.type)),
 	)
 
 // A carried item has no placement, so it can only check what the user holds.

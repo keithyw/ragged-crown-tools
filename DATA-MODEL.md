@@ -918,7 +918,7 @@ Using is **mechanical**, often with an item: a key turned in a lock, a hoe taken
 - **Portals** are spaces, but nothing locked uses one for now. A locked door would be an object placed over the portal that removes itself once used with its key, or later a condition on the portal's own interactions (a password gate). Not designed further until a zone needs it.
 - **Not designed:** picking a lock (a thief's skill, waiting for classes) and a reusable "locked" condition. Locks use a flag (`unlocked`) until locked things are common.
 
-**Worked example: a wheat field.** A space. Used with a hoe, it gives wheat and becomes a ploughed field:
+**Worked example: a wheat field.** A space. Used with a hoe, it gives wheat and becomes a plowed field:
 
 | `on`  | Conditions     | Limit | What happens                                                          |
 | ----- | -------------- | ----- | --------------------------------------------------------------------- |
@@ -929,12 +929,14 @@ Using is **mechanical**, often with an item: a key turned in a lock, a hoe taken
 | `on`   | Conditions          | Limit | What happens                                                                 |
 | ------ | ------------------- | ----- | ---------------------------------------------------------------------------- |
 | `USE`  | `HAS_ITEM` key      | 1     | takes the key, sets `unlocked`, switches to its second look, "The lock clicks open." |
-| `OPEN` | `FLAG_SET unlocked` |       | gives what it holds                                                          |
+| `OPEN` | `FLAG_SET unlocked` |       | gives what it holds, then removes itself                                     |
 | `OPEN` | none                |       | "It's locked!"                                                               |
+
+The chest goes once opened: there is no permanent container yet that the party could use as a stash (owner, 2026-11-30). If one is made, it stays and says it is empty.
 
 ### 14.2 An object's second look
 
-_Owner, 2026-11-30 ([Interactions 19])._ An object can change once a condition is met: a field is ploughed, a chest is unlocked. Rather than a second definition, the definition carries **one alternate look**, and an action switches a placement to it.
+_Owner, 2026-11-30 ([Interactions 19])._ An object can change once a condition is met: a field is plowed, a chest is unlocked. Rather than a second definition, the definition carries **one alternate look**, and an action switches a placement to it.
 
 ```ts
 interface AltLook {

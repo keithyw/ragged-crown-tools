@@ -66,7 +66,11 @@ const CreateObjectDefinitionPage = () => {
 				name='interactions'
 				control={control}
 				render={({ field }) => (
-					<InteractionsEditor value={field.value} onChange={field.onChange} />
+					<InteractionsEditor
+						value={field.value}
+						onChange={field.onChange}
+						forObject
+					/>
 				)}
 			/>
 		</CreateFormLayout>

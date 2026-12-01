@@ -50,6 +50,17 @@ export interface TileDef extends BaseDef {
 	blocksView?: boolean
 }
 
+// An object's second look, switched to by SWITCH_LOOK (DATA-MODEL.md 14.2). A
+// field left out keeps the def's own value, so a false here is meaningful.
+export interface AltLook {
+	name?: string
+	description?: string
+	spriteId?: string // a sprite's _id
+	isSolid?: boolean
+	blocksView?: boolean
+	light?: LightSpec
+}
+
 // Objects (isSolid) and spaces (!isSolid). Stored in entities.
 export interface ObjectDef extends BaseDef {
 	kind: 'object'
@@ -72,6 +83,7 @@ export interface ObjectDef extends BaseDef {
 	numberOfUses?: number // absent = unlimited
 	container?: ContainerSpec
 	interactions?: Interaction[]
+	altLook?: AltLook
 }
 
 // What every thing the player can carry has: items, weapons and armor extend it.

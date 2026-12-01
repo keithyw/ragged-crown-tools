@@ -93,6 +93,7 @@ const issueText = (issue: { path: PropertyKey[]; message: string }) => {
 
 interface InteractionFormProps {
 	forItem: boolean
+	forObject: boolean
 	initial: Interaction
 	defs: PlaceableDef[]
 	defsLoading: boolean
@@ -105,13 +106,14 @@ interface InteractionFormProps {
 // form, and a nested form's submit would also submit that one.
 const InteractionForm = ({
 	forItem,
+	forObject,
 	initial,
 	defs,
 	defsLoading,
 	onClose,
 	onSave,
 }: InteractionFormProps) => {
-	const actionTypes = actionTypesFor(forItem)
+	const actionTypes = actionTypesFor(forItem, forObject)
 	const conditionTypes = conditionTypesFor(forItem)
 	const [on, setOn] = useState<InteractionType>(initial.on)
 	const [limit, setLimit] = useState(initial.limit ? String(initial.limit) : '')
@@ -597,6 +599,7 @@ const InteractionForm = ({
 
 interface InteractionModalProps {
 	forItem?: boolean // editing an item's use
+	forObject?: boolean // offers the actions only an object has
 	isOpen: boolean
 	// The interaction to edit, or a blank one when adding.
 	initial: Interaction | null
@@ -614,11 +617,13 @@ export const InteractionModal = ({
 	onClose,
 	onSave,
 	forItem = false,
+	forObject = false,
 }: InteractionModalProps) => (
 	<BaseModal isOpen={isOpen} onClose={onClose} panelClassName='max-w-xl'>
 		{initial && (
 			<InteractionForm
 				forItem={forItem}
+				forObject={forObject}
 				initial={initial}
 				defs={defs}
 				defsLoading={defsLoading}

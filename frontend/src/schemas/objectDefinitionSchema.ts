@@ -1,12 +1,40 @@
 import { z } from 'zod'
-import { moveWeightProblem } from '../lib/constants/objects'
-import { objectDefSchema } from './contentSchemas'
+import { moveWeightProblem, secondLookProblem } from '../lib/constants/objects'
+import { altLookSchema, objectDefSchema } from './contentSchemas'
 
 const wholeNumber = (label: string) =>
 	z
 		.number({ error: `${label} must be a number` })
 		.int(`${label} must be a whole number`)
 		.min(0, 'Cannot be negative')
+
+// "Same as now" arrives as null (react-hook-form can't hold a picked
+// undefined) and is stored as absent.
+const optionalBoolean = z
+	.boolean()
+	.nullable()
+	.optional()
+	.transform((v) => (v ?? undefined) as boolean | undefined)
+
+// The second look's inputs. Blank, "same as now" and a 0 radius all mean the
+// def's own value is kept.
+const altLookForm = z
+	.object({
+		name: z.string().optional(),
+		description: z.string().optional(),
+		spriteId: z.string().optional(),
+		isSolid: optionalBoolean,
+		blocksView: optionalBoolean,
+		light: z
+			.object({ radius: wholeNumber('Light radius').optional() })
+			.optional(),
+	})
+	.transform(({ light, ...rest }) =>
+		altLookSchema.parse({
+			...rest,
+			light: light?.radius ? { radius: light.radius } : undefined,
+		}),
+	)
 
 // The object form: the stored object def, plus a required legacy id (the edit
 // hook needs one), and the container's two inputs and the light's radius, which
@@ -34,10 +62,17 @@ export const objectDefinitionSchema = objectDefSchema
 		light: z
 			.object({ radius: wholeNumber('Light radius').optional() })
 			.optional(),
+		altLook: altLookForm.optional(),
 	})
 	.superRefine((object, ctx) => {
 		const why = moveWeightProblem(object)
 		if (why) ctx.addIssue({ code: 'custom', path: ['weight'], message: why })
+		// Shown under the second look's first field, since the interaction list
+		// has nowhere to show an error.
+		const look = secondLookProblem(object)
+		if (look) {
+			ctx.addIssue({ code: 'custom', path: ['altLook', 'name'], message: look })
+		}
 	})
 	.transform(
 		({

@@ -66,6 +66,7 @@ const EditObjectDefinitionPage = () => {
 					maxDepth: o.container?.maxDepth ?? 0,
 				},
 				interactions: o.interactions,
+				altLook: o.altLook,
 			}),
 			[],
 		),
@@ -96,7 +97,11 @@ const EditObjectDefinitionPage = () => {
 				name='interactions'
 				control={editController.control}
 				render={({ field }) => (
-					<InteractionsEditor value={field.value} onChange={field.onChange} />
+					<InteractionsEditor
+						value={field.value}
+						onChange={field.onChange}
+						forObject
+					/>
 				)}
 			/>
 		</EditFormLayout>

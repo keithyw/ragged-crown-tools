@@ -100,4 +100,38 @@ export const fields: FormField<ObjectDefinitionFormData>[] = [
 		placeholder: 'Enter Description',
 		type: 'textarea',
 	},
+	// The second look, switched to by an interaction (DATA-MODEL.md 14.2).
+	// Anything left blank keeps the value above.
+	{
+		name: 'altLook.name',
+		label: 'Second look: Name (blank = unchanged)',
+	},
+	{
+		name: 'altLook.description',
+		label: 'Second look: Description (blank = unchanged)',
+		type: 'textarea',
+	},
+	{
+		name: 'altLook.spriteId',
+		label: 'Second look: Sprite (none = unchanged)',
+		type: 'sprite',
+		spriteCategory: 'object',
+	},
+	{
+		name: 'altLook.isSolid',
+		label: 'Second look: Is Solid',
+		type: 'optionalBoolean',
+	},
+	{
+		name: 'altLook.blocksView',
+		label: 'Second look: Blocks view',
+		type: 'optionalBoolean',
+	},
+	{
+		name: 'altLook.light.radius',
+		label: 'Second look: Light Radius (blank = unchanged)',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 0, step: 1 },
+	},
 ]

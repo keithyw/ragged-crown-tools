@@ -18,7 +18,10 @@ import {
 import { currencyIdProblem } from '../../frontend/src/lib/constants/currency'
 import { qualifierProblem } from '../../frontend/src/lib/constants/gear'
 import { itemUseProblems } from '../../frontend/src/lib/constants/items'
-import { moveWeightProblem } from '../../frontend/src/lib/constants/objects'
+import {
+	moveWeightProblem,
+	secondLookProblem,
+} from '../../frontend/src/lib/constants/objects'
 import { SPRITE_CATEGORIES } from '../../frontend/src/lib/types/sprite'
 import {
 	parseSpritePixels,
@@ -622,6 +625,12 @@ function validate(
 		const why = moveWeightProblem(data)
 		if (why) problems.push(`- weight: ${why}`)
 	}
+	if ('kind' in data) {
+		const why = secondLookProblem(
+			data as Parameters<typeof secondLookProblem>[0],
+		)
+		if (why) problems.push(`- altLook: ${why}`)
+	}
 	// Items' uses and lights; also refuses item-only actions on other defs.
 	if ('kind' in data) {
 		for (const p of itemUseProblems(
@@ -750,6 +759,7 @@ async function checkReferences(doc: unknown) {
 		kind?: string
 		spriteId?: string
 		litSpriteId?: string
+		altLook?: { spriteId?: string }
 		terrainIds?: string[]
 		lootTableId?: string
 		interactions?: { conditions?: Loose[]; actions: Loose[] }[]
@@ -786,6 +796,15 @@ async function checkReferences(doc: unknown) {
 			path: 'litSpriteId',
 			collection: 'sprites',
 			_id: def.litSpriteId,
+			what: 'sprite',
+		})
+	}
+	// An object's second look (DATA-MODEL.md 14.2).
+	if (def.altLook?.spriteId) {
+		refs.push({
+			path: 'altLook.spriteId',
+			collection: 'sprites',
+			_id: def.altLook.spriteId,
 			what: 'sprite',
 		})
 	}

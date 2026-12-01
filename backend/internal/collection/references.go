@@ -42,6 +42,8 @@ var referenceSources = map[string][]refSource{
 		// a carried light's sprite while it is lit
 		{"items", "litSpriteId"},
 		{"entities", "spriteId"},
+		// an object's second look (DATA-MODEL.md 14.2)
+		{"entities", "altLook.spriteId"},
 		{"monsters", "spriteId"},
 	},
 	"items": {

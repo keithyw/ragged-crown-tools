@@ -94,6 +94,9 @@ export type Action =
 	// 10). Always custom: the table is picked per placement.
 	| { type: 'GIVE_LOOT'; custom: true; slot: string }
 	| { type: 'REMOVE_SELF' }
+	// Switches this placement to its def's altLook (DATA-MODEL.md 14.2). Objects
+	// only, and one way.
+	| { type: 'SWITCH_LOOK' }
 	// Item uses only (DATA-MODEL.md 14). LIGHT lights the item being used;
 	// REFILL_LIGHT lets the player pick a refillable light in the same pack.
 	| { type: 'LIGHT' }

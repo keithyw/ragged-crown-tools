@@ -303,6 +303,43 @@ export const FormInput = <
 					)}
 				/>
 			)
+		// A yes/no that can also be left alone: true, false or unset. Unset is
+		// picked as null, which the schema stores as absent.
+		case 'optionalBoolean':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => {
+						const current = cf.value as boolean | null | undefined
+						return (
+							<>
+								<SelectDropdown
+									{...inputProps}
+									name={cf.name}
+									options={[
+										{ value: 'same', label: 'Same as now' },
+										{ value: 'yes', label: 'Yes' },
+										{ value: 'no', label: 'No' },
+									]}
+									selectedValue={
+										current === true ? 'yes' : current === false ? 'no' : 'same'
+									}
+									onSelect={(v) =>
+										cf.onChange(v === 'yes' ? true : v === 'no' ? false : null)
+									}
+									onBlur={cf.onBlur}
+								/>
+								<InputErrorMessage errorMessage={errorMessage as string} />
+							</>
+						)
+					}}
+				/>
+			)
 		case 'textarea':
 			return (
 				<>

@@ -432,6 +432,7 @@ export const actionSchema = z.discriminatedUnion('type', [
 	randomEncounterSchema,
 	removeObjectSchema,
 	z.object({ type: z.literal('REMOVE_SELF') }),
+	z.object({ type: z.literal('SWITCH_LOOK') }),
 	z.object({ type: z.literal('LIGHT') }),
 	z.object({ type: z.literal('REFILL_LIGHT') }),
 	z.object({ type: z.literal('TELEPORT'), destination: destinationSchema }),
@@ -509,6 +510,21 @@ export const tileDefSchema = baseDefSchema.extend({
 	blocksView,
 }) satisfies z.ZodType<TileDef>
 
+// An object's second look (DATA-MODEL.md 14.2). A field left out keeps the
+// def's own value, so false is stored; a look with nothing in it is absent.
+export const altLookSchema = z
+	.object({
+		name: optionalText,
+		description: optionalText,
+		spriteId: optionalText,
+		isSolid: z.boolean().optional(),
+		blocksView: z.boolean().optional(),
+		light: lightSpecSchema.optional(),
+	})
+	.transform((v) =>
+		Object.values(v).some((x) => x !== undefined) ? v : undefined,
+	)
+
 export const objectDefSchema = baseDefSchema.extend({
 	kind: z.literal('object'),
 	isSolid: z.boolean(),
@@ -540,6 +556,7 @@ export const objectDefSchema = baseDefSchema.extend({
 	numberOfUses: z.number().int().min(1).optional(),
 	container: containerSpecSchema.optional(),
 	interactions: z.array(interactionSchema).optional(),
+	altLook: altLookSchema.optional(),
 }) satisfies z.ZodType<ObjectDef>
 
 // What items, weapons and armor all have (CarriedDef).
