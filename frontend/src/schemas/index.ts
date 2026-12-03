@@ -1,3 +1,4 @@
+export * from './raceSchema'
 export * from './tagSchema'
 export * from './themeSchema'
 export * from './tileDefinitionSchema'

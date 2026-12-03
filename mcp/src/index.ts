@@ -33,6 +33,7 @@ import {
 	lootDocSchema,
 	lootTableSchema,
 } from '../../frontend/src/schemas/lootSchema'
+import { raceSchema } from '../../frontend/src/schemas/raceSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
 import { themeSchema } from '../../frontend/src/schemas/themeSchema'
 import type { PoolEntry } from '../../frontend/src/lib/types/loot'
@@ -63,6 +64,7 @@ const COLLECTIONS = [
 	'loot_tables',
 	'tags',
 	'themes',
+	'races',
 	'events',
 ] as const
 
@@ -593,9 +595,11 @@ function validate(
 							? tagSchema
 							: collection === 'themes'
 								? themeSchema
-								: allowed
-									? defSchema
-									: zoneSchema
+								: collection === 'races'
+									? raceSchema
+									: allowed
+										? defSchema
+										: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -670,9 +674,11 @@ function validate(
 							? [tagSchema.shape, 'a tag']
 							: collection === 'themes'
 								? [themeSchema.shape, 'a theme']
-								: collection === 'zones'
-									? [zoneSchema.shape, 'a zone']
-									: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+								: collection === 'races'
+									? [raceSchema.shape, 'a race']
+									: collection === 'zones'
+										? [zoneSchema.shape, 'a zone']
+										: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)

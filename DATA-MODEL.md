@@ -606,6 +606,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `sprites`   | Sprite art (section 1.2)                                 |
 | `zone_specs` | Requests for a generated zone. Tools only; the game never reads them |
 | `themes` | Themes: the defs that suit a kind of zone (section 2.6). Tools only |
+| `races` | Races (section 15) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1022,6 +1023,35 @@ interface AltLook {
 - **Runtime state per placement**, kept with the zone's copy like its flags (4.9). Zone data is never changed.
 - **On the definition only.** A placement overriding the look waits for a real need.
 - **Later:** changing a zone's own properties the same way (stealing in a bank turns the town hostile, reset when the party leaves and returns).
+
+## 15. Races
+
+_Decided with the owner on 2026-12-02 ([Races 2], epic [Races 1]). Built in the tools ([Races 6]); the game's side is not ([Races 7]). Names are provisional, and races are a living document: numbers change and races are added._
+
+Races live in the database (a `races` collection), authored in the tools.
+
+```ts
+interface Race {
+	id: string
+	name: string
+	description: string
+	tags?: string[] // the shared list (1.7), hidden from the player
+	attributes?: Partial<Record<Attribute, RaceAttribute>> // left out = the standard
+	startingAge: { min: number; max: number } // [Races 4]
+}
+
+interface RaceAttribute {
+	base?: number // absent = 10
+	min?: number // creation only; absent = 3
+	max?: number // creation only; absent = 18
+}
+```
+
+- **Nothing is rolled** in creation. Each attribute starts at the race's `base`; the player spends points, and lowering an attribute gives points back.
+- **`min` and `max` apply at creation only.** A character can go past them later. Below 1 in any attribute kills the character.
+- **The standard (10, 3 to 18)** covers anything left out, so a new attribute (luck, willpower) needs no change to stored races. The list of attributes stays in code.
+- **Human and half-elf** are the standard. **Halfling:** strength 6 (2 to 17), dexterity 14 (3 to 19), speed 13 (3 to 20), wisdom 10 (2 to 17). A race may total more than a human; it is balanced elsewhere.
+- **Not designed:** special abilities (tags and some sort of ability system), infravision ([Races 3]), equipment limits (a halfling with two-handed weapons), aging, and any ceiling on attributes.
 
 ## Open questions
 

@@ -4,7 +4,9 @@ How cards on the "Ragged Crown Tools" board are written and tracked. Decided by 
 
 ## Where a card goes
 
-- **Design cards belong on the Design list.** They hold the high-level thinking and should be easy to review there. A design card is finished when its decisions are written down (the card, and `DATA-MODEL.md` when the model changes). The build work it leads to is separate cards on the working lists.
+- **A card goes on its topic's list, design cards included** (owner, 2026-12-02): `[Races 2] Design: racial attributes` is on Races, so everything about a topic is in one place. A card's prefix matches its list.
+- **The Design list is for general design** that belongs to no one topic, such as the milestones.
+- **A design card is finished when its decisions are written down** (the card, and `DATA-MODEL.md` when the model changes). The build work it leads to is separate cards.
 
 ## What a card contains
 

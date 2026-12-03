@@ -8,6 +8,7 @@ import {
 	FieldValues,
 } from 'react-hook-form'
 import {
+	AttributeLimitsField,
 	CheckboxInput,
 	ColorPicker,
 	CurrencyRollsPicker,
@@ -23,6 +24,7 @@ import {
 	TerrainPicker,
 	TextareaInput,
 	TextInput,
+	type AttributeLimitErrors,
 	type CurrencyRollErrors,
 } from '@/components'
 import { FormField } from '@/lib/types'
@@ -293,6 +295,27 @@ export const FormInput = <
 							onChange={cf.onChange}
 							errors={fieldState.error as CurrencyRollErrors | undefined}
 							withChance={field.type === 'lootCoins'}
+						/>
+					)}
+				/>
+			)
+		case 'attributeLimits':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					// The errors sit under each attribute, so they come from
+					// fieldState rather than the one errorMessage.
+					render={({ field: cf, fieldState }) => (
+						<AttributeLimitsField
+							label={field.label}
+							value={cf.value ?? {}}
+							onChange={cf.onChange}
+							errors={fieldState.error as AttributeLimitErrors | undefined}
 						/>
 					)}
 				/>

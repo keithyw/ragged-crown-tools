@@ -23,6 +23,7 @@ var validCollections = map[string]bool{
 	"loot_tables": true,
 	"tags":        true,
 	"themes":      true,
+	"races":       true,
 }
 
 type ValidationMiddleware struct {
