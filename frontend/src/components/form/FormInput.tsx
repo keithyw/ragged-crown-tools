@@ -16,6 +16,7 @@ import {
 	InputErrorMessage,
 	LootTablePicker,
 	MonsterPoolPicker,
+	MultiSelectInput,
 	QualityWeightsPicker,
 	SelectDropdown,
 	SpellEffectTypesPicker,
@@ -290,6 +291,28 @@ export const FormInput = <
 							<SpellEffectTypesPicker
 								label={field.label}
 								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'multiSelect':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<MultiSelectInput
+								label={field.label}
+								options={field.options ?? []}
+								value={(cf.value as (string | number)[] | undefined) ?? []}
 								onChange={cf.onChange}
 							/>
 							<InputErrorMessage errorMessage={errorMessage as string} />

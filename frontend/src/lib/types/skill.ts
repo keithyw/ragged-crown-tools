@@ -1,0 +1,12 @@
+import type { WeaponType } from './gear'
+
+// A document of the `skills` collection (DATA-MODEL.md 17): something a
+// character learns. Weapon skills only for now. Shared with the game (listed
+// in shared.ts): types only, nothing tools-only.
+export interface Skill {
+	id: string // business key, e.g. SWORDS
+	name: string
+	description: string
+	tags?: string[] // the shared list (DATA-MODEL.md 1.7)
+	weaponTypes: WeaponType[] // the weapons it covers, at least one
+}

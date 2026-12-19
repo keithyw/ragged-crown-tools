@@ -24,6 +24,7 @@ var validCollections = map[string]bool{
 	"tags":               true,
 	"themes":             true,
 	"races":              true,
+	"skills":             true,
 	"spell_effect_types": true,
 	"spell_effects":      true,
 }

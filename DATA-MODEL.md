@@ -609,6 +609,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `races` | Races (section 15) |
 | `spell_effect_types` | Spell effect types (section 16) |
 | `spell_effects` | Spell effects (section 16) |
+| `skills` | Character skills (section 17) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1087,6 +1088,25 @@ interface SpellEffect {
 - **The type says what, the effect says who.** Fire damage is a type; a fireball applies it to several monsters, or to the party. `target` is optional (conjuring an item has none).
 - **Kinds of type so far** (the owner's examples, not a list in code): damage and healing, adding or removing a buff or debuff, conjuration (give an item, summon a creature), movement (teleport).
 - **Not in the model yet:** numbers (how much damage, how long). A field is added when something needs it.
+
+## 17. Character skills
+
+_Owner, 2026-12-18 ([Character Skills 2], epic [Character Skills 1]). Built in the tools; the game doesn't use them yet. Names are provisional._
+
+Something a character learns, such as fighting with swords. A class is pieced together from skills, traits and ethos. **Weapon skills only for now**, since the first class trainer is a fighter.
+
+```ts
+interface Skill {
+	id: string // SWORDS
+	name: string
+	description: string
+	tags?: string[] // the shared list (1.7)
+	weaponTypes: WeaponType[] // the weapons it covers (1.3), at least one
+}
+```
+
+- **A skill covers weapon types, not single weapons:** a swords skill covers every weapon whose `type` is `sword`. It may cover several (bows and crossbows).
+- **Not in the model yet:** what a skill does in combat, levels, mastery and upgrades, improving with use, prices, and skills that aren't about weapons.
 
 ## Open questions
 

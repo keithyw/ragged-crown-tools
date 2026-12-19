@@ -1,4 +1,5 @@
 export * from './raceSchema'
+export * from './skillSchema'
 export * from './spellEffectSchema'
 export * from './tagSchema'
 export * from './themeSchema'
