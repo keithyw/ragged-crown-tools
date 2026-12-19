@@ -59,6 +59,7 @@ What the tags in use mean (owner, 2026-11-30):
 | `furniture` | Tables, chairs, beds, rugs, cabinets. |
 | `dining` | Cups, mugs, plates. A dining table is `furniture` and `dining`. |
 | `trigger` | The designer's logic spots: a message space, a random encounter space. |
+| `thieving` | A thief's skills, abilities and class. The paladin's ethos prohibits it. |
 
 Other food and drink tags are undecided: don't add one without asking. Terrain and portals have none so far. When the owner approves a tag that needs explaining, add its row here.
 

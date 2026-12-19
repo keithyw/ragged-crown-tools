@@ -13,6 +13,7 @@ export const URLS = {
 	SPELL_EFFECTS: '/spell-effects',
 	SPELL_EFFECT_TYPES: '/spell-effects/types',
 	TRAITS: '/traits',
+	ETHOS: '/ethos',
 	SPRITES: '/sprites',
 	SPRITES_REVIEW: '/sprites/review',
 	ZONE: '/zone',

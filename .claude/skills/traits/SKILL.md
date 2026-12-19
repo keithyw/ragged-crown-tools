@@ -7,7 +7,7 @@ description: Make, redo or adjust Ragged Crown character traits (inherent qualit
 
 **Read `.claude/skills/shared/RULES.md` first** for where you may write, ids, tags, batches and fixing. Its glyph, sprite and `kind` rules don't apply here: a trait has none of the three. This file is only what is particular to traits. The model is DATA-MODEL.md 18.
 
-A trait is an inherent quality that a race, a class or something else gives a character. It can't be trained or leveled; something a character learns is a character skill.
+A trait is an inherent quality that a race, a class or something else gives a character. It can't be trained or leveled; something a character learns is a character skill. What a character believes, and so refuses, is an ethos.
 
 - Collection: `traits`.
 - Batch cap: the default, 10, counting any spell effects and types made for them.

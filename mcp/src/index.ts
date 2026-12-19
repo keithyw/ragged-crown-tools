@@ -39,6 +39,7 @@ import {
 	spellEffectSchema,
 	spellEffectTypeSchema,
 } from '../../frontend/src/schemas/spellEffectSchema'
+import { ethosSchema } from '../../frontend/src/schemas/ethosSchema'
 import { traitSchema } from '../../frontend/src/schemas/traitSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
 import { themeSchema } from '../../frontend/src/schemas/themeSchema'
@@ -75,6 +76,7 @@ const COLLECTIONS = [
 	'spell_effects',
 	'skills',
 	'traits',
+	'ethos',
 	'events',
 ] as const
 
@@ -615,9 +617,11 @@ function validate(
 												? skillSchema
 												: collection === 'traits'
 													? traitSchema
-													: allowed
-														? defSchema
-														: zoneSchema
+													: collection === 'ethos'
+														? ethosSchema
+														: allowed
+															? defSchema
+															: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -702,9 +706,11 @@ function validate(
 												? [skillSchema.shape, 'a skill']
 												: collection === 'traits'
 													? [traitSchema.shape, 'a trait']
-													: collection === 'zones'
-														? [zoneSchema.shape, 'a zone']
-														: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+													: collection === 'ethos'
+														? [ethosSchema.shape, 'an ethos']
+														: collection === 'zones'
+															? [zoneSchema.shape, 'a zone']
+															: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -963,8 +969,8 @@ async function checkReferences(doc: unknown) {
 	}
 }
 
-// Every tag a document names, its own (`tags`) or the ones a trait forbids
-// (`prohibitedTags`), must already be in the `tags` collection (DATA-MODEL.md
+// Every tag a document names, its own (`tags`) or the ones a trait or an
+// ethos forbids (`prohibitedTags`), must already be in the `tags` collection (DATA-MODEL.md
 // 1.7), so a new tag is always created on purpose.
 async function checkTags(doc: unknown) {
 	const { tags = [], prohibitedTags = [] } = doc as {

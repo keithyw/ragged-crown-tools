@@ -611,6 +611,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `spell_effects` | Spell effects (section 16) |
 | `skills` | Character skills (section 17) |
 | `traits` | Traits (section 18) |
+| `ethos` | Ethos (section 19) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1129,8 +1130,29 @@ interface Trait {
 
 - **A trait does its work through spell effects.** It may have none (one that only prohibits things).
 - **It may be negative:** a drow's sensitivity to sunlight. There is no flag for it; the effects say so.
-- **`prohibitedTags`** names tags whose things are off limits to the character (`edged`). It is meant to be on ethos too, with the same name; using both will show where it belongs.
+- **`prohibitedTags`** names tags whose things are off limits to the character (`edged`). An ethos has it too (19), with the same name; using both will show where it belongs.
 - **Not in the model yet:** numbers (how far infravision reaches, how strong a resistance is), when a passive trait applies, and what an active one costs. Races and classes don't point at traits yet.
+
+## 19. Ethos
+
+_From the owner's Milestone 5 vision, 2026-12-18; the fields are a first version, 2026-12-19 ([Ethos 2], epic [Ethos 1]). Built in the tools; the game doesn't use it yet. Names are provisional._
+
+A character's belief system, which decides what they can and can't do: a cleric sheds no blood, a paladin doesn't steal. It borrows from AD&D's alignment, without pairs such as Lawful Good. A character usually gets one through their deity; a fighter needs none.
+
+```ts
+interface Ethos {
+	id: string // PALADIN
+	name: string
+	description: string
+	tags?: string[] // what it stands for (1.7)
+	prohibitedTags?: string[] // what it forbids (1.7): edged, thieving
+}
+```
+
+- **The two lists mean opposite things:** `tags` is what it stands for, `prohibitedTags` what it forbids. Both use the shared list.
+- **A prohibition matches tags on things:** weapons, skills, abilities, and later races and classes. A cleric's `edged` already matches the weapons that carry it. A tag nothing carries yet (`thieving`) has no effect until something does.
+- **A skill granted by a race beats a prohibition** (the half-elf's bow and sword).
+- **Not in the model yet:** what happens when a character breaks it. Classes and deities don't point at an ethos yet.
 
 ## Open questions
 
