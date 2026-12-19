@@ -14,6 +14,7 @@ export const URLS = {
 	SPELL_EFFECT_TYPES: '/spell-effects/types',
 	TRAITS: '/traits',
 	ETHOS: '/ethos',
+	DEITIES: '/deities',
 	SPRITES: '/sprites',
 	SPRITES_REVIEW: '/sprites/review',
 	ZONE: '/zone',

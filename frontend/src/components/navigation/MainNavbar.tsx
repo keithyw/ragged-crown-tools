@@ -16,6 +16,7 @@ const NAV_LINKS: NavLinkItem[] = [
 	{ label: 'Skills', href: URLS.SKILLS },
 	{ label: 'Traits', href: URLS.TRAITS },
 	{ label: 'Ethos', href: URLS.ETHOS },
+	{ label: 'Deities', href: URLS.DEITIES },
 	{ label: 'Spell Effects', href: URLS.SPELL_EFFECTS },
 	{ label: 'Sprites', href: URLS.SPRITES },
 	{ label: 'Loot', href: URLS.LOOT_TABLES },

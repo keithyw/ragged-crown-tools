@@ -39,6 +39,7 @@ import {
 	spellEffectSchema,
 	spellEffectTypeSchema,
 } from '../../frontend/src/schemas/spellEffectSchema'
+import { deitySchema } from '../../frontend/src/schemas/deitySchema'
 import { ethosSchema } from '../../frontend/src/schemas/ethosSchema'
 import { traitSchema } from '../../frontend/src/schemas/traitSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
@@ -77,6 +78,7 @@ const COLLECTIONS = [
 	'skills',
 	'traits',
 	'ethos',
+	'deities',
 	'events',
 ] as const
 
@@ -619,9 +621,11 @@ function validate(
 													? traitSchema
 													: collection === 'ethos'
 														? ethosSchema
-														: allowed
-															? defSchema
-															: zoneSchema
+														: collection === 'deities'
+															? deitySchema
+															: allowed
+																? defSchema
+																: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -708,9 +712,11 @@ function validate(
 													? [traitSchema.shape, 'a trait']
 													: collection === 'ethos'
 														? [ethosSchema.shape, 'an ethos']
-														: collection === 'zones'
-															? [zoneSchema.shape, 'a zone']
-															: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+														: collection === 'deities'
+															? [deitySchema.shape, 'a deity']
+															: collection === 'zones'
+																? [zoneSchema.shape, 'a zone']
+																: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -1041,6 +1047,30 @@ async function checkTrait(collection: string, doc: unknown) {
 	for (const [i, _id] of effectIds.entries()) {
 		if (!(await lookup('spell_effects', _id))) {
 			problems.push(`- effectIds.${i}: no spell effect with _id '${_id}'`)
+		}
+	}
+	if (problems.length > 0) {
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
+	}
+}
+
+// A deity's ethos and the traits it gives as boons (DATA-MODEL.md 20) must
+// exist.
+async function checkDeity(collection: string, doc: unknown) {
+	if (collection !== 'deities') return
+	const { ethosIds, traitIds = [] } = doc as {
+		ethosIds: string[]
+		traitIds?: string[]
+	}
+	const problems: string[] = []
+	for (const [i, _id] of ethosIds.entries()) {
+		if (!(await lookup('ethos', _id))) {
+			problems.push(`- ethosIds.${i}: no ethos with _id '${_id}'`)
+		}
+	}
+	for (const [i, _id] of traitIds.entries()) {
+		if (!(await lookup('traits', _id))) {
+			problems.push(`- traitIds.${i}: no trait with _id '${_id}'`)
 		}
 	}
 	if (problems.length > 0) {
@@ -1467,6 +1497,7 @@ server.registerTool(
 			await checkSpecTheme(collection, data)
 			await checkSpellEffect(collection, data)
 			await checkTrait(collection, data)
+			await checkDeity(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data)
@@ -1542,6 +1573,7 @@ server.registerTool(
 			await checkSpecTheme(collection, data)
 			await checkSpellEffect(collection, data)
 			await checkTrait(collection, data)
+			await checkDeity(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

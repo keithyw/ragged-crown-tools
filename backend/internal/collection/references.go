@@ -103,6 +103,13 @@ var referenceSources = map[string][]refSource{
 		// what a trait does (DATA-MODEL.md 18)
 		{"traits", "effectIds"},
 	},
+	// what a deity brings (DATA-MODEL.md 20)
+	"ethos": {
+		{"deities", "ethosIds"},
+	},
+	"traits": {
+		{"deities", "traitIds"},
+	},
 	"zones": {
 		// TELEPORT actions on a def (the editor doesn't offer them yet). Portal
 		// destinations and TELEPORTs on placements are found by the placement

@@ -29,6 +29,7 @@ var validCollections = map[string]bool{
 	"spell_effects":      true,
 	"traits":             true,
 	"ethos":              true,
+	"deities":            true,
 }
 
 type ValidationMiddleware struct {

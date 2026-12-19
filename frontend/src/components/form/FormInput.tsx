@@ -18,6 +18,7 @@ import {
 	MonsterPoolPicker,
 	MultiSelectInput,
 	QualityWeightsPicker,
+	RecordPicker,
 	SelectDropdown,
 	SpellEffectsPicker,
 	SpellEffectTypesPicker,
@@ -270,6 +271,28 @@ export const FormInput = <
 						<>
 							<TerrainPicker
 								label={field.label}
+								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'records':
+			if (!control || !field.recordCollection) {
+				console.error('Control and recordCollection are required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<RecordPicker
+								label={field.label}
+								collection={field.recordCollection!}
 								value={(cf.value as string[] | undefined) ?? []}
 								onChange={cf.onChange}
 							/>

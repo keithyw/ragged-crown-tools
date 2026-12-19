@@ -7,7 +7,7 @@ description: Make, redo or adjust a Ragged Crown ethos (a character's belief sys
 
 **Read `.claude/skills/shared/RULES.md` first** for where you may write, ids, tags, batches and fixing. Its glyph, sprite and `kind` rules don't apply here: an ethos has none of the three. This file is only what is particular to an ethos. The model is DATA-MODEL.md 19.
 
-An ethos is a character's belief system: what it stands for, and what it forbids. An inherent quality (infravision) is a trait; a god is a deity, which will point at an ethos.
+An ethos is a character's belief system: what it stands for, and what it forbids. An inherent quality (infravision) is a trait; a god is a deity, which points at one or more.
 
 - Collection: `ethos`.
 - Batch cap: the default, 10.

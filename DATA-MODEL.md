@@ -612,6 +612,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `skills` | Character skills (section 17) |
 | `traits` | Traits (section 18) |
 | `ethos` | Ethos (section 19) |
+| `deities` | Deities (section 20) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1152,7 +1153,30 @@ interface Ethos {
 - **The two lists mean opposite things:** `tags` is what it stands for, `prohibitedTags` what it forbids. Both use the shared list.
 - **A prohibition matches tags on things:** weapons, skills, abilities, and later races and classes. A cleric's `edged` already matches the weapons that carry it. A tag nothing carries yet (`thieving`) has no effect until something does.
 - **A skill granted by a race beats a prohibition** (the half-elf's bow and sword).
-- **Not in the model yet:** what happens when a character breaks it. Classes and deities don't point at an ethos yet.
+- **Not in the model yet:** what happens when a character breaks it. Classes don't point at an ethos yet; deities do (20).
+
+## 20. Deities
+
+_From the owner's Milestone 5 vision, 2026-12-18; the fields are a first version, 2026-12-19 ([Deities 2], epic [Deities 1]). Built in the tools; the game doesn't use them yet. Names are provisional._
+
+A god a character can follow. Choosing one decides the character's ethos and may give boons, so the benefit comes with the ethos's restrictions. It matters most to holy classes (cleric, druid, paladin).
+
+**The world:** the rulers have hidden the true gods and imposed a false one who never answers. Those who remember have gone underground, and deities are discovered along the journey.
+
+```ts
+interface Deity {
+	id: string
+	name: string
+	description: string
+	tags?: string[] // the shared list (1.7)
+	ethosIds: string[] // ethos _ids (19), at least one
+	traitIds?: string[] // the boons: traits' _ids (18)
+}
+```
+
+- **Boons are traits**, so they need no system of their own.
+- **A deity may have several ethos.** Whether a follower takes all of them or one is not decided.
+- **Not in the model yet:** who may follow a deity (some religions may belong to one race), prayers, and how a deity is discovered.
 
 ## Open questions
 
