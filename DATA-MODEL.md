@@ -607,6 +607,8 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `zone_specs` | Requests for a generated zone. Tools only; the game never reads them |
 | `themes` | Themes: the defs that suit a kind of zone (section 2.6). Tools only |
 | `races` | Races (section 15) |
+| `spell_effect_types` | Spell effect types (section 16) |
+| `spell_effects` | Spell effects (section 16) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1052,6 +1054,39 @@ interface RaceAttribute {
 - **The standard (10, 3 to 18)** covers anything left out, so a new attribute (luck, willpower) needs no change to stored races. The list of attributes stays in code.
 - **Human and half-elf** are the standard. **Halfling:** strength 6 (2 to 17), dexterity 14 (3 to 19), speed 13 (3 to 20), wisdom 10 (2 to 17). A race may total more than a human; it is balanced elsewhere.
 - **Not designed:** special abilities (tags and some sort of ability system), infravision ([Races 3]), equipment limits (a halfling with two-handed weapons), aging, and any ceiling on attributes.
+
+## 16. Spell effects
+
+_Owner, 2026-12-18 ([Spell Effects 2], epic [Spell Effects 1]). Built in the tools; the game's side is not ([Spell Effects 3]). Names are provisional, and the model is deliberately simple to start._
+
+A spell effect is a version of an action (section 4): it says what something does. It is **not a spell**. Traits, skills and items are meant to use effects too, and a class is pieced together from its traits, ethos and skills.
+
+**Two levels, each its own collection:**
+
+```ts
+// `spell_effect_types`: one kind of thing an effect can do.
+interface SpellEffectType {
+	id: string
+	name: string
+	description: string
+	tags?: string[] // the shared list (1.7): fire, dot, elemental, damage
+}
+
+// `spell_effects`: a fireball, a frostfire bolt.
+interface SpellEffect {
+	id: string
+	name: string
+	description: string
+	tags?: string[] // its own, on top of its types' tags
+	typeIds: string[] // spell effect types' _ids, at least one
+	target?: 'character' | 'party' | 'monster' | 'monsterGroup' | 'allMonsters'
+}
+```
+
+- **An effect may combine types:** a frostfire bolt is fire and ice.
+- **The type says what, the effect says who.** Fire damage is a type; a fireball applies it to several monsters, or to the party. `target` is optional (conjuring an item has none).
+- **Kinds of type so far** (the owner's examples, not a list in code): damage and healing, adding or removing a buff or debuff, conjuration (give an item, summon a creature), movement (teleport).
+- **Not in the model yet:** numbers (how much damage, how long). A field is added when something needs it.
 
 ## Open questions
 

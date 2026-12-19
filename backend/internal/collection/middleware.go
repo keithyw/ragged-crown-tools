@@ -11,19 +11,21 @@ import (
 // mcp/src/index.ts, then run `make db-indexes` and `make sandbox-indexes`
 // (ARCHITECTURE.md sections 6.3 and 7).
 var validCollections = map[string]bool{
-	"sprites": true,
-	"tile_defs": true,
-	"items":     true,
-	"entities":  true,
-	"monsters":  true,
-	"events":    true,
-	"zones":     true,
-	"zone_specs": true,
+	"sprites":            true,
+	"tile_defs":          true,
+	"items":              true,
+	"entities":           true,
+	"monsters":           true,
+	"events":             true,
+	"zones":              true,
+	"zone_specs":         true,
 	"difficulty_configs": true,
-	"loot_tables": true,
-	"tags":        true,
-	"themes":      true,
-	"races":       true,
+	"loot_tables":        true,
+	"tags":               true,
+	"themes":             true,
+	"races":              true,
+	"spell_effect_types": true,
+	"spell_effects":      true,
 }
 
 type ValidationMiddleware struct {

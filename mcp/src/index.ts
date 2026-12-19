@@ -34,6 +34,10 @@ import {
 	lootTableSchema,
 } from '../../frontend/src/schemas/lootSchema'
 import { raceSchema } from '../../frontend/src/schemas/raceSchema'
+import {
+	spellEffectSchema,
+	spellEffectTypeSchema,
+} from '../../frontend/src/schemas/spellEffectSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
 import { themeSchema } from '../../frontend/src/schemas/themeSchema'
 import type { PoolEntry } from '../../frontend/src/lib/types/loot'
@@ -65,6 +69,8 @@ const COLLECTIONS = [
 	'tags',
 	'themes',
 	'races',
+	'spell_effect_types',
+	'spell_effects',
 	'events',
 ] as const
 
@@ -597,9 +603,13 @@ function validate(
 								? themeSchema
 								: collection === 'races'
 									? raceSchema
-									: allowed
-										? defSchema
-										: zoneSchema
+									: collection === 'spell_effect_types'
+										? spellEffectTypeSchema
+										: collection === 'spell_effects'
+											? spellEffectSchema
+											: allowed
+												? defSchema
+												: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -676,9 +686,13 @@ function validate(
 								? [themeSchema.shape, 'a theme']
 								: collection === 'races'
 									? [raceSchema.shape, 'a race']
-									: collection === 'zones'
-										? [zoneSchema.shape, 'a zone']
-										: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+									: collection === 'spell_effect_types'
+										? [spellEffectTypeSchema.shape, 'a spell effect type']
+										: collection === 'spell_effects'
+											? [spellEffectSchema.shape, 'a spell effect']
+											: collection === 'zones'
+												? [zoneSchema.shape, 'a zone']
+												: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -976,6 +990,21 @@ async function checkSpecTheme(collection: string, doc: unknown) {
 		throw new Error(
 			`Invalid document:\n- themeId: no theme with _id '${themeId}'`,
 		)
+	}
+}
+
+// Every type a spell effect combines (DATA-MODEL.md 16) must exist.
+async function checkSpellEffect(collection: string, doc: unknown) {
+	if (collection !== 'spell_effects') return
+	const { typeIds } = doc as { typeIds: string[] }
+	const problems: string[] = []
+	for (const [i, _id] of typeIds.entries()) {
+		if (!(await lookup('spell_effect_types', _id))) {
+			problems.push(`- typeIds.${i}: no spell effect type with _id '${_id}'`)
+		}
+	}
+	if (problems.length > 0) {
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
 	}
 }
 
@@ -1396,6 +1425,7 @@ server.registerTool(
 			await checkTags(data)
 			await checkDifficulty(collection, data)
 			await checkSpecTheme(collection, data)
+			await checkSpellEffect(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data)
@@ -1469,6 +1499,7 @@ server.registerTool(
 			await checkTags(data)
 			await checkDifficulty(collection, data)
 			await checkSpecTheme(collection, data)
+			await checkSpellEffect(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

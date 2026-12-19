@@ -18,6 +18,7 @@ import {
 	MonsterPoolPicker,
 	QualityWeightsPicker,
 	SelectDropdown,
+	SpellEffectTypesPicker,
 	SpritePicker,
 	SwitchInput,
 	TagInput,
@@ -266,6 +267,27 @@ export const FormInput = <
 					render={({ field: cf }) => (
 						<>
 							<TerrainPicker
+								label={field.label}
+								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'spellEffectTypes':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<SpellEffectTypesPicker
 								label={field.label}
 								value={(cf.value as string[] | undefined) ?? []}
 								onChange={cf.onChange}

@@ -9,6 +9,8 @@ export const URLS = {
 	PORTAL_DEFINITIONS: '/portal-definitions',
 	MONSTER_DEFINITIONS: '/monster-definitions',
 	RACES: '/races',
+	SPELL_EFFECTS: '/spell-effects',
+	SPELL_EFFECT_TYPES: '/spell-effects/types',
 	SPRITES: '/sprites',
 	SPRITES_REVIEW: '/sprites/review',
 	ZONE: '/zone',

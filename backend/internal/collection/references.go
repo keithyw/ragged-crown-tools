@@ -95,6 +95,10 @@ var referenceSources = map[string][]refSource{
 	"themes": {
 		{"zone_specs", "themeId"},
 	},
+	"spell_effect_types": {
+		// the types an effect combines (DATA-MODEL.md 16)
+		{"spell_effects", "typeIds"},
+	},
 	"zones": {
 		// TELEPORT actions on a def (the editor doesn't offer them yet). Portal
 		// destinations and TELEPORTs on placements are found by the placement
