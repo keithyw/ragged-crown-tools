@@ -23,4 +23,6 @@ export interface Race {
 	tags?: string[] // the shared list (DATA-MODEL.md 1.7), hidden from the player
 	attributes?: Partial<Record<Attribute, RaceAttribute>> // left out = the standard
 	startingAge: { min: number; max: number }
+	traitIds?: string[] // traits' _ids: what the race is born with
+	skillIds?: string[] // skills' _ids, known from the start; they beat a prohibited tag
 }

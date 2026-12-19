@@ -12,14 +12,10 @@ import { useCollection, useDeleteRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { collectionService, StoredDoc } from '@/lib/services'
 import { Deity, Ethos, TableColumn, TableRowAction, Trait } from '@/lib/types'
+import { namesOf } from '@/lib/utils'
 
 // A deity with the names of its ethos and boons filled in for the table.
 type StoredDeity = StoredDoc<Deity> & { ethosNames: string; boonNames: string }
-
-const namesOf = (_ids: string[] = [], records: StoredDoc<{ name: string }>[]) =>
-	_ids
-		.map((_id) => records.find((r) => r._id === _id)?.name ?? '(missing)')
-		.join(', ')
 
 const columns: TableColumn<StoredDeity>[] = [
 	{ header: 'Name', accessor: 'name' },

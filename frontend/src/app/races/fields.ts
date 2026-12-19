@@ -39,5 +39,17 @@ export const fields: FormField<RaceFormData>[] = [
 		inputWidth: 'xs',
 		inputAttrs: { min: 1, step: 1 },
 	},
+	{
+		name: 'traitIds',
+		label: 'Traits',
+		type: 'records',
+		recordCollection: 'traits',
+	},
+	{
+		name: 'skillIds',
+		label: 'Starting skills (kept even if an ethos prohibits them)',
+		type: 'records',
+		recordCollection: 'skills',
+	},
 	{ name: 'attributes', label: 'Attributes', type: 'attributeLimits' },
 ]

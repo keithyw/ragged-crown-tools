@@ -24,6 +24,8 @@ const CreateRacePage = () => {
 			attributes: standardAttributes(),
 			// The human range; the other races change it.
 			startingAge: { min: 15, max: 18 },
+			traitIds: [],
+			skillIds: [],
 		},
 		createFn: taggedService.create,
 		redirectUrl: URLS.RACES,

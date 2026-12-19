@@ -1054,23 +1054,30 @@ async function checkTrait(collection: string, doc: unknown) {
 	}
 }
 
-// A deity's ethos and the traits it gives as boons (DATA-MODEL.md 20) must
-// exist.
-async function checkDeity(collection: string, doc: unknown) {
-	if (collection !== 'deities') return
-	const { ethosIds, traitIds = [] } = doc as {
-		ethosIds: string[]
-		traitIds?: string[]
-	}
+// The lists of _ids on a deity (DATA-MODEL.md 20) and a race (15), by
+// collection: every entry must exist.
+const ID_LISTS: Record<
+	string,
+	{ field: string; target: string; what: string }[]
+> = {
+	deities: [
+		{ field: 'ethosIds', target: 'ethos', what: 'ethos' },
+		{ field: 'traitIds', target: 'traits', what: 'trait' },
+	],
+	races: [
+		{ field: 'traitIds', target: 'traits', what: 'trait' },
+		{ field: 'skillIds', target: 'skills', what: 'skill' },
+	],
+}
+
+async function checkIdLists(collection: string, doc: unknown) {
 	const problems: string[] = []
-	for (const [i, _id] of ethosIds.entries()) {
-		if (!(await lookup('ethos', _id))) {
-			problems.push(`- ethosIds.${i}: no ethos with _id '${_id}'`)
-		}
-	}
-	for (const [i, _id] of traitIds.entries()) {
-		if (!(await lookup('traits', _id))) {
-			problems.push(`- traitIds.${i}: no trait with _id '${_id}'`)
+	for (const { field, target, what } of ID_LISTS[collection] ?? []) {
+		const _ids = (doc as Record<string, string[] | undefined>)[field] ?? []
+		for (const [i, _id] of _ids.entries()) {
+			if (!(await lookup(target, _id))) {
+				problems.push(`- ${field}.${i}: no ${what} with _id '${_id}'`)
+			}
 		}
 	}
 	if (problems.length > 0) {
@@ -1497,7 +1504,7 @@ server.registerTool(
 			await checkSpecTheme(collection, data)
 			await checkSpellEffect(collection, data)
 			await checkTrait(collection, data)
-			await checkDeity(collection, data)
+			await checkIdLists(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data)
@@ -1573,7 +1580,7 @@ server.registerTool(
 			await checkSpecTheme(collection, data)
 			await checkSpellEffect(collection, data)
 			await checkTrait(collection, data)
-			await checkDeity(collection, data)
+			await checkIdLists(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

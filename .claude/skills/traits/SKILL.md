@@ -32,7 +32,7 @@ A trait is an inherent quality that a race, a class or something else gives a ch
 
 ## Never put these in the data
 
-The model has no numbers or conditions: how far infravision reaches, the percentage of a resistance, "only in sunlight", uses per day, a cost. Nor which race or class has the trait, because neither points at traits yet. Create the plain trait and **say what you left out**. The description may say in words what it is, but not hide a rule ("90% resistance").
+The model has no numbers or conditions: how far infravision reaches, the percentage of a resistance, "only in sunlight", uses per day, a cost. Nor who has the trait: a race or deity lists its traits itself (`traitIds`), and classes will. Create the plain trait and **say what you left out**. The description may say in words what it is, but not hide a rule ("90% resistance").
 
 A negative trait (a drow's sensitivity to sunlight) has no flag: its effects and description say so.
 

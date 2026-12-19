@@ -11,6 +11,13 @@ const compact = <T extends Record<string, unknown>>(o: T): T | undefined => {
 	return kept.length > 0 ? (Object.fromEntries(kept) as T) : undefined
 }
 
+// An optional list of _ids: repeats are dropped, and an empty list is stored as
+// absent. The MCP checks each _id exists.
+const idList = z
+	.array(z.string())
+	.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
+	.optional()
+
 const whole = z.number().int().min(1, 'At least 1')
 
 // A blank field, or one equal to the standard, is stored as absent, and an
@@ -63,6 +70,8 @@ export const raceSchema = z
 				path: ['max'],
 				message: 'Must be at least the minimum age',
 			}),
+		traitIds: idList,
+		skillIds: idList,
 	})
 	.superRefine((race, ctx) => {
 		// The numbers a race leaves out are the standard, so check the whole.

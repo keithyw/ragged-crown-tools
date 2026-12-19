@@ -1044,6 +1044,8 @@ interface Race {
 	tags?: string[] // the shared list (1.7), hidden from the player
 	attributes?: Partial<Record<Attribute, RaceAttribute>> // left out = the standard
 	startingAge: { min: number; max: number } // [Races 4]
+	traitIds?: string[] // traits' _ids (18), [Races 8]
+	skillIds?: string[] // skills' _ids (17), known from the start
 }
 
 interface RaceAttribute {
@@ -1057,7 +1059,9 @@ interface RaceAttribute {
 - **`min` and `max` apply at creation only.** A character can go past them later. Below 1 in any attribute kills the character.
 - **The standard (10, 3 to 18)** covers anything left out, so a new attribute (luck, willpower) needs no change to stored races. The list of attributes stays in code.
 - **Human and half-elf** are the standard. **Halfling:** strength 6 (2 to 17), dexterity 14 (3 to 19), speed 13 (3 to 20), wisdom 10 (2 to 17). A race may total more than a human; it is balanced elsewhere.
-- **Not designed:** special abilities (tags and some sort of ability system), infravision ([Races 3]), equipment limits (a halfling with two-handed weapons), aging, and any ceiling on attributes.
+- **Traits** are what the race is born with: the half-elf's infravision and resistance to sleep and charm.
+- **Starting skills** are guaranteed, and beat whatever an ethos prohibits: a half-elf cleric keeps the bow and sword (19).
+- **Not designed:** how infravision works in the game ([Races 3]), races with their own deities or ethos, equipment limits (a halfling with two-handed weapons), aging, and any ceiling on attributes.
 
 ## 16. Spell effects
 
@@ -1132,7 +1136,7 @@ interface Trait {
 - **A trait does its work through spell effects.** It may have none (one that only prohibits things).
 - **It may be negative:** a drow's sensitivity to sunlight. There is no flag for it; the effects say so.
 - **`prohibitedTags`** names tags whose things are off limits to the character (`edged`). An ethos has it too (19), with the same name; using both will show where it belongs.
-- **Not in the model yet:** numbers (how far infravision reaches, how strong a resistance is), when a passive trait applies, and what an active one costs. Races and classes don't point at traits yet.
+- **Not in the model yet:** numbers (how far infravision reaches, how strong a resistance is), when a passive trait applies, and what an active one costs. Races (15) and deities (20) point at traits; classes don't yet.
 
 ## 19. Ethos
 

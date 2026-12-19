@@ -11,9 +11,11 @@ import {
 import { useCollection, useDeleteRecord } from '@/hooks'
 import { ATTRIBUTES, URLS } from '@/lib/constants'
 import { collectionService, StoredDoc } from '@/lib/services'
-import { Race, TableColumn, TableRowAction } from '@/lib/types'
+import { Race, Skill, TableColumn, TableRowAction, Trait } from '@/lib/types'
+import { namesOf } from '@/lib/utils'
 
-type StoredRace = StoredDoc<Race>
+// A race with the names of its traits and skills filled in for the table.
+type StoredRace = StoredDoc<Race> & { traitNames: string; skillNames: string }
 
 // Only what differs from the standard, e.g. "STR 6 (2-17)".
 const describeAttributes = (r: StoredRace) =>
@@ -33,6 +35,8 @@ const columns: TableColumn<StoredRace>[] = [
 		render: (r) => `${r.startingAge.min}-${r.startingAge.max}`,
 	},
 	{ header: 'Attributes', render: describeAttributes },
+	{ header: 'Traits', render: (r) => r.traitNames },
+	{ header: 'Starting skills', render: (r) => r.skillNames },
 ]
 
 const RacesPage = () => {
@@ -43,6 +47,16 @@ const RacesPage = () => {
 		error,
 		refresh,
 	} = useCollection<Race>('races', { sort: 'name' })
+
+	const { items: traits, isLoading: traitsLoading } =
+		useCollection<Trait>('traits')
+	const { items: skills, isLoading: skillsLoading } =
+		useCollection<Skill>('skills')
+	const rows: StoredRace[] = races.map((r) => ({
+		...r,
+		traitNames: namesOf(r.traitIds, traits),
+		skillNames: namesOf(r.skillIds, skills),
+	}))
 
 	const deleteController = useDeleteRecord<StoredRace>({
 		collectionName: 'races',
@@ -65,7 +79,7 @@ const RacesPage = () => {
 		},
 	]
 
-	if (isLoading) {
+	if (isLoading || traitsLoading || skillsLoading) {
 		return <SpinnerSection spinnerMessage='Loading Races' />
 	}
 
@@ -80,7 +94,7 @@ const RacesPage = () => {
 				Create New Race
 			</CreateItemSection>
 			<DataTable
-				data={races}
+				data={rows}
 				columns={columns}
 				rowKey='_id'
 				actions={actions}
