@@ -14,6 +14,7 @@ const NAV_LINKS: NavLinkItem[] = [
 	{ label: 'Monster Definitions', href: URLS.MONSTER_DEFINITIONS },
 	{ label: 'Races', href: URLS.RACES },
 	{ label: 'Skills', href: URLS.SKILLS },
+	{ label: 'Traits', href: URLS.TRAITS },
 	{ label: 'Spell Effects', href: URLS.SPELL_EFFECTS },
 	{ label: 'Sprites', href: URLS.SPRITES },
 	{ label: 'Loot', href: URLS.LOOT_TABLES },

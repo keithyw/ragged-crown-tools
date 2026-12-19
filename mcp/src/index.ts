@@ -39,6 +39,7 @@ import {
 	spellEffectSchema,
 	spellEffectTypeSchema,
 } from '../../frontend/src/schemas/spellEffectSchema'
+import { traitSchema } from '../../frontend/src/schemas/traitSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
 import { themeSchema } from '../../frontend/src/schemas/themeSchema'
 import type { PoolEntry } from '../../frontend/src/lib/types/loot'
@@ -73,6 +74,7 @@ const COLLECTIONS = [
 	'spell_effect_types',
 	'spell_effects',
 	'skills',
+	'traits',
 	'events',
 ] as const
 
@@ -611,9 +613,11 @@ function validate(
 											? spellEffectSchema
 											: collection === 'skills'
 												? skillSchema
-												: allowed
-													? defSchema
-													: zoneSchema
+												: collection === 'traits'
+													? traitSchema
+													: allowed
+														? defSchema
+														: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -696,9 +700,11 @@ function validate(
 											? [spellEffectSchema.shape, 'a spell effect']
 											: collection === 'skills'
 												? [skillSchema.shape, 'a skill']
-												: collection === 'zones'
-													? [zoneSchema.shape, 'a zone']
-													: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+												: collection === 'traits'
+													? [traitSchema.shape, 'a trait']
+													: collection === 'zones'
+														? [zoneSchema.shape, 'a zone']
+														: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -957,17 +963,24 @@ async function checkReferences(doc: unknown) {
 	}
 }
 
-// A def's or sprite's tags must already be in the `tags` collection
-// (DATA-MODEL.md 1.7), so a new tag is always created on purpose.
+// Every tag a document names, its own (`tags`) or the ones a trait forbids
+// (`prohibitedTags`), must already be in the `tags` collection (DATA-MODEL.md
+// 1.7), so a new tag is always created on purpose.
 async function checkTags(doc: unknown) {
-	const { tags } = doc as { tags?: string[] }
-	if (!tags?.length) return
+	const { tags = [], prohibitedTags = [] } = doc as {
+		tags?: string[]
+		prohibitedTags?: string[]
+	}
+	if (tags.length + prohibitedTags.length === 0) return
 	const stored: { tag: string }[] = await (
 		await apiGet('/collection/tags')
 	).json()
 	const known = new Set(stored.map((t) => t.tag))
-	const problems = tags.flatMap((tag, i) =>
-		known.has(tag) ? [] : [`- tags.${i}: no tag '${tag}' in tags`],
+	const problems = Object.entries({ tags, prohibitedTags }).flatMap(
+		([field, values]) =>
+			values.flatMap((tag, i) =>
+				known.has(tag) ? [] : [`- ${field}.${i}: no tag '${tag}' in tags`],
+			),
 	)
 	if (problems.length > 0) {
 		throw new Error(`Invalid document:\n${problems.join('\n')}`)
@@ -1007,6 +1020,21 @@ async function checkSpellEffect(collection: string, doc: unknown) {
 	for (const [i, _id] of typeIds.entries()) {
 		if (!(await lookup('spell_effect_types', _id))) {
 			problems.push(`- typeIds.${i}: no spell effect type with _id '${_id}'`)
+		}
+	}
+	if (problems.length > 0) {
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
+	}
+}
+
+// Every spell effect a trait carries (DATA-MODEL.md 18) must exist.
+async function checkTrait(collection: string, doc: unknown) {
+	if (collection !== 'traits') return
+	const { effectIds = [] } = doc as { effectIds?: string[] }
+	const problems: string[] = []
+	for (const [i, _id] of effectIds.entries()) {
+		if (!(await lookup('spell_effects', _id))) {
+			problems.push(`- effectIds.${i}: no spell effect with _id '${_id}'`)
 		}
 	}
 	if (problems.length > 0) {
@@ -1432,6 +1460,7 @@ server.registerTool(
 			await checkDifficulty(collection, data)
 			await checkSpecTheme(collection, data)
 			await checkSpellEffect(collection, data)
+			await checkTrait(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data)
@@ -1506,6 +1535,7 @@ server.registerTool(
 			await checkDifficulty(collection, data)
 			await checkSpecTheme(collection, data)
 			await checkSpellEffect(collection, data)
+			await checkTrait(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

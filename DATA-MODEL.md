@@ -610,6 +610,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `spell_effect_types` | Spell effect types (section 16) |
 | `spell_effects` | Spell effects (section 16) |
 | `skills` | Character skills (section 17) |
+| `traits` | Traits (section 18) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1107,6 +1108,29 @@ interface Skill {
 
 - **A skill covers weapon types, not single weapons:** a swords skill covers every weapon whose `type` is `sword`. It may cover several (bows and crossbows).
 - **Not in the model yet:** what a skill does in combat, levels, mastery and upgrades, improving with use, prices, and skills that aren't about weapons.
+
+## 18. Traits
+
+_From the owner's Milestone 5 vision, 2026-12-18; the fields are a first version, 2026-12-19 ([Traits 2], epic [Traits 1]). Built in the tools; the game doesn't use them yet. Names are provisional._
+
+An inherent quality that a race, a class or something else gives a character: infravision, an elf's resistance to sleep. It is **not a skill**: it can't be trained or leveled.
+
+```ts
+interface Trait {
+	id: string // INFRAVISION
+	name: string
+	description: string
+	tags?: string[] // the shared list (1.7)
+	isActive?: boolean // the player triggers it; absent = passive, never stored `false`
+	effectIds?: string[] // spell effects' _ids (16)
+	prohibitedTags?: string[] // tags (1.7)
+}
+```
+
+- **A trait does its work through spell effects.** It may have none (one that only prohibits things).
+- **It may be negative:** a drow's sensitivity to sunlight. There is no flag for it; the effects say so.
+- **`prohibitedTags`** names tags whose things are off limits to the character (`edged`). It is meant to be on ethos too, with the same name; using both will show where it belongs.
+- **Not in the model yet:** numbers (how far infravision reaches, how strong a resistance is), when a passive trait applies, and what an active one costs. Races and classes don't point at traits yet.
 
 ## Open questions
 

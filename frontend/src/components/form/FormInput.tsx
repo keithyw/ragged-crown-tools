@@ -19,6 +19,7 @@ import {
 	MultiSelectInput,
 	QualityWeightsPicker,
 	SelectDropdown,
+	SpellEffectsPicker,
 	SpellEffectTypesPicker,
 	SpritePicker,
 	SwitchInput,
@@ -268,6 +269,27 @@ export const FormInput = <
 					render={({ field: cf }) => (
 						<>
 							<TerrainPicker
+								label={field.label}
+								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'spellEffects':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<SpellEffectsPicker
 								label={field.label}
 								value={(cf.value as string[] | undefined) ?? []}
 								onChange={cf.onChange}
