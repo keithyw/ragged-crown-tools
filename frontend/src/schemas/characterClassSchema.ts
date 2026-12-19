@@ -1,0 +1,48 @@
+import { z } from 'zod'
+// Relative, and not the barrels, on purpose: the MCP runs schema files through
+// tsx, which can't resolve a runtime `@/` import (ARCHITECTURE.md 6.1).
+import { CLASS_TIERS } from '../lib/constants/characterClass'
+import type { CharacterClass } from '../lib/types/characterClass'
+import { idListSchema } from './idListSchema'
+import { tagListSchema } from './tagSchema'
+
+const minimum = z.number().int().min(1, 'At least 1').optional()
+
+export const characterClassSchema = z.object({
+	id: z
+		.string()
+		.trim()
+		.min(1, 'ID is required')
+		.regex(/^[A-Za-z0-9_-]+$/, 'Letters, numbers, - and _ only'),
+	name: z.string().trim().min(1, 'Name is required'),
+	description: z.string().trim().min(1, 'Description is required'),
+	tier: z.enum(CLASS_TIERS, { error: 'Pick a tier' }),
+	connectedIds: idListSchema,
+	pointCost: z
+		.number({ error: 'Cost is required' })
+		.int()
+		.min(0, 'Cannot be negative'),
+	tags: tagListSchema.optional(),
+	prohibitedTags: tagListSchema.optional(),
+	// A blank attribute is dropped, and with none left the whole is absent.
+	minimums: z
+		.object({
+			strength: minimum,
+			dexterity: minimum,
+			intelligence: minimum,
+			wisdom: minimum,
+			personality: minimum,
+			speed: minimum,
+			constitution: minimum,
+		})
+		.transform((m): CharacterClass['minimums'] => {
+			const set = Object.entries(m).filter(([, v]) => v !== undefined)
+			return set.length > 0 ? Object.fromEntries(set) : undefined
+		})
+		.optional(),
+	skillIds: idListSchema,
+	traitIds: idListSchema,
+	ethosIds: idListSchema,
+}) satisfies z.ZodType<CharacterClass>
+
+export type CharacterClassFormData = z.infer<typeof characterClassSchema>

@@ -30,6 +30,7 @@ var validCollections = map[string]bool{
 	"traits":             true,
 	"ethos":              true,
 	"deities":            true,
+	"classes":            true,
 }
 
 type ValidationMiddleware struct {

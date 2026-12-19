@@ -1,3 +1,4 @@
+export * from './characterClass'
 export * from './currency'
 export * from './encounters'
 export * from './errors'

@@ -1,0 +1,24 @@
+import type { Attribute } from './race'
+
+// A document of the `classes` collection (DATA-MODEL.md 21): a class a
+// character can take, pieced together from skills, traits and ethos. Shared
+// with the game (listed in shared.ts): types only, nothing tools-only.
+
+// Fighter is a core class, ranger a subclass, kensai a discipline.
+export type ClassTier = 'core' | 'subclass' | 'discipline'
+
+// Not `Class`, which reads too much like the keyword.
+export interface CharacterClass {
+	id: string // business key, e.g. FIGHTER
+	name: string
+	description: string
+	tier: ClassTier
+	connectedIds?: string[] // classes' _ids: having one makes this one cheaper
+	pointCost: number // class points
+	tags?: string[] // the shared list (DATA-MODEL.md 1.7)
+	prohibitedTags?: string[] // tags whose things are off limits
+	minimums?: Partial<Record<Attribute, number>> // left out = no minimum
+	skillIds?: string[] // skills' _ids
+	traitIds?: string[] // traits' _ids
+	ethosIds?: string[] // ethos _ids
+}

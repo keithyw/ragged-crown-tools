@@ -103,17 +103,25 @@ var referenceSources = map[string][]refSource{
 		// what a trait does (DATA-MODEL.md 18)
 		{"traits", "effectIds"},
 	},
-	// what a deity brings (DATA-MODEL.md 20), and the traits of a race (15)
+	// what a deity brings (DATA-MODEL.md 20), the traits of a race (15), and
+	// what a class is made of (21)
 	"ethos": {
 		{"deities", "ethosIds"},
+		{"classes", "ethosIds"},
 	},
 	"traits": {
 		{"deities", "traitIds"},
 		{"races", "traitIds"},
+		{"classes", "traitIds"},
 	},
 	"skills": {
 		// what a race knows from the start (DATA-MODEL.md 15)
 		{"races", "skillIds"},
+		{"classes", "skillIds"},
+	},
+	"classes": {
+		// the classes that one is connected to
+		{"classes", "connectedIds"},
 	},
 	"zones": {
 		// TELEPORT actions on a def (the editor doesn't offer them yet). Portal

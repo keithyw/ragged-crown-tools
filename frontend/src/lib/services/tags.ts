@@ -2,7 +2,7 @@ import type { Tag } from '@/lib/types'
 import { collectionService, type StoredDoc } from './collection'
 
 // The fields of a document that hold tag values: its own tags, and the ones it
-// forbids (a trait or an ethos).
+// forbids (a trait, an ethos or a class).
 interface Tagged {
 	tags?: string[]
 	prohibitedTags?: string[]

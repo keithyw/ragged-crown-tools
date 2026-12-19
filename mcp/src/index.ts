@@ -39,6 +39,7 @@ import {
 	spellEffectSchema,
 	spellEffectTypeSchema,
 } from '../../frontend/src/schemas/spellEffectSchema'
+import { characterClassSchema } from '../../frontend/src/schemas/characterClassSchema'
 import { deitySchema } from '../../frontend/src/schemas/deitySchema'
 import { ethosSchema } from '../../frontend/src/schemas/ethosSchema'
 import { traitSchema } from '../../frontend/src/schemas/traitSchema'
@@ -79,6 +80,7 @@ const COLLECTIONS = [
 	'traits',
 	'ethos',
 	'deities',
+	'classes',
 	'events',
 ] as const
 
@@ -623,9 +625,11 @@ function validate(
 														? ethosSchema
 														: collection === 'deities'
 															? deitySchema
-															: allowed
-																? defSchema
-																: zoneSchema
+															: collection === 'classes'
+																? characterClassSchema
+																: allowed
+																	? defSchema
+																	: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -714,9 +718,14 @@ function validate(
 														? [ethosSchema.shape, 'an ethos']
 														: collection === 'deities'
 															? [deitySchema.shape, 'a deity']
-															: collection === 'zones'
-																? [zoneSchema.shape, 'a zone']
-																: [DEF_SHAPES[data.kind!], `a ${data.kind} def`]
+															: collection === 'classes'
+																? [characterClassSchema.shape, 'a class']
+																: collection === 'zones'
+																	? [zoneSchema.shape, 'a zone']
+																	: [
+																			DEF_SHAPES[data.kind!],
+																			`a ${data.kind} def`,
+																		]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -975,8 +984,8 @@ async function checkReferences(doc: unknown) {
 	}
 }
 
-// Every tag a document names, its own (`tags`) or the ones a trait or an
-// ethos forbids (`prohibitedTags`), must already be in the `tags` collection (DATA-MODEL.md
+// Every tag a document names, its own (`tags`) or the ones a trait, an ethos
+// or a class forbids (`prohibitedTags`), must already be in the `tags` collection (DATA-MODEL.md
 // 1.7), so a new tag is always created on purpose.
 async function checkTags(doc: unknown) {
 	const { tags = [], prohibitedTags = [] } = doc as {
@@ -1054,8 +1063,8 @@ async function checkTrait(collection: string, doc: unknown) {
 	}
 }
 
-// The lists of _ids on a deity (DATA-MODEL.md 20) and a race (15), by
-// collection: every entry must exist.
+// The lists of _ids on a deity (DATA-MODEL.md 20), a race (15) and a class
+// (21), by collection: every entry must exist.
 const ID_LISTS: Record<
 	string,
 	{ field: string; target: string; what: string }[]
@@ -1068,14 +1077,24 @@ const ID_LISTS: Record<
 		{ field: 'traitIds', target: 'traits', what: 'trait' },
 		{ field: 'skillIds', target: 'skills', what: 'skill' },
 	],
+	classes: [
+		{ field: 'connectedIds', target: 'classes', what: 'class' },
+		{ field: 'skillIds', target: 'skills', what: 'skill' },
+		{ field: 'traitIds', target: 'traits', what: 'trait' },
+		{ field: 'ethosIds', target: 'ethos', what: 'ethos' },
+	],
 }
 
-async function checkIdLists(collection: string, doc: unknown) {
+// `self` is the document being replaced: it can't point at itself, or the
+// delete check would always find it.
+async function checkIdLists(collection: string, doc: unknown, self?: string) {
 	const problems: string[] = []
 	for (const { field, target, what } of ID_LISTS[collection] ?? []) {
 		const _ids = (doc as Record<string, string[] | undefined>)[field] ?? []
 		for (const [i, _id] of _ids.entries()) {
-			if (!(await lookup(target, _id))) {
+			if (target === collection && _id === self) {
+				problems.push(`- ${field}.${i}: a ${what} can't be in its own list`)
+			} else if (!(await lookup(target, _id))) {
 				problems.push(`- ${field}.${i}: no ${what} with _id '${_id}'`)
 			}
 		}
@@ -1580,7 +1599,7 @@ server.registerTool(
 			await checkSpecTheme(collection, data)
 			await checkSpellEffect(collection, data)
 			await checkTrait(collection, data)
-			await checkIdLists(collection, data)
+			await checkIdLists(collection, data, _id)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

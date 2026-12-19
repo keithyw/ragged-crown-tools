@@ -613,6 +613,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `traits` | Traits (section 18) |
 | `ethos` | Ethos (section 19) |
 | `deities` | Deities (section 20) |
+| `classes` | Classes (section 21) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1136,7 +1137,7 @@ interface Trait {
 - **A trait does its work through spell effects.** It may have none (one that only prohibits things).
 - **It may be negative:** a drow's sensitivity to sunlight. There is no flag for it; the effects say so.
 - **`prohibitedTags`** names tags whose things are off limits to the character (`edged`). An ethos has it too (19), with the same name; using both will show where it belongs.
-- **Not in the model yet:** numbers (how far infravision reaches, how strong a resistance is), when a passive trait applies, and what an active one costs. Races (15) and deities (20) point at traits; classes don't yet.
+- **Not in the model yet:** numbers (how far infravision reaches, how strong a resistance is), when a passive trait applies, and what an active one costs. Races (15), deities (20) and classes (21) point at traits.
 
 ## 19. Ethos
 
@@ -1157,7 +1158,7 @@ interface Ethos {
 - **The two lists mean opposite things:** `tags` is what it stands for, `prohibitedTags` what it forbids. Both use the shared list.
 - **A prohibition matches tags on things:** weapons, skills, abilities, and later races and classes. A cleric's `edged` already matches the weapons that carry it. A tag nothing carries yet (`thieving`) has no effect until something does.
 - **A skill granted by a race beats a prohibition** (the half-elf's bow and sword).
-- **Not in the model yet:** what happens when a character breaks it. Classes don't point at an ethos yet; deities do (20).
+- **Not in the model yet:** what happens when a character breaks it. Deities (20) and classes (21) point at an ethos.
 
 ## 20. Deities
 
@@ -1181,6 +1182,36 @@ interface Deity {
 - **Boons are traits**, so they need no system of their own.
 - **A deity may have several ethos.** Whether a follower takes all of them or one is not decided.
 - **Not in the model yet:** who may follow a deity (some religions may belong to one race), prayers, and how a deity is discovered.
+
+## 21. Classes
+
+_From the owner's Milestone 5 vision, 2026-12-18; the fields are a first version, 2026-12-19 ([Classes 7], epic [Classes 1]). Built in the tools; the game doesn't use them yet. Names are provisional._
+
+What a character becomes by training: a fighter, a ranger, a kensai. A class is **pieced together** from skills (17), traits (18) and ethos (19), so a new one needs no code.
+
+```ts
+interface CharacterClass {
+	id: string // FIGHTER
+	name: string
+	description: string
+	tier: 'core' | 'subclass' | 'discipline'
+	connectedIds?: string[] // classes' _ids: having one makes this one cheaper
+	pointCost: number // class points, 0 or more
+	tags?: string[] // the shared list (1.7)
+	prohibitedTags?: string[] // tags (1.7), as on a trait and an ethos
+	minimums?: Partial<Record<Attribute, number>> // left out = no minimum
+	skillIds?: string[] // skills' _ids (17)
+	traitIds?: string[] // traits' _ids (18)
+	ethosIds?: string[] // ethos _ids (19)
+}
+```
+
+- **Three tiers:** core (fighter, mage, thief, cleric), sub-class (ranger, paladin, swashbuckler) and discipline (kensai).
+- **`connectedIds` are the classes it draws on**, possibly several (a ranger on thief, fighter and druid), and never itself. The connection is written on the more specialized class: the ranger names the fighter, not the other way round.
+- **`pointCost`** is the full price in class points. How much cheaper a connected class is belongs to the game, so it can be tuned.
+- **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
+- **A skill granted by a race beats a prohibition** (15), a class's too.
+- **Not in the model yet:** trainers, what a level gives, hit points and spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
 
 ## Open questions
 

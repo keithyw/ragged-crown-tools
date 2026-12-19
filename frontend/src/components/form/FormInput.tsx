@@ -293,6 +293,7 @@ export const FormInput = <
 							<RecordPicker
 								label={field.label}
 								collection={field.recordCollection!}
+								exclude={field.recordExclude}
 								value={(cf.value as string[] | undefined) ?? []}
 								onChange={cf.onChange}
 							/>

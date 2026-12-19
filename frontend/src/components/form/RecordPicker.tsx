@@ -13,6 +13,7 @@ interface PickableRecord {
 interface RecordPickerProps {
 	label: string
 	collection: string // where the picked _ids live
+	exclude?: string // an _id not to offer, such as the record being edited
 	value: string[]
 	onChange: (next: string[]) => void
 }
@@ -22,14 +23,16 @@ interface RecordPickerProps {
 export const RecordPicker = ({
 	label,
 	collection,
+	exclude,
 	value,
 	onChange,
 }: RecordPickerProps) => {
 	const {
-		items: records,
+		items: allRecords,
 		isLoading,
 		error,
 	} = useCollection<PickableRecord>(collection, { sort: 'name' })
+	const records = allRecords.filter((r) => r._id !== exclude)
 	const toggle = (_id: string) =>
 		onChange(
 			value.includes(_id) ? value.filter((x) => x !== _id) : [...value, _id],
