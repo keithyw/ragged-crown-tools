@@ -1,16 +1,11 @@
 import { CrudLayout } from '@/components'
-import { URLS } from '@/lib/constants'
-
-const LINKS = [
-	{ href: URLS.SPELL_EFFECTS, label: 'Spell Effects' },
-	{ href: URLS.SPELL_EFFECT_TYPES, label: 'Effect Types' },
-]
+import { MAGIC_LINKS } from '@/lib/constants'
 
 const SpellEffectsLayout = ({
 	children,
 }: Readonly<{ children: React.ReactNode }>) => {
 	return (
-		<CrudLayout title='Spell Effects' links={LINKS}>
+		<CrudLayout title='Magic' links={MAGIC_LINKS}>
 			{children}
 		</CrudLayout>
 	)

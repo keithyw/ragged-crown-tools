@@ -24,16 +24,21 @@ interface NavbarLinkProps
 	extends LinkProps, VariantProps<typeof navbarLinkVariants> {
 	children: React.ReactNode
 	className?: string
+	// Other paths that light this link up too (a section's sibling pages).
+	activeFor?: string[]
 }
 
 export const NavbarLink = ({
 	href,
 	children,
 	className,
+	activeFor = [],
 	...props
 }: NavbarLinkProps) => {
 	const pathname = usePathname()
-	const isActive = pathname === href || pathname.startsWith(`${href}/`)
+	const isActive = [String(href), ...activeFor].some(
+		(h) => pathname === h || pathname.startsWith(`${h}/`),
+	)
 
 	return (
 		<Link

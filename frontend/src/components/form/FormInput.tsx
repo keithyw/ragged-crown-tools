@@ -23,7 +23,9 @@ import {
 	RecordPicker,
 	SelectDropdown,
 	SkillPointsField,
+	SpellDurationField,
 	SpellEffectsPicker,
+	SpellEffectUsesField,
 	SpellEffectTypesPicker,
 	SpritePicker,
 	SwitchInput,
@@ -408,6 +410,48 @@ export const FormInput = <
 							<SpellEffectsPicker
 								label={field.label}
 								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'spellEffectUses':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<SpellEffectUsesField
+								label={field.label}
+								value={cf.value ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'spellDuration':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<SpellDurationField
+								label={field.label}
+								value={cf.value ?? undefined}
 								onChange={cf.onChange}
 							/>
 							<InputErrorMessage errorMessage={errorMessage as string} />

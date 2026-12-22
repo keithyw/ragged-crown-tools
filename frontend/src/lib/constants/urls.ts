@@ -11,6 +11,7 @@ export const URLS = {
 	RACES: '/races',
 	CLASSES: '/classes',
 	SKILLS: '/skills',
+	SPELLS: '/spells',
 	SPELL_EFFECTS: '/spell-effects',
 	SPELL_EFFECT_TYPES: '/spell-effects/types',
 	TRAITS: '/traits',

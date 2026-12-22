@@ -34,6 +34,7 @@ import {
 	lootDocSchema,
 	lootTableSchema,
 } from '../../frontend/src/schemas/lootSchema'
+import { spellSchema } from '../../frontend/src/schemas/spellSchema'
 import { raceSchema } from '../../frontend/src/schemas/raceSchema'
 import { skillSchema } from '../../frontend/src/schemas/skillSchema'
 import {
@@ -78,6 +79,7 @@ const COLLECTIONS = [
 	'races',
 	'spell_effect_types',
 	'spell_effects',
+	'spells',
 	'skills',
 	'traits',
 	'ethos',
@@ -620,21 +622,23 @@ function validate(
 										? spellEffectTypeSchema
 										: collection === 'spell_effects'
 											? spellEffectSchema
-											: collection === 'skills'
-												? skillSchema
-												: collection === 'traits'
-													? traitSchema
-													: collection === 'ethos'
-														? ethosSchema
-														: collection === 'deities'
-															? deitySchema
-															: collection === 'classes'
-																? characterClassSchema
-																: collection === 'npcs'
-																	? npcSchema
-																	: allowed
-																		? defSchema
-																		: zoneSchema
+											: collection === 'spells'
+												? spellSchema
+												: collection === 'skills'
+													? skillSchema
+													: collection === 'traits'
+														? traitSchema
+														: collection === 'ethos'
+															? ethosSchema
+															: collection === 'deities'
+																? deitySchema
+																: collection === 'classes'
+																	? characterClassSchema
+																	: collection === 'npcs'
+																		? npcSchema
+																		: allowed
+																			? defSchema
+																			: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -715,24 +719,26 @@ function validate(
 										? [spellEffectTypeSchema.shape, 'a spell effect type']
 										: collection === 'spell_effects'
 											? [spellEffectSchema.shape, 'a spell effect']
-											: collection === 'skills'
-												? [skillSchema.shape, 'a skill']
-												: collection === 'traits'
-													? [traitSchema.shape, 'a trait']
-													: collection === 'ethos'
-														? [ethosSchema.shape, 'an ethos']
-														: collection === 'deities'
-															? [deitySchema.shape, 'a deity']
-															: collection === 'classes'
-																? [characterClassSchema.shape, 'a class']
-																: collection === 'npcs'
-																	? [npcSchema.shape, 'an NPC']
-																	: collection === 'zones'
-																		? [zoneSchema.shape, 'a zone']
-																		: [
-																				DEF_SHAPES[data.kind!],
-																				`a ${data.kind} def`,
-																			]
+											: collection === 'spells'
+												? [spellSchema.shape, 'a spell']
+												: collection === 'skills'
+													? [skillSchema.shape, 'a skill']
+													: collection === 'traits'
+														? [traitSchema.shape, 'a trait']
+														: collection === 'ethos'
+															? [ethosSchema.shape, 'an ethos']
+															: collection === 'deities'
+																? [deitySchema.shape, 'a deity']
+																: collection === 'classes'
+																	? [characterClassSchema.shape, 'a class']
+																	: collection === 'npcs'
+																		? [npcSchema.shape, 'an NPC']
+																		: collection === 'zones'
+																			? [zoneSchema.shape, 'a zone']
+																			: [
+																					DEF_SHAPES[data.kind!],
+																					`a ${data.kind} def`,
+																				]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -1120,8 +1126,8 @@ async function checkTrait(collection: string, doc: unknown) {
 	}
 }
 
-// The _ids on a deity (DATA-MODEL.md 20), a race (15), a class (21) and an
-// NPC (22), by collection: every entry must exist. A field holds a list of
+// The _ids on a deity (DATA-MODEL.md 20), a race (15), a class (21), a spell
+// (23) and an NPC (22), by collection: every entry must exist. A field holds a list of
 // _ids or a single one; with `key`, a list of objects holding the _id there.
 const ID_LISTS: Record<
 	string,
@@ -1140,6 +1146,14 @@ const ID_LISTS: Record<
 		{ field: 'skillIds', target: 'skills', what: 'skill' },
 		{ field: 'traitIds', target: 'traits', what: 'trait' },
 		{ field: 'ethosIds', target: 'ethos', what: 'ethos' },
+	],
+	spells: [
+		{
+			field: 'effects',
+			key: 'effectId',
+			target: 'spell_effects',
+			what: 'spell effect',
+		},
 	],
 	npcs: [
 		{ field: 'raceId', target: 'races', what: 'race' },

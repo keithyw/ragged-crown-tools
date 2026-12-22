@@ -102,8 +102,9 @@ var referenceSources = map[string][]refSource{
 		{"spell_effects", "typeIds"},
 	},
 	"spell_effects": {
-		// what a trait does (DATA-MODEL.md 18)
+		// what a trait does (DATA-MODEL.md 18), and what a spell casts (23)
 		{"traits", "effectIds"},
+		{"spells", "effects.effectId"},
 	},
 	// what a deity brings (DATA-MODEL.md 20), the traits of a race (15), and
 	// what a class is made of (21)

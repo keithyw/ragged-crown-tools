@@ -609,6 +609,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `races` | Races (section 15) |
 | `spell_effect_types` | Spell effect types (section 16) |
 | `spell_effects` | Spell effects (section 16) |
+| `spells` | Spells and prayers (section 23) |
 | `skills` | Character skills (section 17) |
 | `traits` | Traits (section 18) |
 | `ethos` | Ethos (section 19) |
@@ -1094,9 +1095,9 @@ interface SpellEffect {
 ```
 
 - **An effect may combine types:** a frostfire bolt is fire and ice.
-- **The type says what, the effect says who.** Fire damage is a type; a fireball applies it to several monsters, or to the party. `target` is optional (conjuring an item has none).
+- **The type says what, the effect says who.** Fire damage is a type; a fireball applies it to several monsters, or to the party. `target` is optional (conjuring an item has none). A spell's own `target` replaces it (23).
 - **Kinds of type so far** (the owner's examples, not a list in code): damage and healing, adding or removing a buff or debuff, conjuration (give an item, summon a creature), movement (teleport).
-- **Not in the model yet:** numbers (how much damage, how long). A field is added when something needs it.
+- **Numbers live on the spell** (23): an effect doesn't scale; the spell sets its amount by the caster's level.
 
 ## 17. Character skills
 
@@ -1251,6 +1252,39 @@ interface Npc {
 - **`points`** on a skill: nothing uses them yet.
 - **Not checked yet:** odd class combinations such as paladin-thief ([Classes 3]), and an ethos or deity that forbids a class's skills.
 - **Later:** currency, a portrait, spells and prayers ([Spells 1]), skill upgrades. The game turns an NPC into its own character when one is recruited ([NPCs 4]).
+
+## 23. Spells
+
+_Owner, 2026-12-22 ([Spells 2], epic [Spells 1]). Built in the tools ([Spells 3]); the game doesn't use them yet. Names are provisional._
+
+A spell is what a character casts. It is built from spell effects (16): the effect says what happens (fire damage, healing), the spell says how much, to whom, how far and for how long. Effects don't scale; **spells do**, with the caster's level. Spells are one of the few places a multiplier is allowed (critical hits are the other).
+
+```ts
+interface Spell {
+	id: string
+	name: string
+	description: string
+	tags?: string[] // the shared list (1.7)
+	isPrayer?: boolean // power comes from a deity; absent = a spell, never stored `false`
+	spCost: number // mana is `sp`, whole number, 0 or more
+	target?: 'character' | 'party' | 'monster' | 'monsterGroup' | 'allMonsters' // replaces its effects' target
+	range?: number // a plain number for now
+	duration?: number | 'combat' // minutes (a combat round is a minute), or the whole fight; absent = instant
+	effects: {
+		effectId: string // a spell effect's _id (16)
+		amount?: { base: RandomRoll; bonus?: number; perLevel?: number; timesLevel?: boolean } // below
+	}[] // at least one
+}
+```
+
+- **Caster level.** A spell's power uses the level of the class that casts it, not the character's total. When more than one of the character's classes can cast it (a mage 3 / cleric 4 with a spell both can use), the **highest** of those levels counts.
+- **Amounts are per effect**, so a frostfire bolt sets its fire and its ice separately. An effect with no number of its own takes the amount from the spell. `base` is dice (a `RandomRoll`, as a weapon's `damage`) and `bonus` a set number added to the roll (1d6 + 2). Scaling may be additive, multiplied or both: `(base roll + bonus + perLevel × level) × (timesLevel ? level : 1)`. An effect that needs no number (a teleport) has no `amount`.
+- **The spell's `target` replaces** the target of its effects.
+- **Usable in and out of combat** (a light spell on the map). Durations are in minutes, which covers combat rounds.
+- **No spell level.** Power is gated by how a spell is acquired (trainers, sellers, spell books) and by its `spCost`, not by a level table or minimum character level.
+- **Prayers** (`isPrayer`) draw their power from a deity, so casting one needs a deity followed; deities will decide which prayers a priest has. For now the flag alone tells which casters can use a spell.
+- **Schools** (necromancy, conjuration, elemental, nature, holy, mental) will be needed, possibly several per spell (summon skeleton is necromancy and conjuration), but not while the cleric is the only caster: `isPrayer` is enough. A school works like a specialized tag, kept apart from the shared tags so a tag such as "small creature" can never act as a school. How schools tie into mana (Wizardry 6 kept spell points per school, each with its own regeneration) is not designed. AD&D-style specialization would say what a mage can't cast.
+- **Later, when a case needs them:** spell books and how a character records known spells, resistances, components, oratory (silencing), cast time, cooldowns, scaling for range, duration or number of targets, mana recovery.
 
 ## Open questions
 

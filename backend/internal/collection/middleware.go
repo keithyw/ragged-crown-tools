@@ -27,6 +27,7 @@ var validCollections = map[string]bool{
 	"skills":             true,
 	"spell_effect_types": true,
 	"spell_effects":      true,
+	"spells":             true,
 	"traits":             true,
 	"ethos":              true,
 	"deities":            true,

@@ -1,7 +1,7 @@
 'use client'
 
 import { Navbar, NavLinkItem, NavbarLink } from '@/components'
-import { URLS } from '@/lib/constants'
+import { CHARACTER_LINKS, MAGIC_LINKS, URLS } from '@/lib/constants'
 
 const NAV_LINKS: NavLinkItem[] = [
 	{ label: 'Dashboard', href: URLS.DASHBOARD },
@@ -12,14 +12,16 @@ const NAV_LINKS: NavLinkItem[] = [
 	{ label: 'Armor Definitions', href: URLS.ARMOR_DEFINITIONS },
 	{ label: 'Portal Definitions', href: URLS.PORTAL_DEFINITIONS },
 	{ label: 'Monster Definitions', href: URLS.MONSTER_DEFINITIONS },
-	{ label: 'Races', href: URLS.RACES },
-	{ label: 'Classes', href: URLS.CLASSES },
-	{ label: 'Skills', href: URLS.SKILLS },
-	{ label: 'Traits', href: URLS.TRAITS },
-	{ label: 'Ethos', href: URLS.ETHOS },
-	{ label: 'Deities', href: URLS.DEITIES },
-	{ label: 'NPCs', href: URLS.NPCS },
-	{ label: 'Spell Effects', href: URLS.SPELL_EFFECTS },
+	{
+		label: 'Characters',
+		href: URLS.RACES,
+		activeFor: CHARACTER_LINKS.map((l) => l.href),
+	},
+	{
+		label: 'Magic',
+		href: URLS.SPELLS,
+		activeFor: MAGIC_LINKS.map((l) => l.href),
+	},
 	{ label: 'Sprites', href: URLS.SPRITES },
 	{ label: 'Loot', href: URLS.LOOT_TABLES },
 	{ label: 'Test', href: URLS.TEST },
@@ -31,7 +33,7 @@ export const MainNavbar = () => {
 		<Navbar
 			links={NAV_LINKS}
 			renderLink={(l) => (
-				<NavbarLink key={l.href} href={l.href}>
+				<NavbarLink key={l.href} href={l.href} activeFor={l.activeFor}>
 					{l.label}
 				</NavbarLink>
 			)}

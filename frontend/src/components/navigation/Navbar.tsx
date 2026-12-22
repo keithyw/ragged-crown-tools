@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 export interface NavLinkItem {
 	label: string
 	href: string
+	activeFor?: string[] // other paths in the same section
 	permission?: string
 }
 

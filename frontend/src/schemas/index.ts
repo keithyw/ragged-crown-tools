@@ -1,6 +1,7 @@
 export * from './raceSchema'
 export * from './skillSchema'
 export * from './spellEffectSchema'
+export * from './spellSchema'
 export * from './tagSchema'
 export * from './themeSchema'
 export * from './tileDefinitionSchema'

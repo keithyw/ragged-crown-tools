@@ -1,0 +1,67 @@
+import { z } from 'zod'
+// Relative, and not the barrels, on purpose: the MCP runs schema files through
+// tsx, which can't resolve a runtime `@/` import (ARCHITECTURE.md 6.1).
+import { SPELL_EFFECT_TARGETS } from '../lib/constants/spellEffect'
+import type { Spell, SpellAmount } from '../lib/types/spell'
+import { randomRollSchema } from './contentSchemas'
+import { tagListSchema } from './tagSchema'
+
+const whole = (label: string) =>
+	z
+		.number({ error: `${label} must be a number` })
+		.int(`${label} must be a whole number`)
+
+// What an effect does for the caster's level (DATA-MODEL.md 23). A blank
+// number is absent, and `timesLevel` is stored only when true.
+const amountSchema = z
+	.object({
+		base: randomRollSchema,
+		bonus: whole('Bonus').optional(),
+		perLevel: whole('Per level').min(0, 'Cannot be negative').optional(),
+		timesLevel: z.boolean().optional(),
+	})
+	.transform(({ timesLevel, ...rest }): SpellAmount =>
+		timesLevel ? { ...rest, timesLevel } : rest,
+	)
+
+export const spellSchema = z.object({
+	id: z
+		.string()
+		.trim()
+		.min(1, 'ID is required')
+		.regex(/^[A-Za-z0-9_-]+$/, 'Letters, numbers, - and _ only'),
+	name: z.string().trim().min(1, 'Name is required'),
+	description: z.string().trim().min(1, 'Description is required'),
+	tags: tagListSchema.optional(),
+	// Stored only when true.
+	isPrayer: z
+		.boolean()
+		.optional()
+		.transform((v) => (v || undefined) as boolean | undefined),
+	spCost: whole('Cost').min(0, 'Cannot be negative'),
+	// A cleared select gives null or '', stored as absent.
+	target: z.preprocess(
+		(v) => v || undefined,
+		z.enum(SPELL_EFFECT_TARGETS).optional(),
+	),
+	range: whole('Range').min(0, 'Cannot be negative').optional(),
+	// Minutes, or 'combat' for the whole fight; absent = instant.
+	duration: z
+		.union([whole('Duration').min(1, 'At least 1 minute'), z.literal('combat')])
+		.optional(),
+	// The MCP checks each _id exists.
+	effects: z
+		.array(
+			z.object({
+				effectId: z.string().min(1, 'Pick an effect'),
+				amount: amountSchema.optional(),
+			}),
+		)
+		.min(1, 'Add at least one effect')
+		.refine(
+			(list) => new Set(list.map((e) => e.effectId)).size === list.length,
+			'An effect can be listed only once',
+		),
+}) satisfies z.ZodType<Spell>
+
+export type SpellFormData = z.infer<typeof spellSchema>
