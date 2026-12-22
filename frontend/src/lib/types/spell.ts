@@ -30,7 +30,7 @@ export interface Spell {
 	description: string
 	tags?: string[] // the shared list (DATA-MODEL.md 1.7)
 	isPrayer?: boolean // power comes from a deity; absent = a spell
-	spCost: number // mana is `sp`
+	spCost: number // mana per level cast at (`sp`)
 	target?: SpellEffectTarget // replaces its effects' targets
 	range?: number // a plain number for now
 	duration?: SpellDuration

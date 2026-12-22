@@ -1266,7 +1266,7 @@ interface Spell {
 	description: string
 	tags?: string[] // the shared list (1.7)
 	isPrayer?: boolean // power comes from a deity; absent = a spell, never stored `false`
-	spCost: number // mana is `sp`, whole number, 0 or more
+	spCost: number // mana per level cast at (`sp`), whole number, 0 or more
 	target?: 'character' | 'party' | 'monster' | 'monsterGroup' | 'allMonsters' // replaces its effects' target
 	range?: number // a plain number for now
 	duration?: number | 'combat' // minutes (a combat round is a minute), or the whole fight; absent = instant
@@ -1277,7 +1277,8 @@ interface Spell {
 }
 ```
 
-- **Caster level.** A spell's power uses the level of the class that casts it, not the character's total. When more than one of the character's classes can cast it (a mage 3 / cleric 4 with a spell both can use), the **highest** of those levels counts.
+- **Power level and mana** (owner, 2026-12-22; the game's side). The caster **chooses the level to cast at**, up to their caster level. The amounts below use that chosen level, and the mana spent is `spCost` **times the chosen level**, so `spCost` is the price of one level and a spell's base cost should be set with that in mind.
+- **Caster level.** The most a character can cast at is the level of the class that casts the spell, not the character's total. When more than one of the character's classes can cast it (a mage 3 / cleric 4 with a spell both can use), the **highest** of those levels counts.
 - **Amounts are per effect**, so a frostfire bolt sets its fire and its ice separately. An effect with no number of its own takes the amount from the spell. `base` is dice (a `RandomRoll`, as a weapon's `damage`) and `bonus` a set number added to the roll (1d6 + 2). Scaling may be additive, multiplied or both: `(base roll + bonus + perLevel × level) × (timesLevel ? level : 1)`. An effect that needs no number (a teleport) has no `amount`.
 - **The spell's `target` replaces** the target of its effects.
 - **Usable in and out of combat** (a light spell on the map). Durations are in minutes, which covers combat rounds.

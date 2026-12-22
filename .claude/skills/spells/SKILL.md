@@ -31,7 +31,7 @@ A spell is what a character casts, built from spell effects (16). The effect say
 
 - `id`, `name`, `description`, `spCost`, `effects`: **required**. `effects` has at least one, each `effectId` a different `_id` from the sandbox's `spell_effects`, never the `id`. The MCP refuses one that doesn't exist, so **create a missing effect first** with the spell-effects skill, as its own row in the proposal.
 - `isPrayer`: `true` for a prayer, which draws its power from a deity. Leave it out for a spell; never store `false`.
-- `spCost`: mana (`sp`), a whole number, 0 or more.
+- `spCost`: mana (`sp`) **per level**, a whole number, 0 or more. The caster picks the level to cast at, up to their caster level, and pays `spCost` times it, so keep the base small.
 - `target`: optional, one of `character`, `party`, `monster`, `monsterGroup`, `allMonsters` (`frontend/src/lib/constants/spellEffect.ts` wins). It **replaces** its effects' targets, so set it whenever the spell has one.
 - `range`: optional, a plain whole number for now. Nothing in the game measures it yet; leave it out unless the request names one.
 - `duration`: optional. A whole number of minutes (a combat round is one), or `"combat"` for the whole fight. Leave it out for an instant spell.
@@ -39,7 +39,7 @@ A spell is what a character casts, built from spell effects (16). The effect say
 
 ## Amounts
 
-An effect's `amount` is `(base roll + bonus + perLevel x level) x (timesLevel ? level : 1)`, with the level of the class that casts it (the highest, if several can).
+An effect's `amount` is `(base roll + bonus + perLevel x level) x (timesLevel ? level : 1)`, with the level the caster chose to cast at (at most the level of the class that casts it; the highest, if several can).
 
 - `base`: dice, `{ count, die }` (`die` is 4, 6, 8, 10, 12, 20 or 100). **Required** when there is an `amount`.
 - `bonus`: a set number added to the roll (1d6 + 2). Optional.
