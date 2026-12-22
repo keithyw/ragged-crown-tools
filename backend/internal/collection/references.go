@@ -64,6 +64,8 @@ var referenceSources = map[string][]refSource{
 		// a line of an item pool ([Currency 15])
 		{"loot_tables", "entries.itemId"},
 		{"themes", "itemIds"},
+		// what an NPC carries (DATA-MODEL.md 22)
+		{"npcs", "inventory.itemId"},
 	},
 	"entities": {
 		// SPAWN actions
@@ -118,10 +120,20 @@ var referenceSources = map[string][]refSource{
 		// what a race knows from the start (DATA-MODEL.md 15)
 		{"races", "skillIds"},
 		{"classes", "skillIds"},
+		// what an NPC knows (DATA-MODEL.md 22)
+		{"npcs", "skills.skillId"},
 	},
 	"classes": {
 		// the classes that one is connected to
 		{"classes", "connectedIds"},
+		{"npcs", "classes.classId"},
+	},
+	// an NPC's race and deity (DATA-MODEL.md 22)
+	"races": {
+		{"npcs", "raceId"},
+	},
+	"deities": {
+		{"npcs", "deityId"},
 	},
 	"zones": {
 		// TELEPORT actions on a def (the editor doesn't offer them yet). Portal

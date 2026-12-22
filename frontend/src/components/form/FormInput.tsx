@@ -10,9 +10,11 @@ import {
 import {
 	AttributeLimitsField,
 	CheckboxInput,
+	ClassLevelsField,
 	ColorPicker,
 	CurrencyRollsPicker,
 	DefListField,
+	GearField,
 	InputErrorMessage,
 	LootTablePicker,
 	MonsterPoolPicker,
@@ -20,6 +22,7 @@ import {
 	QualityWeightsPicker,
 	RecordPicker,
 	SelectDropdown,
+	SkillPointsField,
 	SpellEffectsPicker,
 	SpellEffectTypesPicker,
 	SpritePicker,
@@ -295,6 +298,95 @@ export const FormInput = <
 								collection={field.recordCollection!}
 								exclude={field.recordExclude}
 								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		// One record: the same picker, holding a single _id. Picking another
+		// replaces it; clicking the picked one clears it.
+		case 'record':
+			if (!control || !field.recordCollection) {
+				console.error('Control and recordCollection are required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<RecordPicker
+								label={field.label}
+								collection={field.recordCollection!}
+								value={cf.value ? [cf.value as string] : []}
+								onChange={(next) =>
+									cf.onChange(next.find((_id) => _id !== cf.value) ?? null)
+								}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'skillPoints':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<SkillPointsField
+								label={field.label}
+								value={cf.value ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'classLevels':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<ClassLevelsField
+								label={field.label}
+								value={cf.value ?? []}
+								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		case 'gear':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<GearField
+								label={field.label}
+								value={cf.value ?? []}
 								onChange={cf.onChange}
 							/>
 							<InputErrorMessage errorMessage={errorMessage as string} />

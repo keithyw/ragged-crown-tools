@@ -17,6 +17,7 @@ import {
 } from '../../frontend/src/schemas/contentSchemas'
 import { currencyIdProblem } from '../../frontend/src/lib/constants/currency'
 import { qualifierProblem } from '../../frontend/src/lib/constants/gear'
+import { slotsFor } from '../../frontend/src/lib/constants/npc'
 import { itemUseProblems } from '../../frontend/src/lib/constants/items'
 import {
 	moveWeightProblem,
@@ -41,6 +42,7 @@ import {
 } from '../../frontend/src/schemas/spellEffectSchema'
 import { characterClassSchema } from '../../frontend/src/schemas/characterClassSchema'
 import { deitySchema } from '../../frontend/src/schemas/deitySchema'
+import { npcSchema } from '../../frontend/src/schemas/npcSchema'
 import { ethosSchema } from '../../frontend/src/schemas/ethosSchema'
 import { traitSchema } from '../../frontend/src/schemas/traitSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
@@ -81,6 +83,7 @@ const COLLECTIONS = [
 	'ethos',
 	'deities',
 	'classes',
+	'npcs',
 	'events',
 ] as const
 
@@ -627,9 +630,11 @@ function validate(
 															? deitySchema
 															: collection === 'classes'
 																? characterClassSchema
-																: allowed
-																	? defSchema
-																	: zoneSchema
+																: collection === 'npcs'
+																	? npcSchema
+																	: allowed
+																		? defSchema
+																		: zoneSchema
 	const result = schema.safeParse(doc)
 	if (!result.success) {
 		const lines = result.error.issues.map(
@@ -720,12 +725,14 @@ function validate(
 															? [deitySchema.shape, 'a deity']
 															: collection === 'classes'
 																? [characterClassSchema.shape, 'a class']
-																: collection === 'zones'
-																	? [zoneSchema.shape, 'a zone']
-																	: [
-																			DEF_SHAPES[data.kind!],
-																			`a ${data.kind} def`,
-																		]
+																: collection === 'npcs'
+																	? [npcSchema.shape, 'an NPC']
+																	: collection === 'zones'
+																		? [zoneSchema.shape, 'a zone']
+																		: [
+																				DEF_SHAPES[data.kind!],
+																				`a ${data.kind} def`,
+																			]
 	const warnings = Object.keys((doc ?? {}) as object)
 		.filter((k) => !(k in shape) && !SERVER_FIELDS.has(k))
 		.map((k) => `'${k}' is not a field of ${what} and was dropped`)
@@ -1049,6 +1056,56 @@ async function checkSpellEffect(collection: string, doc: unknown) {
 }
 
 // Every spell effect a trait carries (DATA-MODEL.md 18) must exist.
+// What an NPC carries (DATA-MODEL.md 22): each entry an item, weapon or armor
+// that exists, a quantity only within its maxQuantity, qualifiers that suit
+// it, and a slot it can be equipped in. The form only offers those.
+async function checkNpcGear(collection: string, doc: unknown) {
+	if (collection !== 'npcs') return
+	const gear =
+		(
+			doc as {
+				inventory?: {
+					itemId: string
+					quantity?: number
+					qualifiers?: { quality?: string; material?: string }
+					slot?: string
+				}[]
+			}
+		).inventory ?? []
+	const problems: string[] = []
+	for (const [i, g] of gear.entries()) {
+		const at = `inventory.${i}`
+		const def = (await lookup('items', g.itemId)) as {
+			kind?: string
+			type?: string
+			light?: unknown
+			maxQuantity?: number
+		} | null
+		if (!def) {
+			problems.push(`- ${at}.itemId: no item with _id '${g.itemId}'`)
+			continue
+		}
+		if (g.quantity !== undefined && g.quantity > (def.maxQuantity ?? 1)) {
+			problems.push(
+				def.maxQuantity === undefined
+					? `- ${at}.quantity: this item has no maxQuantity, so it is always 1`
+					: `- ${at}.quantity: at most ${def.maxQuantity}`,
+			)
+		}
+		const why = g.qualifiers && qualifierProblem(def, g.qualifiers)
+		if (why) problems.push(`- ${at}.qualifiers: ${why}`)
+		const slots: string[] = slotsFor(def)
+		if (g.slot && !slots.includes(g.slot)) {
+			problems.push(
+				`- ${at}.slot: '${g.slot}' doesn't suit this ${def.kind} (${slots.length > 0 ? `allowed: ${slots.join(', ')}` : "it can't be equipped"})`,
+			)
+		}
+	}
+	if (problems.length > 0) {
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
+	}
+}
+
 async function checkTrait(collection: string, doc: unknown) {
 	if (collection !== 'traits') return
 	const { effectIds = [] } = doc as { effectIds?: string[] }
@@ -1063,11 +1120,12 @@ async function checkTrait(collection: string, doc: unknown) {
 	}
 }
 
-// The lists of _ids on a deity (DATA-MODEL.md 20), a race (15) and a class
-// (21), by collection: every entry must exist.
+// The _ids on a deity (DATA-MODEL.md 20), a race (15), a class (21) and an
+// NPC (22), by collection: every entry must exist. A field holds a list of
+// _ids or a single one; with `key`, a list of objects holding the _id there.
 const ID_LISTS: Record<
 	string,
-	{ field: string; target: string; what: string }[]
+	{ field: string; key?: string; target: string; what: string }[]
 > = {
 	deities: [
 		{ field: 'ethosIds', target: 'ethos', what: 'ethos' },
@@ -1083,19 +1141,35 @@ const ID_LISTS: Record<
 		{ field: 'traitIds', target: 'traits', what: 'trait' },
 		{ field: 'ethosIds', target: 'ethos', what: 'ethos' },
 	],
+	npcs: [
+		{ field: 'raceId', target: 'races', what: 'race' },
+		{ field: 'classes', key: 'classId', target: 'classes', what: 'class' },
+		{ field: 'skills', key: 'skillId', target: 'skills', what: 'skill' },
+		{ field: 'deityId', target: 'deities', what: 'deity' },
+	],
 }
 
 // `self` is the document being replaced: it can't point at itself, or the
 // delete check would always find it.
 async function checkIdLists(collection: string, doc: unknown, self?: string) {
 	const problems: string[] = []
-	for (const { field, target, what } of ID_LISTS[collection] ?? []) {
-		const _ids = (doc as Record<string, string[] | undefined>)[field] ?? []
-		for (const [i, _id] of _ids.entries()) {
+	for (const { field, key, target, what } of ID_LISTS[collection] ?? []) {
+		const value = (doc as Record<string, unknown>)[field]
+		const entries: [string, string][] =
+			value === undefined
+				? []
+				: !Array.isArray(value)
+					? [[field, value as string]]
+					: value.map((v, i) =>
+							key
+								? [`${field}.${i}.${key}`, (v as Record<string, string>)[key]]
+								: [`${field}.${i}`, v as string],
+						)
+		for (const [path, _id] of entries) {
 			if (target === collection && _id === self) {
-				problems.push(`- ${field}.${i}: a ${what} can't be in its own list`)
+				problems.push(`- ${path}: a ${what} can't be in its own list`)
 			} else if (!(await lookup(target, _id))) {
-				problems.push(`- ${field}.${i}: no ${what} with _id '${_id}'`)
+				problems.push(`- ${path}: no ${what} with _id '${_id}'`)
 			}
 		}
 	}
@@ -1524,6 +1598,7 @@ server.registerTool(
 			await checkSpellEffect(collection, data)
 			await checkTrait(collection, data)
 			await checkIdLists(collection, data)
+			await checkNpcGear(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data)
@@ -1600,6 +1675,7 @@ server.registerTool(
 			await checkSpellEffect(collection, data)
 			await checkTrait(collection, data)
 			await checkIdLists(collection, data, _id)
+			await checkNpcGear(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

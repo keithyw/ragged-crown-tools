@@ -31,7 +31,7 @@ export interface FormField<T extends Record<string, any>> {
 	spriteCategory?: SpriteCategory // for type 'sprite': which sprites to offer
 	defCollection?: string // for type 'defList': where the listed _ids live
 	defKinds?: Kind[] // for type 'defList': which defs there belong in the list
-	recordCollection?: string // for type 'records': where the picked _ids live
+	recordCollection?: string // for types 'records' and 'record': where the picked _ids live
 	recordExclude?: string // for type 'records': an _id not to offer
 	clearable?: boolean // for type 'select': it can be set back to nothing
 	switchLabels?: [off: string, on: string] // for type 'switch': a boolean as two buttons

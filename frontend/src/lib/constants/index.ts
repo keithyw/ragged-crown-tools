@@ -1,5 +1,6 @@
 export * from './characterClass'
 export * from './currency'
+export * from './npc'
 export * from './encounters'
 export * from './errors'
 export * from './gear'

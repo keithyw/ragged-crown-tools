@@ -614,6 +614,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `ethos` | Ethos (section 19) |
 | `deities` | Deities (section 20) |
 | `classes` | Classes (section 21) |
+| `npcs` | NPCs the designer authors in full (section 22) |
 | `tags` | Tags: one document per tag, unique on `tag` (section 1.7) |
 | `difficulty_configs` | Difficulty configurations: a level and per-group material tables ([Tools 25], [Tools 26]); a zone points at one by `_id` |
 | `loot_tables` | Item pools and loot tables, by `kind` (section 10) |
@@ -1212,6 +1213,44 @@ interface CharacterClass {
 - **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
 - **A skill granted by a race beats a prohibition** (15), a class's too.
 - **Not in the model yet:** trainers, what a level gives, hit points and spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
+
+## 22. NPCs
+
+_Owner, 2026-12-21 ([NPCs 2], [NPCs 3], epic [NPCs 1]). Built in the tools, gear included; recruiting ([NPCs 4]) and the game's side are not. Names are provisional._
+
+A character the designer authors in full, so the player can recruit them in the world: the half-elf ranger/cleric at the inn. It is not a monster, and not a talking object (a townsperson stays an object with dialog, 1.3).
+
+```ts
+interface Npc {
+	id: string
+	name: string
+	description: string
+	tags?: string[] // the shared list (1.7)
+	gender: 'male' | 'female' | 'non-binary' // the game's values
+	raceId: string // a race's _id (15)
+	classes?: { classId: string; level: number; xp: number }[] // classes' _ids (21); none = level 0
+	age: number // in years
+	hp: number // the max; a recruit joins at full
+	sp: number // the max
+	attributes: Record<Attribute, number> // every attribute, 1 or more
+	skills?: { skillId: string; points: number }[] // skills' _ids (17)
+	deityId?: string // a deity's _id (20)
+	inventory?: {
+		uid: string // generated
+		itemId: string // an item, weapon or armor
+		quantity?: number // only with a maxQuantity, at most that
+		qualifiers?: Qualifiers // weapons and armor; blank = rolled on recruiting (1.3)
+		slot?: EquipmentSlot // equipped there; absent = carried
+	}[]
+}
+```
+
+- **No creation limits.** The designer sets any attribute, unlike a player's character (15).
+- **Each class has its own level and XP** (owner, 2026-12-21). XP a multi-class character gains is **split evenly between its classes**, and a trainer levels up one class at a time ([Trainers 1]), so once there is an XP chart the levels can differ. A class has level 1 or more; no class means level 0.
+- **Gear is inventory entries**, as in the game (7), each optionally equipped in a slot: a weapon or a carried light in `hand1` or `hand2`, armor in the slot of its `type` (`ring1` to `ring10`, `earring1` and `earring2`). One thing per slot. `EquipmentSlot` has the game's values. The rules between slots (a shield and a two-handed weapon, a brooch needing a cloak) are the game's and aren't checked here. On recruiting the game turns the slots into its equipment map and rolls any blank qualifiers.
+- **`points`** on a skill: nothing uses them yet.
+- **Not checked yet:** odd class combinations such as paladin-thief ([Classes 3]), and an ethos or deity that forbids a class's skills.
+- **Later:** currency, a portrait, spells and prayers ([Spells 1]), skill upgrades. The game turns an NPC into its own character when one is recruited ([NPCs 4]).
 
 ## Open questions
 

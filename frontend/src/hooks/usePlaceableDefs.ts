@@ -11,6 +11,7 @@ export interface PlaceableDef {
 	name: string
 	maxQuantity?: number // items only
 	gearType?: string // a weapon's or armor's `type`
+	hasLight?: boolean // an item that is a carried light (DATA-MODEL.md 13.4)
 }
 
 // Give, take and has-item actions store only an _id and ask for 'item', but the
@@ -37,6 +38,7 @@ export function usePlaceableDefs() {
 				name: d.name,
 				maxQuantity: d.maxQuantity,
 				gearType: 'type' in d ? String(d.type) : undefined,
+				hasLight: 'light' in d && !!d.light,
 			})),
 			...objects.items.map((d) => ({
 				kind: 'object' as const,

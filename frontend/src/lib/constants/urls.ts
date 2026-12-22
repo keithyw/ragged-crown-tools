@@ -16,6 +16,7 @@ export const URLS = {
 	TRAITS: '/traits',
 	ETHOS: '/ethos',
 	DEITIES: '/deities',
+	NPCS: '/npcs',
 	SPRITES: '/sprites',
 	SPRITES_REVIEW: '/sprites/review',
 	ZONE: '/zone',
