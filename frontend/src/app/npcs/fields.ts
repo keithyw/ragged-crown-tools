@@ -73,6 +73,8 @@ export const fields: FormField<NpcFormData>[] = [
 		type: 'record',
 		recordCollection: 'deities',
 	},
+	// Shown only with a class that casts (useNpcFields).
+	{ name: 'spellIds', label: 'Prayers', type: 'prayers' },
 	{
 		name: 'inventory',
 		label: 'Gear',

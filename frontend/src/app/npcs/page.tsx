@@ -36,6 +36,7 @@ const columns: TableColumn<StoredNpc>[] = [
 	{ header: 'Classes', render: (n) => n.classNames },
 	{ header: 'HP', accessor: 'hp' },
 	{ header: 'Deity', render: (n) => n.deityName },
+	{ header: 'Prayers', render: (n) => n.spellIds?.length ?? '' },
 ]
 
 const NpcsPage = () => {

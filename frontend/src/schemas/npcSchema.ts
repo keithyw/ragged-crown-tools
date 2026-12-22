@@ -82,6 +82,12 @@ export const npcSchema = z.object({
 		.string()
 		.nullish()
 		.transform((v) => v || undefined),
+	// Repeats are dropped, and an empty list is stored as absent. The MCP checks
+	// each _id is a prayer that exists.
+	spellIds: z
+		.array(z.string())
+		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
+		.optional(),
 	inventory: z
 		.array(gearSchema)
 		.superRefine((gear, ctx) => {

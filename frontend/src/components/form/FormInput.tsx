@@ -26,6 +26,7 @@ import {
 	SpellDurationField,
 	SpellEffectsPicker,
 	SpellEffectUsesField,
+	SpellPicker,
 	SpellEffectTypesPicker,
 	SpritePicker,
 	SwitchInput,
@@ -432,6 +433,29 @@ export const FormInput = <
 								label={field.label}
 								value={cf.value ?? []}
 								onChange={cf.onChange}
+							/>
+							<InputErrorMessage errorMessage={errorMessage as string} />
+						</>
+					)}
+				/>
+			)
+		// Prayers only: the one caster so far is the cleric (DATA-MODEL.md 22).
+		case 'prayers':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					render={({ field: cf }) => (
+						<>
+							<SpellPicker
+								label={field.label}
+								value={(cf.value as string[] | undefined) ?? []}
+								onChange={cf.onChange}
+								prayersOnly
 							/>
 							<InputErrorMessage errorMessage={errorMessage as string} />
 						</>

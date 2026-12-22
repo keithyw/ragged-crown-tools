@@ -9,7 +9,7 @@ import { collectionService, taggedService } from '@/lib/services'
 import type { Npc } from '@/lib/types'
 import { npcSchema, type NpcFormData } from '@/schemas'
 import { npcDefaults } from '@/app/npcs/defaults'
-import { fields } from '@/app/npcs/fields'
+import { useNpcFields } from '@/app/npcs/useNpcFields'
 
 const EditNpcPage = () => {
 	const params = useParams()
@@ -39,6 +39,7 @@ const EditNpcPage = () => {
 				attributes: r.attributes,
 				skills: r.skills,
 				deityId: r.deityId,
+				spellIds: r.spellIds,
 				inventory: r.inventory,
 			}),
 			[],
@@ -48,6 +49,7 @@ const EditNpcPage = () => {
 		},
 	})
 
+	const fields = useNpcFields(editController.control)
 	return (
 		<EditFormLayout
 			item={editController.data as NpcFormData}

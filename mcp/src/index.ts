@@ -17,7 +17,7 @@ import {
 } from '../../frontend/src/schemas/contentSchemas'
 import { currencyIdProblem } from '../../frontend/src/lib/constants/currency'
 import { qualifierProblem } from '../../frontend/src/lib/constants/gear'
-import { slotsFor } from '../../frontend/src/lib/constants/npc'
+import { PRAYER_CLASS_ID, slotsFor } from '../../frontend/src/lib/constants/npc'
 import { itemUseProblems } from '../../frontend/src/lib/constants/items'
 import {
 	moveWeightProblem,
@@ -1112,6 +1112,36 @@ async function checkNpcGear(collection: string, doc: unknown) {
 	}
 }
 
+// An NPC's spells (DATA-MODEL.md 22): the form only offers them with the
+// cleric class, and only prayers. (That each exists is checked with the
+// other _id lists.)
+async function checkNpcSpells(collection: string, doc: unknown) {
+	if (collection !== 'npcs') return
+	const { spellIds = [], classes = [] } = doc as {
+		spellIds?: string[]
+		classes?: { classId: string }[]
+	}
+	if (spellIds.length === 0) return
+	const problems: string[] = []
+	const held = await Promise.all(
+		classes.map((c) => lookup('classes', c.classId)),
+	)
+	if (!held.some((c) => c?.id === PRAYER_CLASS_ID)) {
+		problems.push(
+			`- spellIds: only an NPC with the ${PRAYER_CLASS_ID} class may have spells`,
+		)
+	}
+	for (const [i, _id] of spellIds.entries()) {
+		const s = await lookup('spells', _id)
+		if (s && !s.isPrayer) {
+			problems.push(`- spellIds.${i}: '${s.id ?? _id}' is not a prayer`)
+		}
+	}
+	if (problems.length > 0) {
+		throw new Error(`Invalid document:\n${problems.join('\n')}`)
+	}
+}
+
 async function checkTrait(collection: string, doc: unknown) {
 	if (collection !== 'traits') return
 	const { effectIds = [] } = doc as { effectIds?: string[] }
@@ -1160,6 +1190,7 @@ const ID_LISTS: Record<
 		{ field: 'classes', key: 'classId', target: 'classes', what: 'class' },
 		{ field: 'skills', key: 'skillId', target: 'skills', what: 'skill' },
 		{ field: 'deityId', target: 'deities', what: 'deity' },
+		{ field: 'spellIds', target: 'spells', what: 'spell' },
 	],
 }
 
@@ -1613,6 +1644,7 @@ server.registerTool(
 			await checkTrait(collection, data)
 			await checkIdLists(collection, data)
 			await checkNpcGear(collection, data)
+			await checkNpcSpells(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data)
@@ -1690,6 +1722,7 @@ server.registerTool(
 			await checkTrait(collection, data)
 			await checkIdLists(collection, data, _id)
 			await checkNpcGear(collection, data)
+			await checkNpcSpells(collection, data)
 			await checkMonsterPool(collection, data)
 			await checkTheme(collection, data)
 			await checkLoot(collection, data, _id)

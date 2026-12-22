@@ -18,5 +18,6 @@ export const npcDefaults: Partial<NpcFormData> = {
 		ATTRIBUTES.map((a) => [a.value, 10]),
 	) as Record<Attribute, number>,
 	skills: [],
+	spellIds: [],
 	inventory: [],
 }

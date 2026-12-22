@@ -1236,6 +1236,7 @@ interface Npc {
 	attributes: Record<Attribute, number> // every attribute, 1 or more
 	skills?: { skillId: string; points: number }[] // skills' _ids (17)
 	deityId?: string // a deity's _id (20)
+	spellIds?: string[] // spells' _ids (23); only with the CLERIC class, prayers only
 	inventory?: {
 		uid: string // generated
 		itemId: string // an item, weapon or armor
@@ -1250,8 +1251,9 @@ interface Npc {
 - **Each class has its own level and XP** (owner, 2026-12-21). XP a multi-class character gains is **split evenly between its classes**, and a trainer levels up one class at a time ([Trainers 1]), so once there is an XP chart the levels can differ. A class has level 1 or more; no class means level 0.
 - **Gear is inventory entries**, as in the game (7), each optionally equipped in a slot: a weapon or a carried light in `hand1` or `hand2`, armor in the slot of its `type` (`ring1` to `ring10`, `earring1` and `earring2`). One thing per slot. `EquipmentSlot` has the game's values. The rules between slots (a shield and a two-handed weapon, a brooch needing a cloak) are the game's and aren't checked here. On recruiting the game turns the slots into its equipment map and rolls any blank qualifiers.
 - **`points`** on a skill: nothing uses them yet.
+- **Prayers** (owner, 2026-12-22, [NPCs 5]). `spellIds` is just a place to list what the NPC knows. The form shows it only while the Classes box holds the **CLERIC** class (the class itself, by its `id`, not a tag), and then offers prayers (`isPrayer`). The MCP refuses spells on an NPC without that class, and any spell that isn't a prayer. Classes drawn from the cleric (a druid) will count through `connectedIds` when they exist. Changing the class later drops nothing and warns of nothing: the designer re-adds the spells. Deities, schools and who may learn what are left out.
 - **Not checked yet:** odd class combinations such as paladin-thief ([Classes 3]), and an ethos or deity that forbids a class's skills.
-- **Later:** currency, a portrait, spells and prayers ([Spells 1]), skill upgrades. The game turns an NPC into its own character when one is recruited ([NPCs 4]).
+- **Later:** currency, a portrait, spell levels and known versus memorized spells, skill upgrades. The game turns an NPC into its own character when one is recruited ([NPCs 4]).
 
 ## 23. Spells
 

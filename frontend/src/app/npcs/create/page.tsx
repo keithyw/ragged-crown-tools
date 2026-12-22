@@ -7,7 +7,7 @@ import { URLS } from '@/lib/constants'
 import { taggedService } from '@/lib/services'
 import { npcSchema } from '@/schemas'
 import { npcDefaults } from '@/app/npcs/defaults'
-import { fields } from '@/app/npcs/fields'
+import { useNpcFields } from '@/app/npcs/useNpcFields'
 
 const CreateNpcPage = () => {
 	const {
@@ -25,6 +25,7 @@ const CreateNpcPage = () => {
 			return 'NPC Created'
 		},
 	})
+	const fields = useNpcFields(control)
 	return (
 		<CreateFormLayout
 			title='Create NPC'

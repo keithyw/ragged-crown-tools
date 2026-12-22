@@ -69,5 +69,6 @@ export interface Npc {
 	attributes: Record<Attribute, number> // no creation limits
 	skills?: NpcSkill[]
 	deityId?: string // a deity's _id
+	spellIds?: string[] // spells' _ids; only with a class that casts (DATA-MODEL.md 22)
 	inventory?: NpcGear[]
 }

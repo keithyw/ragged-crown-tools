@@ -42,6 +42,7 @@ An NPC is a character the player can recruit: a full sheet, unlike a monster. A 
 - `attributes`: all seven, whole numbers, 1 or more. **No creation limits**: an NPC can go past the race's maximum. A misspelt key is refused.
 - `hp`, `sp`: the maximums; a recruit joins at full.
 - `skills`: optional. Nothing uses `points` yet; 1 per skill unless asked.
+- `spellIds`: optional, spells' `_id`s from the sandbox's `spells`, **prayers only, and only for an NPC with the `CLERIC` class** (the MCP refuses otherwise). A place to list what the NPC knows; nothing else restricts it (no deity or school check), so pick prayers that suit the story.
 - `inventory`: optional, one entry per thing carried, each with a fresh `uid`.
   - `quantity` only on an item with a `maxQuantity`, and at most that.
   - `qualifiers` only on weapons and armor, with a material the type allows. Blank means rolled when the NPC is recruited.

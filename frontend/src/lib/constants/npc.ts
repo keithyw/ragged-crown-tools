@@ -42,3 +42,8 @@ export const slotLabel = (slot: EquipmentSlot) =>
 		.replace(/^hand(\d)$/, 'hand $1')
 		.replace(/^(ring|earring)(\d+)$/, '$1 $2')
 		.replace(/^./, (c) => c.toUpperCase())
+
+// The class that casts prayers (DATA-MODEL.md 22). An NPC with it may list
+// spells, and the picker offers prayers. Classes that draw on it (a druid)
+// will count through `connectedIds` once they need to.
+export const PRAYER_CLASS_ID = 'CLERIC'

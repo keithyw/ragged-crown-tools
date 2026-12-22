@@ -136,6 +136,10 @@ var referenceSources = map[string][]refSource{
 	"deities": {
 		{"npcs", "deityId"},
 	},
+	// the spells an NPC knows (DATA-MODEL.md 22)
+	"spells": {
+		{"npcs", "spellIds"},
+	},
 	"zones": {
 		// TELEPORT actions on a def (the editor doesn't offer them yet). Portal
 		// destinations and TELEPORTs on placements are found by the placement
