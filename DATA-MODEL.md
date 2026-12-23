@@ -345,6 +345,10 @@ interface Placement {
 	destination?: Destination // portals only; required for a valid map
 	customValues?: Record<string, CustomValue> // the def's custom slots, filled in (4.6)
 	flagName?: string // its entry's key in the zone's flags; absent = its uid (4.9)
+	stock?: string // merchants only (24.1): an item pool's _id
+	isFixedStock?: boolean // merchants only: no roll
+	priceAdjustment?: number // merchants only: whole percent, absent = 0
+	maxCurrency?: number // merchants only: most gold held
 }
 ```
 
@@ -750,7 +754,7 @@ interface ItemPool {
 		weight: number // whole number, 1 or more; its odds are weight / total
 		itemId?: string // an item, weapon or armor; exactly one of itemId and poolId
 		poolId?: string // another pool: "any weapon" is one entry
-		amount?: { min: number; max: number } // for an item with a maxQuantity; absent = 1
+		amount?: { min: number; max: number } // any item (a merchant's stock, a drop); absent = 1
 		qualifiers?: Qualifiers // weapons and armor; blank = rolled (below)
 	}[]
 }
@@ -1322,8 +1326,10 @@ The designer sets these on the **merchant's placement**, so one def serves a vil
 
 - **`stock`**: an item pool (section 10, `loot_tables`), by `_id`. **Every entry in the pool appears**, each with a quantity rolled from its range. The pool entry's quantity range (`amount: { min, max }`) is widened so it works for any item, not only one with a `maxQuantity` (a short sword, 1 to 4); encounters use the same range. A rolled quantity never goes above the item's `maxQuantity`, and the quality and material of weapons and armor are rolled from the zone's difficulty configuration, like any other rolled gear.
 - **`isFixedStock`**: absent = false, never stored `false`. Turns the roll off: the merchant offers the pool's entries at their set quantities. Some items may also be marked **always in stock** whatever the roll (rare).
-- **`priceAdjustment`**: a percentage, default 0, that raises or lowers every price (a rich city's inflated prices, a poor village's low ones, a shady merchant who is dear but has great goods). The buy and sell percentages ([Merchants 5], what it pays the player against what it sells for) are kept apart from it.
-- **`maxCurrency`**: the most currency the merchant holds at a time, so what the player can sell it is capped. Thieving is allowed, so this stops absurd sums. The shape (amounts per currency, as a monster's `currency`) is settled with [Merchants 5].
+- **`priceAdjustment`** (owner, 2026-12-23): **one** whole-number percentage, default 0 (absent, never stored 0, may be negative, at least -100), that raises or lowers every price the merchant deals in, **what it sells for and what it pays alike** (a rich city's inflated prices, a poor village's low ones, a shady merchant who is dear but has great goods). There are no separate buy and sell percentages for now: keep it simple.
+- **`maxCurrency`** (owner, 2026-12-23): the most the merchant holds at a time, **one whole number in gold**, which is the standard. Every merchant converts coin, so the player sells for whatever coins they have and the merchant pays in gold; the conversion rates are section 8's. Thieving is allowed, so this stops absurd sums.
+- **The type restricts the stock** (owner, 2026-12-23): `merchantStockProblem` in `lib/constants/merchants.ts`. A **trader** may sell any item, weapon or armor (cloth armor and clothes included, so no tailor yet); a **blacksmith** only melee weapons (a weapon without `isMissile`); a **bowyer** only missile weapons (`isMissile`); an **armorer** only armor. An innkeeper and a barkeep have no stock (not designed). Every item the pool can give, at any depth, must suit. The stack drawer lists a pool as unsuitable with the reason, and the MCP refuses it. A bowyer's arrows are not covered: ammunition has no model yet ([Inventory 42]).
+- **Built** ([Merchants 5]): the zone builder places a merchant (Place merchant) and the stack drawer sets these four fields; the MCP checks them (the pool exists and is a pool, the type suits every item, and no other kind of placement carries them); `references.go` covers a placed merchant def, and a pool named as stock is found by the same placement search as a `GIVE_LOOT` table. A pool entry's `amount` now works for any item, not only one with a `maxQuantity`.
 
 ### 24.2 Runtime state
 

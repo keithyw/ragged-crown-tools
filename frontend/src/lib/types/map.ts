@@ -25,6 +25,11 @@ export interface Placement {
 	destination?: Destination // portals only
 	customValues?: Record<string, CustomValue> // keyed by the def's slot ids
 	flagName?: string // its entry's key in the zone's flags; absent = uid. Unique in the zone
+	// Merchants only (DATA-MODEL.md 24.1, [Merchants 5]).
+	stock?: string // an item pool's _id; every entry is offered
+	isFixedStock?: boolean // absent = false, never stored `false`: the pool's set quantities, no roll
+	priceAdjustment?: number // whole percent, may be negative; absent = 0, never stored 0. Applies to sales and purchases
+	maxCurrency?: number // most gold held at a time, whole number; the merchant converts coin
 }
 
 // One monster group of an encounter ([Combat 7], [Combat 1]): a monster def

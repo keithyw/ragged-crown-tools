@@ -172,9 +172,10 @@ func (s refSource) filter(id string) bson.M {
 // which a query path can't name, so these are found by walking the zones in Go
 // instead (see placementReferrer).
 var placedTargets = map[string]bool{
-	"items":    true,
-	"entities": true,
-	"zones":    true,
+	"items":     true,
+	"entities":  true,
+	"merchants": true,
+	"zones":     true,
 	// GIVE_LOOT custom values name a table (DATA-MODEL.md 10)
 	"loot_tables": true,
 }

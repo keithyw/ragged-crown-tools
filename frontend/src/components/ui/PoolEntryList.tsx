@@ -154,21 +154,12 @@ export const PoolEntryList = ({ control, selfId }: PoolEntryListProps) => {
 								items={items}
 								isLoading={itemsLoading}
 								selectedId={entry.itemId}
-								// Qualifiers belong to the item they were set for, and a
-								// single-quantity item has no amount.
-								onSelect={(i) =>
-									edit({
-										itemId: i._id,
-										amount:
-											i.maxQuantity !== undefined ? entry.amount : undefined,
-										qualifiers: undefined,
-									})
-								}
+								// Qualifiers belong to the item they were set for.
+								onSelect={(i) => edit({ itemId: i._id, qualifiers: undefined })}
 							/>
-							{/* Only an item with a maxQuantity has an amount. A stored
-							one is still shown. */}
-							{(item?.maxQuantity !== undefined ||
-								entry.amount !== undefined) && (
+							{/* Any item may have an amount: a pool stocks a merchant or
+							fills a loot draw ([Merchants 5]). */}
+							{item && (
 								<div className='flex items-end gap-3'>
 									<TextInput
 										id='pool-entry-amount-min'

@@ -6,6 +6,7 @@ import {
 	ConfirmationModal,
 	CustomValueInput,
 	DestinationPickerModal,
+	MerchantStockSection,
 	QualifierPicker,
 	ReorderableList,
 	SlideOverDrawer,
@@ -20,6 +21,7 @@ import {
 	type Destination,
 	type Glyph,
 	type Interaction,
+	type MerchantType,
 	type MonsterDef,
 	type CellKey,
 	type Placement,
@@ -39,6 +41,7 @@ export interface StackDef {
 	name: string
 	interactions?: Interaction[]
 	maxQuantity?: number // items: how many one placement can hold
+	merchantType?: MerchantType // merchants: what its stock may hold
 }
 
 interface StackDrawerProps {
@@ -267,6 +270,9 @@ export const StackDrawer = ({
 										<div className='text-xs text-gray-500'>
 											{p.defKind}
 											{p.quantity !== undefined && ` · x${p.quantity}`}
+											{p.defKind === 'merchant' && !p.stock && (
+												<span className='text-amber-700'> · No stock</span>
+											)}
 											{p.defKind === 'portal' && !p.destination && (
 												<span className='text-amber-700'>
 													{' '}
@@ -351,6 +357,17 @@ export const StackDrawer = ({
 								</Button>
 							</div>
 						</section>
+					)}
+					{selected?.defKind === 'merchant' && selectedDef?.merchantType && (
+						<MerchantStockSection
+							key={selected.uid}
+							placement={selected}
+							merchantType={selectedDef.merchantType}
+							merchantName={selectedName}
+							onChange={(next) =>
+								onChange(stack.map((p) => (p.uid === next.uid ? next : p)))
+							}
+						/>
 					)}
 					{(selected?.defKind === 'object' ||
 						selected?.defKind === 'portal') && (

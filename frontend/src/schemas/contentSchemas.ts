@@ -776,4 +776,21 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 	customValues: z.record(z.string().min(1), customValueSchema).optional(),
 	// Unique within the zone (checked by zoneSchema), DATA-MODEL.md 4.9.
 	flagName: z.string().trim().min(1).optional(),
+	// Merchants only ([Merchants 5]); the MCP checks the pool and the type.
+	stock: z.string().min(1).optional(),
+	isFixedStock: z
+		.boolean()
+		.transform((v) => (v || undefined) as boolean | undefined)
+		.optional(),
+	priceAdjustment: z
+		.number({ error: 'Price adjustment must be a number' })
+		.int('Price adjustment must be a whole number')
+		.min(-100, 'Price adjustment cannot go below -100')
+		.transform((v) => (v === 0 ? undefined : v) as number | undefined)
+		.optional(),
+	maxCurrency: z
+		.number({ error: 'Maximum currency must be a number' })
+		.int('Maximum currency must be a whole number')
+		.min(0, 'Maximum currency cannot be negative')
+		.optional(),
 })

@@ -18,7 +18,7 @@ export interface PoolEntry {
 	weight: number // whole number, 1 or more; its odds are weight / total
 	itemId?: string // an item, weapon or armor def's _id
 	poolId?: string // another pool's _id; a pool never contains itself
-	amount?: Range // for an item with a maxQuantity; absent = 1
+	amount?: Range // any item (a merchant's stock, a drop); absent = 1
 	qualifiers?: Qualifiers // weapons and armor; blank = rolled from the zone
 }
 

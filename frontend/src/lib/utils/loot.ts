@@ -54,3 +54,25 @@ export const summarizeDraw = (d: LootDraw, poolName: (id: string) => string) =>
 // "1d4 gold (50%)"
 export const summarizeCoin = (currency: string, c: LootCoin) =>
 	`${c.count}d${c.die} ${currency}${c.chance !== undefined ? ` (${c.chance}%)` : ''}`
+
+// Every item `_id` a pool can give, at any depth (a pool may list pools). A
+// pool that isn't in `pools` adds nothing; a loop is safe.
+export const poolItemIds = (
+	poolId: string,
+	pools: { _id: string; entries?: PoolEntry[] }[],
+): string[] => {
+	const byId = new Map(pools.map((p) => [p._id, p]))
+	const seen = new Set<string>()
+	const items = new Set<string>()
+	const stack = [poolId]
+	while (stack.length > 0) {
+		const id = stack.pop()!
+		if (seen.has(id)) continue
+		seen.add(id)
+		for (const e of byId.get(id)?.entries ?? []) {
+			if (e.itemId) items.add(e.itemId)
+			if (e.poolId) stack.push(e.poolId)
+		}
+	}
+	return [...items]
+}

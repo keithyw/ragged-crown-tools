@@ -21,6 +21,7 @@ import {
 	valueProblem,
 } from '../../frontend/src/lib/constants/currency'
 import { qualifierProblem } from '../../frontend/src/lib/constants/gear'
+import { merchantStockProblem } from '../../frontend/src/lib/constants/merchants'
 import { PRAYER_CLASS_ID, slotsFor } from '../../frontend/src/lib/constants/npc'
 import { itemUseProblems } from '../../frontend/src/lib/constants/items'
 import {
@@ -53,7 +54,12 @@ import { traitSchema } from '../../frontend/src/schemas/traitSchema'
 import { tagSchema } from '../../frontend/src/schemas/tagSchema'
 import { themeSchema } from '../../frontend/src/schemas/themeSchema'
 import type { PoolEntry } from '../../frontend/src/lib/types/loot'
-import { poolGraph, reaches } from '../../frontend/src/lib/utils/loot'
+import type { MerchantType } from '../../frontend/src/lib/types/defs'
+import {
+	poolGraph,
+	poolItemIds,
+	reaches,
+} from '../../frontend/src/lib/utils/loot'
 import { spriteSchema } from '../../frontend/src/schemas/spriteSchema'
 import { zoneSchema } from '../../frontend/src/schemas/zoneSchema'
 import { zoneSpecSchema } from '../../frontend/src/schemas/zoneSpecSchema'
@@ -233,7 +239,7 @@ async function zoneFromRows(collection: string, doc: unknown) {
 // `kind` becomes the placement's defKind.
 async function placeableDefs() {
 	const defs = new Map<string, { _id: string; kind: string }[]>()
-	for (const c of ['entities', 'items']) {
+	for (const c of ['entities', 'items', 'merchants']) {
 		const list: { _id: string; id?: string; kind: string }[] = await (
 			await apiGet(`/collection/${c}`)
 		).json()
@@ -253,12 +259,33 @@ const cellCorner = (v: unknown) => {
 
 // Every def a placement can point at, by `_id`: objects, portals and items.
 async function defsById() {
-	const byId = new Map<string, { id?: string; kind: string; type?: string }>()
-	for (const c of ['entities', 'items']) {
-		const list: { _id: string; id?: string; kind: string; type?: string }[] =
-			await (await apiGet(`/collection/${c}`)).json()
+	const byId = new Map<
+		string,
+		{
+			id?: string
+			kind: string
+			type?: string
+			isMissile?: boolean
+			merchantType?: MerchantType
+		}
+	>()
+	for (const c of ['entities', 'items', 'merchants']) {
+		const list: {
+			_id: string
+			id?: string
+			kind: string
+			type?: string
+			isMissile?: boolean
+			merchantType?: MerchantType
+		}[] = await (await apiGet(`/collection/${c}`)).json()
 		for (const d of list) {
-			byId.set(d._id, { id: d.id, kind: d.kind, type: d.type })
+			byId.set(d._id, {
+				id: d.id,
+				kind: d.kind,
+				type: d.type,
+				isMissile: d.isMissile,
+				merchantType: d.merchantType,
+			})
 		}
 	}
 	return byId
@@ -511,6 +538,10 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 					'qualifiers',
 					'quantity',
 					'flagName',
+					'stock',
+					'isFixedStock',
+					'priceAdjustment',
+					'maxCurrency',
 				]
 					.filter((k) => p[k] !== undefined)
 					.map((k) =>
@@ -1353,11 +1384,6 @@ async function checkLoot(collection: string, doc: unknown, selfId?: string) {
 				problems.push(`- entries.${i}.itemId: no item with _id '${e.itemId}'`)
 				return
 			}
-			if (e.amount && item.maxQuantity === undefined) {
-				problems.push(
-					`- entries.${i}.amount: '${item.id ?? e.itemId}' has no maxQuantity, so it is always one`,
-				)
-			}
 			if (e.qualifiers) {
 				const why = qualifierProblem(item, e.qualifiers)
 				if (why) problems.push(`- entries.${i}.qualifiers: ${why}`)
@@ -1408,6 +1434,18 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 		)
 		return lootKinds.get(_id)
 	}
+	// Loaded on first use: only a merchant's stock names a pool.
+	type StoredPool = {
+		_id: string
+		id?: string
+		kind?: string
+		entries?: PoolEntry[]
+	}
+	let poolList: StoredPool[] | undefined
+	const allPools = async (): Promise<StoredPool[]> =>
+		(poolList ??= (await (
+			await apiGet('/collection/loot_tables')
+		).json()) as StoredPool[])
 	// A REMOVE_OBJECT value names an object placement on the map by its uid.
 	const onMap = new Map<string, Loose2>()
 	for (const stack of Object.values(placements)) {
@@ -1427,6 +1465,40 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 			if (def && p.qualifiers) {
 				const why = qualifierProblem(def, p.qualifiers)
 				if (why) problems.push(`- ${at}.qualifiers: ${why}`)
+			}
+			// A merchant's stock, and the fields only it has ([Merchants 5]).
+			for (const f of [
+				'stock',
+				'isFixedStock',
+				'priceAdjustment',
+				'maxCurrency',
+			] as const) {
+				if (p[f] !== undefined && p.defKind !== 'merchant') {
+					problems.push(`- ${at}.${f}: only a merchant has it`)
+				}
+			}
+			if (p.stock && def?.kind === 'merchant' && def.merchantType) {
+				const pools = await allPools()
+				const pool = pools.find((x) => x._id === p.stock)
+				if (!pool) {
+					problems.push(`- ${at}.stock: no item pool with _id '${p.stock}'`)
+				} else if (pool.kind !== 'pool') {
+					problems.push(
+						`- ${at}.stock: '${pool.id ?? p.stock}' is a loot table, not an item pool`,
+					)
+				} else {
+					for (const itemId of poolItemIds(p.stock, pools)) {
+						const item = defs.get(itemId)
+						const why = item
+							? merchantStockProblem(def.merchantType, item)
+							: `no item with _id '${itemId}'`
+						if (why) {
+							problems.push(
+								`- ${at}.stock: '${item?.id ?? itemId}' in pool '${pool.id ?? p.stock}': ${why}`,
+							)
+						}
+					}
+				}
 			}
 			// A custom slot's value names its own item or def.
 			for (const [slot, v] of Object.entries(p.customValues ?? {})) {
@@ -1505,6 +1577,10 @@ type Loose2 = {
 	defKind: string
 	defId: string
 	qualifiers?: Loose['qualifiers']
+	stock?: string
+	isFixedStock?: boolean
+	priceAdjustment?: number
+	maxCurrency?: number
 	customValues?: Record<
 		string,
 		{

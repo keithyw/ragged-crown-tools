@@ -18,6 +18,7 @@ import {
 	ItemPickerModal,
 	NewMapModal,
 	ObjectPickerModal,
+	MerchantPickerModal,
 	PortalPickerModal,
 	SelectDropdown,
 	ServerErrorMessages,
@@ -40,6 +41,7 @@ import type {
 	ItemDef,
 	MonsterDef,
 	ObjectDef,
+	MerchantDef,
 	PortalDef,
 	Position,
 	TileDef,
@@ -72,7 +74,14 @@ import { detailFields } from '@/app/zone/fields'
 
 // One tool at a time; a click on the map does exactly one thing.
 type Tool =
-	'paint' | 'start' | 'object' | 'item' | 'portal' | 'stack' | 'target'
+	| 'paint'
+	| 'start'
+	| 'object'
+	| 'item'
+	| 'portal'
+	| 'merchant'
+	| 'stack'
+	| 'target'
 // The tools offered in the tool selector. Start and stack have their own
 // sections.
 type PlaceTool = Exclude<Tool, 'start' | 'stack' | 'target'>
@@ -87,6 +96,7 @@ const PLACE_TOOLS: { value: PlaceTool; label: string }[] = [
 	{ value: 'object', label: 'Place object' },
 	{ value: 'item', label: 'Place item' },
 	{ value: 'portal', label: 'Place portal' },
+	{ value: 'merchant', label: 'Place merchant' },
 ]
 
 interface ZoneBuilderProps {
@@ -142,6 +152,7 @@ export const ZoneBuilder = ({
 	const [activeObjectId, setActiveObjectId] = useState<string | null>(null)
 	const [activeItemId, setActiveItemId] = useState<string | null>(null)
 	const [activePortalId, setActivePortalId] = useState<string | null>(null)
+	const [activeMerchantId, setActiveMerchantId] = useState<string | null>(null)
 	const [placements, setPlacements] = useState<Placements | undefined>(
 		initialZone?.placements,
 	)
@@ -161,6 +172,7 @@ export const ZoneBuilder = ({
 	const [isObjectPickerOpen, setIsObjectPickerOpen] = useState(false)
 	const [isItemPickerOpen, setIsItemPickerOpen] = useState(false)
 	const [isPortalPickerOpen, setIsPortalPickerOpen] = useState(false)
+	const [isMerchantPickerOpen, setIsMerchantPickerOpen] = useState(false)
 	// The def the designer just tried to stack on itself.
 	const [duplicate, setDuplicate] = useState<{
 		name: string
@@ -196,6 +208,8 @@ export const ZoneBuilder = ({
 		isLoading: portalsLoading,
 		error: portalsError,
 	} = useCollection<PortalDef>('entities', { filter: { kind: 'portal' } })
+	// Only for placing merchants, so a failed load doesn't block the builder.
+	const { items: merchants } = useCollection<MerchantDef>('merchants')
 	// Only for a set encounter's groups, so a failed load doesn't block the
 	// builder.
 	const { items: monsters } = useCollection<MonsterDef>('monsters')
@@ -225,8 +239,9 @@ export const ZoneBuilder = ({
 				...objects.map((o) => [defKey('object', o._id), o] as const),
 				...items.map((i) => [defKey(i.kind, i._id), i] as const),
 				...portals.map((p) => [defKey('portal', p._id), p] as const),
+				...merchants.map((m) => [defKey('merchant', m._id), m] as const),
 			]),
-		[objects, items, portals],
+		[objects, items, portals, merchants],
 	)
 
 	// The item choices for a placement's custom item slots.
@@ -260,6 +275,7 @@ export const ZoneBuilder = ({
 	const activeObject = objects.find((o) => o._id === activeObjectId)
 	const activeItem = items.find((i) => i._id === activeItemId)
 	const activePortal = portals.find((p) => p._id === activePortalId)
+	const activeMerchant = merchants.find((m) => m._id === activeMerchantId)
 	const selectedStack = selectedCell
 		? (placements?.[cellKey(selectedCell.x, selectedCell.y)] ?? [])
 		: []
@@ -272,6 +288,7 @@ export const ZoneBuilder = ({
 			isObjectPickerOpen ||
 			isItemPickerOpen ||
 			isPortalPickerOpen ||
+			isMerchantPickerOpen ||
 			duplicate !== null ||
 			isStackOpen
 		)
@@ -293,6 +310,7 @@ export const ZoneBuilder = ({
 		isObjectPickerOpen,
 		isItemPickerOpen,
 		isPortalPickerOpen,
+		isMerchantPickerOpen,
 		duplicate,
 		isStackOpen,
 	])
@@ -361,6 +379,20 @@ export const ZoneBuilder = ({
 						defId: activePortal._id,
 					}),
 				)
+			} else if (tool === 'merchant' && activeMerchant) {
+				const key = cellKey(x, y)
+				if (!canPlaceOnTop(placements, key, 'merchant', activeMerchant._id)) {
+					warnDuplicate(activeMerchant.name)
+					return
+				}
+				// No stock yet: it is set in the stack drawer.
+				setPlacements((prev) =>
+					pushPlacement(prev, key, {
+						uid: crypto.randomUUID(),
+						defKind: 'merchant',
+						defId: activeMerchant._id,
+					}),
+				)
 			} else if (tool === 'target' && targetPick) {
 				const top = placements?.[cellKey(x, y)]?.at(-1)
 				if (top?.defKind !== 'object') {
@@ -416,6 +448,7 @@ export const ZoneBuilder = ({
 			activeObject,
 			activeItem,
 			activePortal,
+			activeMerchant,
 			placements,
 		],
 	)
@@ -488,6 +521,22 @@ export const ZoneBuilder = ({
 			activeHint: 'Click a cell to place the portal. Esc to stop.',
 			resumeHint: 'Press Place to continue with this portal.',
 			chooseHint: 'Choose a portal to start placing.',
+		},
+		merchant: {
+			title: 'Merchant',
+			def: activeMerchant,
+			noneLabel: 'No merchant selected',
+			chooseLabel: 'Choose merchant',
+			changeLabel: 'Change merchant',
+			startLabel: 'Place',
+			hasMap: !!grid,
+			isActive: tool === 'merchant',
+			onChoose: () => setIsMerchantPickerOpen(true),
+			onStart: () => setTool('merchant'),
+			onStop: () => setTool(null),
+			activeHint: 'Click a cell to place the merchant. Esc to stop.',
+			resumeHint: 'Press Place to continue with this merchant.',
+			chooseHint: 'Choose a merchant to start placing.',
 		},
 	}
 
@@ -834,6 +883,18 @@ export const ZoneBuilder = ({
 					setActivePortalId(p._id)
 					setTool('portal')
 					setIsPortalPickerOpen(false)
+				}}
+			/>
+
+			<MerchantPickerModal
+				isOpen={isMerchantPickerOpen}
+				merchants={merchants}
+				selectedId={activeMerchantId}
+				onClose={() => setIsMerchantPickerOpen(false)}
+				onSelect={(m) => {
+					setActiveMerchantId(m._id)
+					setTool('merchant')
+					setIsMerchantPickerOpen(false)
 				}}
 			/>
 
