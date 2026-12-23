@@ -1294,6 +1294,44 @@ interface Spell {
 - **Schools** (necromancy, conjuration, elemental, nature, holy, mental) will be needed, possibly several per spell (summon skeleton is necromancy and conjuration), but not while the cleric is the only caster: `isPrayer` is enough. A school works like a specialized tag, kept apart from the shared tags so a tag such as "small creature" can never act as a school. How schools tie into mana (Wizardry 6 kept spell points per school, each with its own regeneration) is not designed. AD&D-style specialization would say what a mage can't cast.
 - **Later, when a case needs them:** spell books and how a character records known spells, resistances, components, oratory (silencing), cast time, cooldowns, scaling for range, duration or number of targets, mana recovery.
 
+## 24. Merchants
+
+_Owner, 2026-12-23 ([Merchants 2], [Merchants 3], epic [Merchants 1]). Prices are built ([Merchants 2], section 8); the rest is design only, the tools and the game don't have it yet. Names are provisional._
+
+A merchant is something the player can trade with. Technically it is a kind of object, but its logic is special enough that it is **its own entity** (a `merchants` collection, like monsters), not an `entities` kind.
+
+```ts
+interface Merchant {
+	id: string
+	name: string
+	description: string
+	// the base def (1.1): glyph, spriteId, tags
+	merchantType: 'trader' | 'innkeeper' | 'barkeep' // a trainer may join; not decided
+}
+```
+
+- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's does not (it sells rest and party management, [Merchants 7]); a barkeep sells food and drink ([Merchants 8]). Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
+- **First type: the general trader.** It sells its stock and **buys anything that has a `value`** (no limit by item type). What stops it buying is its currency. Quest items have no `value`, so they are never traded. A contraband idea may come later.
+- **Nothing here is per item.** There is no custom price for one item; the base `value` (section 8) is the start, and the factors below adjust it.
+
+### 24.1 The placement
+
+The designer sets these on the **merchant's placement**, so one def serves a village trader and a shady sewer merchant:
+
+- **`stock`**: an item pool (section 10, `loot_tables`), by `_id`. **Every entry in the pool appears**, each with a quantity rolled from its range. The pool entry's quantity range (`amount: { min, max }`) is widened so it works for any item, not only one with a `maxQuantity` (a short sword, 1 to 4); encounters use the same range. A rolled quantity never goes above the item's `maxQuantity`, and the quality and material of weapons and armor are rolled from the zone's difficulty configuration, like any other rolled gear.
+- **`isFixedStock`**: absent = false, never stored `false`. Turns the roll off: the merchant offers the pool's entries at their set quantities. Some items may also be marked **always in stock** whatever the roll (rare).
+- **`priceAdjustment`**: a percentage, default 0, that raises or lowers every price (a rich city's inflated prices, a poor village's low ones, a shady merchant who is dear but has great goods). The buy and sell percentages ([Merchants 5], what it pays the player against what it sells for) are kept apart from it.
+- **`maxCurrency`**: the most currency the merchant holds at a time, so what the player can sell it is capped. Thieving is allowed, so this stops absurd sums. The shape (amounts per currency, as a monster's `currency`) is settled with [Merchants 5].
+
+### 24.2 Runtime state
+
+Like flags and interaction counts (section 5), kept with the zone's runtime copy, never in zone data:
+
+- **The stock is rolled on the first interaction**, and buying lowers a quantity (gone at 0).
+- **The currency held** goes down as the player sells and up as they buy.
+- **Both refill once a day** (the game clock, section 11). **A restock is fresh**: the whole stock is rerolled and the currency set back to its maximum, as if everything was bought offscreen. It is not a top-up.
+- **Later:** restocking by area (a high-level region shouldn't let players farm powerful goods), a bargaining or negotiation skill that counters the price adjustment, and quality and material changing prices (section 8).
+
 ## Open questions
 
 - **Sprite details.** Still open: what "published" means and how the game receives sprites ([Sprite 8], [Sprite 9], [Game 6]); whether defs may pick unpublished sprites (the pickers offer every sprite of the right category today; [Sprite 8]); what happens to defs when their sprite is deleted (the glyph backfills; see [Integrity 1]); the palette and size for portraits ([Sprite 2]).
