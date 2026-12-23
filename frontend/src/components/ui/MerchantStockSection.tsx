@@ -1,22 +1,38 @@
 'use client'
 
-import { CheckboxInput, SelectDropdown, TextInput } from '@/components'
 import {
+	Button,
+	CheckboxInput,
+	SelectDropdown,
+	TextareaInput,
+	TextInput,
+} from '@/components'
+import {
+	CURRENCIES,
 	CURRENCY_VALUES,
+	DRINK_TYPES,
+	DRINKS,
+	MEAL_TYPES,
+	MEALS,
 	merchantStockProblem,
 	ROOM_TYPES,
 	ROOMS,
 } from '@/lib/constants'
 import { useCollection } from '@/hooks'
 import type {
+	Currency,
+	DrinkType,
 	ItemDef,
 	ItemPool,
+	MealType,
 	MerchantType,
 	Placement,
 	RoomType,
+	Rumor,
 } from '@/lib/types'
 import type { StoredDoc } from '@/lib/services'
 import { poolItemIds } from '@/lib/utils'
+import { useState } from 'react'
 
 interface MerchantStockSectionProps {
 	placement: Placement
@@ -143,6 +159,175 @@ const RoomFields = ({
 	)
 }
 
+// What a barkeep serves and the rumors it sells (DATA-MODEL.md 24.4). Drinks and
+// meals are ticked from the lists in code; a rumor is a title, its text and a
+// price (blank = free).
+const BarkeepFields = ({
+	placement,
+	set,
+}: {
+	placement: Placement
+	set: (patch: Partial<Placement>) => void
+}) => {
+	const drinks = placement.drinks ?? []
+	const meals = placement.meals ?? []
+	const rumors = placement.rumors ?? []
+	const [selected, setSelected] = useState<number | null>(null)
+	const toggleDrink = (d: DrinkType, on: boolean) => {
+		const next = on
+			? DRINK_TYPES.filter((x) => x === d || drinks.includes(x))
+			: drinks.filter((x) => x !== d)
+		set({ drinks: next.length > 0 ? next : undefined })
+	}
+	const toggleMeal = (m: MealType, on: boolean) => {
+		const next = on
+			? MEAL_TYPES.filter((x) => x === m || meals.includes(x))
+			: meals.filter((x) => x !== m)
+		set({ meals: next.length > 0 ? next : undefined })
+	}
+	const setRumors = (next: Rumor[]) =>
+		set({ rumors: next.length > 0 ? next : undefined })
+	const editRumor = (i: number, patch: Partial<Rumor>) => {
+		const next = rumors.map((r, j) => (j === i ? { ...r, ...patch } : r))
+		for (const r of next) if (r.price === undefined) delete r.price
+		setRumors(next)
+	}
+	const rumor = selected !== null ? rumors[selected] : undefined
+	// Blank amount = free; the currency is kept for when an amount is typed.
+	const setPrice = (amount: string, currency: Rumor['price']) => {
+		if (selected === null) return
+		const n = Number(amount)
+		if (amount.trim() === '' || !Number.isInteger(n) || n < 1) {
+			return editRumor(selected, { price: undefined })
+		}
+		editRumor(selected, {
+			price: { amount: n, currency: currency?.currency ?? 'copper' },
+		})
+	}
+	return (
+		<>
+			<fieldset className='mb-3'>
+				<legend className='mb-1 text-sm font-medium text-gray-700'>
+					Drinks served
+				</legend>
+				{DRINK_TYPES.map((d) => (
+					<CheckboxInput
+						key={d}
+						id={`merchant-drink-${d}`}
+						label={`${DRINKS[d].label} (${DRINKS[d].price.amount} ${DRINKS[d].price.currency})`}
+						checked={drinks.includes(d)}
+						onChange={(e) => toggleDrink(d, e.target.checked)}
+					/>
+				))}
+			</fieldset>
+			<fieldset className='mb-3'>
+				<legend className='mb-1 text-sm font-medium text-gray-700'>
+					Meals served
+				</legend>
+				{MEAL_TYPES.map((m) => (
+					<CheckboxInput
+						key={m}
+						id={`merchant-meal-${m}`}
+						label={`${MEALS[m].label} (${MEALS[m].price.amount} ${MEALS[m].price.currency})`}
+						checked={meals.includes(m)}
+						onChange={(e) => toggleMeal(m, e.target.checked)}
+					/>
+				))}
+			</fieldset>
+			<fieldset className='rounded border border-gray-300 p-3'>
+				<legend className='px-1 text-sm font-medium text-gray-700'>
+					Rumors for sale
+				</legend>
+				{rumors.length === 0 ? (
+					<p className='mb-2 text-sm text-gray-500'>No rumors yet.</p>
+				) : (
+					<div className='mb-2 flex flex-wrap gap-2'>
+						{rumors.map((r, i) => (
+							<Button
+								key={r.uid}
+								type='button'
+								actionType={selected === i ? 'edit' : 'neutral'}
+								onClick={() => setSelected(i)}
+							>
+								{r.title || '(untitled)'}
+							</Button>
+						))}
+					</div>
+				)}
+				{rumor && selected !== null ? (
+					<>
+						<TextInput
+							id='rumor-title'
+							label='Title (shown before buying)'
+							value={rumor.title}
+							onChange={(e) => editRumor(selected, { title: e.target.value })}
+						/>
+						<TextareaInput
+							id='rumor-text'
+							label='Rumor (shown once bought)'
+							rows={4}
+							value={rumor.text}
+							onChange={(e) => editRumor(selected, { text: e.target.value })}
+						/>
+						<div className='flex gap-3'>
+							<TextInput
+								id='rumor-price'
+								label='Price (blank = free)'
+								type='number'
+								inputWidth='sm'
+								min={1}
+								step={1}
+								value={rumor.price?.amount ?? ''}
+								onChange={(e) => setPrice(e.target.value, rumor.price)}
+							/>
+							<SelectDropdown
+								id='rumor-currency'
+								label='Currency'
+								options={CURRENCIES.map((c) => ({ value: c, label: c }))}
+								selectedValue={rumor.price?.currency ?? 'copper'}
+								onSelect={(v) =>
+									rumor.price &&
+									editRumor(selected, {
+										price: {
+											amount: rumor.price.amount,
+											currency: v as Currency,
+										},
+									})
+								}
+							/>
+						</div>
+						<div className='mb-2 flex gap-2'>
+							<Button
+								type='button'
+								actionType='delete'
+								onClick={() => {
+									setRumors(rumors.filter((_, j) => j !== selected))
+									setSelected(null)
+								}}
+							>
+								Remove rumor
+							</Button>
+						</div>
+					</>
+				) : null}
+				<Button
+					type='button'
+					actionType='neutral'
+					onClick={() => {
+						setRumors([
+							...rumors,
+							{ uid: crypto.randomUUID(), title: '', text: '' },
+						])
+						setSelected(rumors.length)
+					}}
+				>
+					Add a rumor
+				</Button>
+			</fieldset>
+		</>
+	)
+}
+
 // The fields only a merchant's placement has (DATA-MODEL.md 24.1, 24.3): for a
 // merchant that sells goods its stock pool and fixed-stock switch, for an
 // innkeeper the rooms it offers; for both a price adjustment and the most gold
@@ -170,14 +355,22 @@ export const MerchantStockSection = ({
 		set({ [key]: key === 'priceAdjustment' && n === 0 ? undefined : n })
 	}
 	const isInn = merchantType === 'innkeeper'
+	const isBar = merchantType === 'barkeep'
 
 	return (
 		<section className='mt-6 border-t border-gray-200 pt-4'>
 			<h3 className='mb-3 text-sm font-bold text-gray-900'>
-				{isInn ? 'Rooms and prices' : 'Stock and prices'} for {merchantName}
+				{isInn
+					? 'Rooms and prices'
+					: isBar
+						? 'Drinks, meals and rumors'
+						: 'Stock and prices'}{' '}
+				for {merchantName}
 			</h3>
 			{isInn ? (
 				<RoomFields placement={placement} set={set} />
+			) : isBar ? (
+				<BarkeepFields placement={placement} set={set} />
 			) : (
 				<StockFields
 					placement={placement}
@@ -211,7 +404,9 @@ export const MerchantStockSection = ({
 			<p className='mt-2 text-xs text-gray-500'>
 				{isInn
 					? 'One percentage raises or lowers the price of every room.'
-					: 'One percentage raises or lowers what it sells for and what it pays.'}{' '}
+					: isBar
+						? 'One percentage raises or lowers every drink and meal (rumors keep their own prices).'
+						: 'One percentage raises or lowers what it sells for and what it pays.'}{' '}
 				It converts coin, so its limit is in gold (1 gold ={' '}
 				{CURRENCY_VALUES.gold} bronze).
 			</p>

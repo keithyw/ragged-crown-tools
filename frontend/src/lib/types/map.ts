@@ -4,7 +4,7 @@
 
 import type { Destination, Kind, Position } from './core'
 import type { Currency } from './currency'
-import type { RoomType, TileDef } from './defs'
+import type { DrinkType, MealType, RoomType, TileDef } from './defs'
 import type { Qualifiers } from './gear'
 import type { GiveFields, Interaction, StatTarget } from './interactions'
 
@@ -32,6 +32,21 @@ export interface Placement {
 	maxCurrency?: number // most gold held at a time, whole number; the merchant converts coin
 	// Innkeepers only (24.3): the rooms offered. `priceAdjustment` and `maxCurrency` apply too.
 	rooms?: RoomType[]
+	// Barkeeps only (24.4): what is served and the rumors for sale. `priceAdjustment` (drinks and
+	// meals, not rumors) and `maxCurrency` apply too.
+	drinks?: DrinkType[]
+	meals?: MealType[]
+	rumors?: Rumor[]
+}
+
+// A rumor a barkeep sells (DATA-MODEL.md 24.4). The player sees the title in the
+// list and the text once it is bought. Not marked true or false: that is the
+// designer's business.
+export interface Rumor {
+	uid: string // generated; the game remembers which rumors were heard by it
+	title: string // short, shown before buying
+	text: string // the message shown on buying
+	price?: { amount: number; currency: Currency } // absent = free
 }
 
 // One monster group of an encounter ([Combat 7], [Combat 1]): a monster def

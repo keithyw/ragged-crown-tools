@@ -155,6 +155,11 @@ export interface PortalDef extends BaseDef {
 // in code (`ROOMS`, lib/constants/merchants.ts).
 export type RoomType = 'barn' | 'standard' | 'suite'
 
+// What a barkeep may serve (DATA-MODEL.md 24.4); each has a base price in code
+// (`DRINKS` and `MEALS`, lib/constants/merchants.ts). Drinks are alcohol only.
+export type DrinkType = 'beer' | 'ale' | 'mead' | 'wine' | 'spirits'
+export type MealType = 'peasant' | 'plain' | 'hearty' | 'fine'
+
 export type MerchantType =
 	'trader' | 'blacksmith' | 'bowyer' | 'armorer' | 'innkeeper' | 'barkeep'
 

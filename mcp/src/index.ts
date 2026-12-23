@@ -543,6 +543,9 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 					'priceAdjustment',
 					'maxCurrency',
 					'rooms',
+					'drinks',
+					'meals',
+					'rumors',
 				]
 					.filter((k) => p[k] !== undefined)
 					.map((k) =>
@@ -1474,6 +1477,9 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 				'priceAdjustment',
 				'maxCurrency',
 				'rooms',
+				'drinks',
+				'meals',
+				'rumors',
 			] as const) {
 				if (p[f] !== undefined && p.defKind !== 'merchant') {
 					problems.push(`- ${at}.${f}: only a merchant has it`)
@@ -1484,11 +1490,18 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 				if (p.rooms !== undefined && def.merchantType !== 'innkeeper') {
 					problems.push(`- ${at}.rooms: only an innkeeper offers rooms`)
 				}
+				for (const f of ['drinks', 'meals', 'rumors'] as const) {
+					if (p[f] !== undefined && def.merchantType !== 'barkeep') {
+						problems.push(`- ${at}.${f}: only a barkeep has it`)
+					}
+				}
 				if (
 					(p.stock !== undefined || p.isFixedStock !== undefined) &&
-					def.merchantType === 'innkeeper'
+					(def.merchantType === 'innkeeper' || def.merchantType === 'barkeep')
 				) {
-					problems.push(`- ${at}.stock: an innkeeper has no stock`)
+					problems.push(
+						`- ${at}.stock: ${def.merchantType === 'barkeep' ? 'a barkeep' : 'an innkeeper'} has no stock`,
+					)
 				}
 			}
 			if (p.stock && def?.kind === 'merchant' && def.merchantType) {
@@ -1596,6 +1609,9 @@ type Loose2 = {
 	priceAdjustment?: number
 	maxCurrency?: number
 	rooms?: string[]
+	drinks?: string[]
+	meals?: string[]
+	rumors?: unknown[]
 	customValues?: Record<
 		string,
 		{

@@ -5,7 +5,7 @@
 // The schema file imports this one by a relative path (not '@/'), because the
 // MCP runs it through tsx (ARCHITECTURE.md 6.1).
 import type { Currency } from '../types/currency'
-import type { MerchantType, RoomType } from '../types/defs'
+import type { DrinkType, MealType, MerchantType, RoomType } from '../types/defs'
 
 type AllListed<U, L extends readonly U[]> = [Exclude<U, L[number]>] extends [
 	never,
@@ -82,4 +82,48 @@ export const ROOMS: Record<
 	barn: { label: 'Barn', price: { amount: 5, currency: 'silver' } },
 	standard: { label: 'Standard room', price: { amount: 3, currency: 'gold' } },
 	suite: { label: 'Suite', price: { amount: 2, currency: 'platinum' } },
+}
+
+// What a barkeep serves (DATA-MODEL.md 24.4), like the rooms: the lists and the
+// base prices live in code, a placement picks what is served and its
+// `priceAdjustment` inflates or lowers all of it. Drinks are alcohol only.
+// Neither does anything yet. First guesses, for the owner to tune.
+export const DRINK_TYPES = [
+	'beer',
+	'ale',
+	'mead',
+	'wine',
+	'spirits',
+] as const satisfies readonly DrinkType[]
+
+export const DRINKS: Record<
+	DrinkType,
+	{ label: string; price: { amount: number; currency: Currency } }
+> = {
+	beer: { label: 'Beer', price: { amount: 2, currency: 'copper' } },
+	ale: { label: 'Ale', price: { amount: 3, currency: 'copper' } },
+	mead: { label: 'Mead', price: { amount: 1, currency: 'silver' } },
+	wine: { label: 'Wine', price: { amount: 2, currency: 'silver' } },
+	spirits: { label: 'Spirits', price: { amount: 5, currency: 'silver' } },
+}
+
+// Lowest class (sold by peasants) to fine dining.
+export const MEAL_TYPES = [
+	'peasant',
+	'plain',
+	'hearty',
+	'fine',
+] as const satisfies readonly MealType[]
+
+export const MEALS: Record<
+	MealType,
+	{ label: string; price: { amount: number; currency: Currency } }
+> = {
+	peasant: {
+		label: "Peasant's bowl",
+		price: { amount: 2, currency: 'copper' },
+	},
+	plain: { label: 'Plain meal', price: { amount: 1, currency: 'silver' } },
+	hearty: { label: 'Hearty meal', price: { amount: 3, currency: 'silver' } },
+	fine: { label: 'Fine dining', price: { amount: 2, currency: 'gold' } },
 }

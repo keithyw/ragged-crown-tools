@@ -350,6 +350,9 @@ interface Placement {
 	priceAdjustment?: number // merchants only: whole percent, absent = 0
 	maxCurrency?: number // merchants only: most gold held
 	rooms?: RoomType[] // innkeepers only (24.3)
+	drinks?: DrinkType[] // barkeeps only (24.4)
+	meals?: MealType[] // barkeeps only
+	rumors?: Rumor[] // barkeeps only
 }
 ```
 
@@ -1317,7 +1320,7 @@ interface Merchant {
 }
 ```
 
-- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's holds its rooms instead (24.3, [Merchants 7]); a barkeep sells food and drink ([Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
+- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's holds its rooms instead (24.3, [Merchants 7]); a barkeep's holds drinks, meals and rumors (24.4, [Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
 - **First type: the general trader.** It sells its stock and **buys anything that has a `value`** (no limit by item type). What stops it buying is its currency. Quest items have no `value`, so they are never traded. A contraband idea may come later.
 - **Nothing here is per item.** There is no custom price for one item; the base `value` (section 8) is the start, and the factors below adjust it.
 
@@ -1339,9 +1342,9 @@ _Owner, 2026-12-23. Built in the game; tried in the browser by the owner._
 - **Talking opens the trade.** The party talks to the merchant (`T`, then a direction). A menu appears at the bottom, with the first party member active; `1`-`9` cycles the characters. **(B)uy** and **(S)ell** switch a table (item, quantity, price). Each character's own coins are shown. **(P)ool** moves every character's coins onto the active one. A buy that fits the weight goes into that character's inventory; a sale removes the item.
 - **Selling** lists only **unequipped, non-quest items that have a value**. A stack asks how many, and every sale asks for **confirmation** showing the amount. A specialist buys only its own kind of goods (24).
 - **Paying** converts: a price in gold is paid with gold first, then other coins from the highest that fits (500 silver pays 3 gold with 30 silver). **Change comes back in the price's currency**, so goods should share their currency; a remainder smaller than one coin of it is lost.
-- **Working assumptions, not decided:** a `maxCurrency` left out means no limit; a fixed stock offers the top of each entry's range; an innkeeper and a barkeep only say they have nothing to trade yet.
+- **Working assumptions, not decided:** a `maxCurrency` left out means no limit; a fixed stock offers the top of each entry's range; an innkeeper and a barkeep have their own menus (24.3, 24.4).
 - **Buy-back** (owner, 2026-12-23): what the party sells joins the merchant's stock for the rest of the day, so a mistaken sale can be undone. It sells at the same adjusted price as any other stock, and goes in the next restock like everything else.
-- **Other types** (an innkeeper listing rooms with (R)ent, a barkeep) will have their own menus ([Merchants 7], [Merchants 8]).
+- **Other types** have their own menus: the innkeeper's (24.3) and the barkeep's (24.4).
 
 ### 24.3 The innkeeper
 
@@ -1353,6 +1356,34 @@ An innkeeper (`merchantType: 'innkeeper'`) sells **rest** and manages **who is i
 - **A rest at the inn** costs the room's price for the whole party for the night (assumption), paid by the active character (coins can be pooled first, as when trading). It is **the same as a bed's rest for now**: 8 hours, never interrupted, no food, everyone healed (11.1). Rooms may later change what a rest recovers (a night in a barn is uncomfortable and may bring something home). It works in a zone that disallows rest.
 - **Party management.** Each inn keeps **its own roster** (per placement, runtime state like a merchant's stock). A character removed from the party at an inn **waits there** until added back at the same inn; recruited NPCs will behave the same way. The party has **at least 1** member and **at most its party points**, which will become a **global flag** raised by quests ([Interactions 23]); **4 for now**. PCs and NPCs share the limit, and a full party can't add anyone until someone is removed.
 - **Not designed:** a room's effect on recovery or illness, per-head pricing, a barkeep (24, [Merchants 8]).
+
+### 24.4 The barkeep
+
+_Owner, 2026-12-23 ([Merchants 8]). Built in the tools and the game; tried in the game by nobody yet. Names and prices are provisional._
+
+A barkeep (`merchantType: 'barkeep'`) sells **drinks, meals and rumors**. It has no stock pool and **buys nothing**: the player can't sell it anything. It is not a trader of goods, so nothing it sells is an item (no inventory, no weight).
+
+```ts
+// on the barkeep's placement, with `priceAdjustment` and `maxCurrency` (24.1)
+drinks?: DrinkType[] // 'beer' | 'ale' | 'mead' | 'wine' | 'spirits'
+meals?: MealType[] // 'peasant' | 'plain' | 'hearty' | 'fine'
+rumors?: Rumor[]
+interface Rumor {
+	uid: string // generated
+	title: string // shown in the list
+	text: string // shown once bought
+	price?: { amount: number; currency: Currency } // absent = free
+}
+```
+
+- **Drinks and meals are curated lists in code**, like rooms (`DRINKS` and `MEALS`, `lib/constants/merchants.ts`; the game keeps a copy). Each has one base price in one currency; the placement picks which are served, and its one `priceAdjustment` raises or lowers them all. First guesses: beer 2 copper, ale 3 copper, mead 1 silver, wine 2 silver, spirits 5 silver; a peasant's bowl 2 copper, a plain meal 1 silver, a hearty meal 3 silver, fine dining 2 gold.
+- **Drinks are alcohol only** (owner, 2026-12-23). No water, milk or cider yet. The test items `ALE` and `WINE` stay ordinary items; they are not what the barkeep sells.
+- **They do nothing yet.** Buying one costs the price and logs it. Later (a separate ticket, out of milestone 5): too much alcohol makes a character **drunk**, a debuff on their condition; special drinks may give a buff; meals may carry a buff or debuff, and meal quality may matter. None of it is designed.
+- **Rumors are written on the placement**, so they are local bits of information; some may point at something bigger. They are **not marked true or false**: the player can't tell, and a red herring is a rumor the designer wrote to mislead. Keeping them fitting the setting is the designer's job.
+- **Buying a rumor:** the player talks to the barkeep, chooses (R)umormill and sees a list of **titles with a price**, not the rumor. Buying one shows its full text in a message and writes it to the log. The more a rumor costs, the better it should be (the designer's judgement, not a rule). A rumor with no price is free. **A rumor's price is its own**: `priceAdjustment` doesn't touch it.
+- **Heard rumors stay in the list** (working assumption, [Merchants 8]), marked heard, and can be read again free, since the player may not have taken notes. The heard state is runtime state per barkeep placement and rumor `uid`, never zone data.
+- **The barkeep holds money** (`maxCurrency`, 24.1) like any merchant: what the party pays goes into it, up to the limit, and it refills each day (24.2).
+- **Not designed:** drunkenness, buffs, meal quality effects, non-alcoholic drinks, and a rumor that needs a condition (a flag, a quest) to be offered.
 
 ### 24.2 Runtime state
 

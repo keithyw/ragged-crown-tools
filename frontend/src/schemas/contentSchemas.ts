@@ -9,7 +9,12 @@ import {
 	WEAPON_MATERIALS,
 	WEAPON_TYPES,
 } from '../lib/constants/gear'
-import { MERCHANT_TYPES, ROOM_TYPES } from '../lib/constants/merchants'
+import {
+	DRINK_TYPES,
+	MEAL_TYPES,
+	MERCHANT_TYPES,
+	ROOM_TYPES,
+} from '../lib/constants/merchants'
 import { MONSTER_RARITIES } from '../lib/constants/monsters'
 import { giveEntries } from '../lib/utils/gives'
 import { tagListSchema } from './tagSchema'
@@ -792,6 +797,35 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 	rooms: z
 		.array(z.enum(ROOM_TYPES, { error: 'Choose a room type' }))
 		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
+		.optional(),
+	// Barkeeps only: what is served and the rumors for sale. None is stored as absent.
+	drinks: z
+		.array(z.enum(DRINK_TYPES, { error: 'Choose a drink' }))
+		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
+		.optional(),
+	meals: z
+		.array(z.enum(MEAL_TYPES, { error: 'Choose a meal' }))
+		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
+		.optional(),
+	rumors: z
+		.array(
+			z.object({
+				uid: z
+					.string()
+					.min(1)
+					.default(() => crypto.randomUUID()),
+				title: z.string().trim().min(1, 'A rumor needs a title'),
+				text: z.string().trim().min(1, 'A rumor needs its text'),
+				// Absent = free.
+				price: z
+					.object({
+						amount: z.number().int().min(1, 'At least 1'),
+						currency: z.enum(CURRENCIES),
+					})
+					.optional(),
+			}),
+		)
+		.transform((v) => (v.length > 0 ? v : undefined))
 		.optional(),
 	maxCurrency: z
 		.number({ error: 'Maximum currency must be a number' })
