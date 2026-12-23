@@ -1331,6 +1331,17 @@ The designer sets these on the **merchant's placement**, so one def serves a vil
 - **The type restricts the stock** (owner, 2026-12-23): `merchantStockProblem` in `lib/constants/merchants.ts`. A **trader** may sell any item, weapon or armor (cloth armor and clothes included, so no tailor yet); a **blacksmith** only melee weapons (a weapon without `isMissile`); a **bowyer** only missile weapons (`isMissile`); an **armorer** only armor. An innkeeper and a barkeep have no stock (not designed). Every item the pool can give, at any depth, must suit. The stack drawer lists a pool as unsuitable with the reason, and the MCP refuses it. A bowyer's arrows are not covered: ammunition has no model yet ([Inventory 42]).
 - **Built** ([Merchants 5]): the zone builder places a merchant (Place merchant) and the stack drawer sets these four fields; the MCP checks them (the pool exists and is a pool, the type suits every item, and no other kind of placement carries them); `references.go` covers a placed merchant def, and a pool named as stock is found by the same placement search as a `GIVE_LOOT` table. A pool entry's `amount` now works for any item, not only one with a `maxQuantity`.
 
+### 24.1b In the game ([Merchants 6])
+
+_Owner, 2026-12-23. Built in the game; tried in the browser by the owner._
+
+- **Talking opens the trade.** The party talks to the merchant (`T`, then a direction). A menu appears at the bottom, with the first party member active; `1`-`9` cycles the characters. **(B)uy** and **(S)ell** switch a table (item, quantity, price). Each character's own coins are shown. **(P)ool** moves every character's coins onto the active one. A buy that fits the weight goes into that character's inventory; a sale removes the item.
+- **Selling** lists only **unequipped, non-quest items that have a value**. A stack asks how many, and every sale asks for **confirmation** showing the amount. A specialist buys only its own kind of goods (24).
+- **Paying** converts: a price in gold is paid with gold first, then other coins from the highest that fits (500 silver pays 3 gold with 30 silver). **Change comes back in the price's currency**, so goods should share their currency; a remainder smaller than one coin of it is lost.
+- **Working assumptions, not decided:** a `maxCurrency` left out means no limit; a fixed stock offers the top of each entry's range; an innkeeper and a barkeep only say they have nothing to trade yet.
+- **Buy-back** (owner, 2026-12-23): what the party sells joins the merchant's stock for the rest of the day, so a mistaken sale can be undone. It sells at the same adjusted price as any other stock, and goes in the next restock like everything else.
+- **Other types** (an innkeeper listing rooms with (R)ent, a barkeep) will have their own menus ([Merchants 7], [Merchants 8]).
+
 ### 24.2 Runtime state
 
 Like flags and interaction counts (section 5), kept with the zone's runtime copy, never in zone data:
