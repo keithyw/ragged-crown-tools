@@ -16,6 +16,7 @@ var validCollections = map[string]bool{
 	"items":              true,
 	"entities":           true,
 	"monsters":           true,
+	"merchants":          true,
 	"events":             true,
 	"zones":              true,
 	"zone_specs":         true,

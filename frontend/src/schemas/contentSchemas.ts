@@ -9,6 +9,7 @@ import {
 	WEAPON_MATERIALS,
 	WEAPON_TYPES,
 } from '../lib/constants/gear'
+import { MERCHANT_TYPES } from '../lib/constants/merchants'
 import { MONSTER_RARITIES } from '../lib/constants/monsters'
 import { giveEntries } from '../lib/utils/gives'
 import { tagListSchema } from './tagSchema'
@@ -30,6 +31,7 @@ import type {
 	Kind,
 	LightSpec,
 	Material,
+	MerchantDef,
 	MonsterDef,
 	ObjectDef,
 	Placement,
@@ -58,6 +60,7 @@ export const kindSchema = z.enum([
 	'armor',
 	'monster',
 	'portal',
+	'merchant',
 ]) satisfies z.ZodType<Kind>
 
 export const positionSchema = z.object({
@@ -689,6 +692,11 @@ export const portalDefSchema = baseDefSchema.extend({
 	interactions: z.array(interactionSchema).optional(),
 }) satisfies z.ZodType<PortalDef>
 
+export const merchantDefSchema = baseDefSchema.extend({
+	kind: z.literal('merchant'),
+	merchantType: z.enum(MERCHANT_TYPES, { error: 'Choose a merchant type' }),
+}) satisfies z.ZodType<MerchantDef>
+
 export const defSchema = z.discriminatedUnion('kind', [
 	tileDefSchema,
 	objectDefSchema,
@@ -697,6 +705,7 @@ export const defSchema = z.discriminatedUnion('kind', [
 	armorDefSchema,
 	monsterDefSchema,
 	portalDefSchema,
+	merchantDefSchema,
 ])
 
 // ---- Placements ----

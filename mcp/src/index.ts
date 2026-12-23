@@ -8,6 +8,7 @@ import { z } from 'zod'
 import {
 	defSchema,
 	itemDefSchema,
+	merchantDefSchema,
 	monsterDefSchema,
 	objectDefSchema,
 	portalDefSchema,
@@ -72,6 +73,7 @@ const COLLECTIONS = [
 	'items',
 	'entities',
 	'monsters',
+	'merchants',
 	'zones',
 	'sprites',
 	'zone_specs',
@@ -551,6 +553,7 @@ const KINDS_BY_COLLECTION: Partial<
 	items: ['item', 'weapon', 'armor'],
 	entities: ['object', 'portal'],
 	monsters: ['monster'],
+	merchants: ['merchant'],
 }
 
 // The glyph classes the colour picker can produce, which are the only ones in
@@ -577,6 +580,7 @@ const DEF_SHAPES = {
 	armor: armorDefSchema.shape,
 	monster: monsterDefSchema.shape,
 	portal: portalDefSchema.shape,
+	merchant: merchantDefSchema.shape,
 }
 const SERVER_FIELDS = new Set(['_id', 'updated_at'])
 
@@ -858,7 +862,9 @@ async function checkReferences(doc: unknown) {
 		? def.kind
 		: def.kind === 'weapon' || def.kind === 'armor'
 			? 'item'
-			: undefined
+			: def.kind === 'merchant'
+				? 'object' // a merchant is drawn from the object sprites
+				: undefined
 
 	const refs: {
 		path: string

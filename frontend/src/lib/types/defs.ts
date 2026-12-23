@@ -149,5 +149,23 @@ export interface PortalDef extends BaseDef {
 	interactions?: Interaction[] // normally on WALK
 }
 
+// What a merchant is, which decides what a placement of it may carry
+// (DATA-MODEL.md 24). A trainer may join; not decided.
+export type MerchantType =
+	| 'trader'
+	| 'blacksmith'
+	| 'bowyer'
+	| 'armorer'
+	| 'innkeeper'
+	| 'barkeep'
+
+// Someone the player trades with (DATA-MODEL.md 24). An entity of its own, not
+// an object: the stock, prices and currency are set per placement, so the def
+// holds only what it is. Stored in merchants.
+export interface MerchantDef extends BaseDef {
+	kind: 'merchant'
+	merchantType: MerchantType
+}
+
 export type Def =
 	TileDef | ObjectDef | ItemDef | WeaponDef | ArmorDef | MonsterDef | PortalDef

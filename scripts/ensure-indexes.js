@@ -12,7 +12,7 @@
 // reserved and unused. To run only some collections:
 //   make db-indexes COLLECTIONS="new_thing other_thing"
 
-const all = ['tile_defs', 'items', 'entities', 'monsters', 'zones', 'sprites', 'zone_specs', 'difficulty_configs', 'loot_tables', 'tags', 'themes', 'races', 'spell_effect_types', 'spell_effects', 'spells', 'skills', 'traits', 'ethos', 'deities', 'classes', 'npcs']
+const all = ['tile_defs', 'items', 'entities', 'monsters', 'merchants', 'zones', 'sprites', 'zone_specs', 'difficulty_configs', 'loot_tables', 'tags', 'themes', 'races', 'spell_effect_types', 'spell_effects', 'spells', 'skills', 'traits', 'ethos', 'deities', 'classes', 'npcs']
 const only = (process.env.RC_COLLECTIONS || '').split(' ').filter(Boolean)
 const names = only.length > 0 ? only : all
 

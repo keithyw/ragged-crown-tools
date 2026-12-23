@@ -8,7 +8,14 @@ export interface Position {
 }
 
 export type Kind =
-	'terrain' | 'object' | 'item' | 'weapon' | 'armor' | 'monster' | 'portal'
+	| 'terrain'
+	| 'object'
+	| 'item'
+	| 'weapon'
+	| 'armor'
+	| 'monster'
+	| 'portal'
+	| 'merchant'
 
 // The standard polyhedral dice, d4 to d100.
 export type Die = 4 | 6 | 8 | 10 | 12 | 20 | 100

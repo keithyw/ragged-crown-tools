@@ -8,6 +8,7 @@ export const URLS = {
 	ARMOR_DEFINITIONS: '/armor-definitions',
 	PORTAL_DEFINITIONS: '/portal-definitions',
 	MONSTER_DEFINITIONS: '/monster-definitions',
+	MERCHANT_DEFINITIONS: '/merchant-definitions',
 	RACES: '/races',
 	CLASSES: '/classes',
 	SKILLS: '/skills',

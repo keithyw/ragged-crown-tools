@@ -28,7 +28,7 @@ Every def shares a base:
 | `tags`         | string[]?| Tag values, for filtering (1.7). Not shown to the player.   |
 
 ```ts
-type Kind = 'terrain' | 'object' | 'item' | 'weapon' | 'armor' | 'monster' | 'portal'
+type Kind = 'terrain' | 'object' | 'item' | 'weapon' | 'armor' | 'monster' | 'portal' | 'merchant'
 ```
 
 JSON has no inheritance, so the kinds are modelled as a base type extended per kind (TS `extends`, zod `.extend`) plus a discriminated union on `kind`.
@@ -69,6 +69,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?` (section 8), `isCurrency?` (section 8), `isFood?` (section 11.1), `container?`, `interactions?` (item use, section 14). `light?`, `litSpriteId?` (section 13). `category` is deferred |
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
+| `merchant` | `merchants` | `merchantType` only; everything else is per placement (section 24) |
 | `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
 | `portal`   | `entities`  | `twoWay`, `interactions?`: always walkable; its destination is set per placement     |
 
@@ -602,6 +603,7 @@ Zone JSON is the **initial state only**. When a game starts, the player gets a r
 | `items`     | Item, weapon and armor defs (by `kind`)                  |
 | `entities`  | Object and portal defs (by `kind`)                       |
 | `monsters`  | Monster defs (section 1.3)                               |
+| `merchants` | Merchant defs (section 24)                               |
 | `zones`     | Zones                                                    |
 | `sprites`   | Sprite art (section 1.2)                                 |
 | `zone_specs` | Requests for a generated zone. Tools only; the game never reads them |
@@ -1296,7 +1298,7 @@ interface Spell {
 
 ## 24. Merchants
 
-_Owner, 2026-12-23 ([Merchants 2], [Merchants 3], epic [Merchants 1]). Prices are built ([Merchants 2], section 8); the rest is design only, the tools and the game don't have it yet. Names are provisional._
+_Owner, 2026-12-23 ([Merchants 2], [Merchants 3], epic [Merchants 1]). Prices are built ([Merchants 2], section 8) and so is the merchant def ([Merchants 4]: the `merchants` collection, its pages, the MCP check and a skill). The placement (24.1) and the game are not. Names are provisional._
 
 A merchant is something the player can trade with. Technically it is a kind of object, but its logic is special enough that it is **its own entity** (a `merchants` collection, like monsters), not an `entities` kind.
 
@@ -1306,11 +1308,11 @@ interface Merchant {
 	name: string
 	description: string
 	// the base def (1.1): glyph, spriteId, tags
-	merchantType: 'trader' | 'innkeeper' | 'barkeep' // a trainer may join; not decided
+	merchantType: 'trader' | 'blacksmith' | 'bowyer' | 'armorer' | 'innkeeper' | 'barkeep' // a trainer may join; not decided
 }
 ```
 
-- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's does not (it sells rest and party management, [Merchants 7]); a barkeep sells food and drink ([Merchants 8]). Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
+- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's does not (it sells rest and party management, [Merchants 7]); a barkeep sells food and drink ([Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
 - **First type: the general trader.** It sells its stock and **buys anything that has a `value`** (no limit by item type). What stops it buying is its currency. Quest items have no `value`, so they are never traded. A contraband idea may come later.
 - **Nothing here is per item.** There is no custom price for one item; the base `value` (section 8) is the start, and the factors below adjust it.
 

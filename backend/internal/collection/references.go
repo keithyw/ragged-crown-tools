@@ -47,6 +47,7 @@ var referenceSources = map[string][]refSource{
 		// an object's second look (DATA-MODEL.md 14.2)
 		{"entities", "altLook.spriteId"},
 		{"monsters", "spriteId"},
+		{"merchants", "spriteId"},
 	},
 	"items": {
 		// HAS_ITEM conditions, GIVE_ITEM and TAKE_ITEM actions

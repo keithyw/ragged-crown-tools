@@ -1,0 +1,44 @@
+---
+name: merchants
+description: Make, redo or adjust Ragged Crown merchant definitions (a general trader, a blacksmith, bowyer or armorer, an innkeeper, a barkeep: someone the player buys from and sells to) in the sandbox so the owner can review them. Use when asked to create or tweak a merchant or shopkeeper. Not for what it stocks, and not for townspeople who only talk (those are objects).
+---
+
+# Merchants
+
+**Read `.claude/skills/shared/RULES.md` first** for where you may write, ids, glyphs, sprites, tags, batches and fixing. This file is only what is particular to merchants. The model is DATA-MODEL.md 24.
+
+A merchant is someone the player trades with. It is **its own entity**, not an object, because its logic is special. The def holds only **what it is**; the stock, prices and currency are set per placement in a zone ([Merchants 5], not built yet).
+
+- Collection: **`merchants`**, `kind: "merchant"`. Sandbox UI page: Merchants.
+- Sprite category: **`object`** (a merchant is drawn from the object sprites).
+- Batch cap: the default, 10.
+- Proposal columns: `id`, name, `merchantType`, description, `tags`, and the sprite plan.
+
+## Merchant, object or monster?
+
+A townsperson who only talks (a farmer, a guard) is a solid **object** with a dialog (the objects skill). Something the party fights is a **monster**. A merchant is for someone who buys and sells.
+
+## Document
+
+```json
+{
+  "id": "VILLAGE_TRADER", "kind": "merchant", "name": "Village trader",
+  "description": "A stout woman behind a crowded stall, who buys nearly anything.",
+  "glyph": { "symbol": "T", "color": "text-amber-400", "bg": "bg-black" },
+  "spriteId": "<the _id of its sprite>",
+  "tags": ["npc"],
+  "merchantType": "trader"
+}
+```
+
+- `id`, `name`, `kind`, `glyph`, `merchantType`: **required**. Everything else is optional.
+- `merchantType`: `trader` (a general store: sells its stock, buys anything with a value), a specialist (`blacksmith`, `bowyer`, `armorer`: sells and buys only its own kind of goods; the type restricts what its placement's pool may hold, [Merchants 5]), `innkeeper` or `barkeep`. It decides what a placement may carry. **Only the trader and the specialists have any logic designed**; make an innkeeper or barkeep only when the request names one, and say its placement rules aren't designed yet ([Merchants 7], [Merchants 8]). A specialist's services (improving quality) are [Merchants 9], not built: don't put them in the data. A specialist needs its own sprite, not the general trader's.
+- A trainer is not a merchant type (undecided).
+
+## Never put these in the data
+
+No stock, pool, prices, price adjustment, maximum currency, buy or sell percentages, restock rules or a dialog: they belong to the placement or aren't designed. **Say what you left out** when the request mentioned them ("a merchant that sells swords" makes the merchant; the stock comes with the placement).
+
+## Match what exists
+
+Before proposing, list `merchants` on **both** servers and check the new `id` on both. Every merchant gets a sprite (reuse an object sprite or draw one), as RULES says.
