@@ -87,12 +87,19 @@ export interface ObjectDef extends BaseDef {
 	altLook?: AltLook
 }
 
+// What one is worth: an amount of one currency, never a mix (DATA-MODEL.md 8).
+export interface ItemValue {
+	amount: number // whole number, 1 or more; absent value = 0
+	currency: Currency
+}
+
 // What every thing the player can carry has: items, weapons and armor extend it.
 export interface CarriedDef extends BaseDef {
 	weight: number // the base weight of one; a pile is weight x quantity. At most 2 decimals
 	maxQuantity?: number // how many fit in one pile; absent = only one. Not numberOfUses
 	numberOfUses?: number // absent = unlimited
 	isQuestItem?: boolean // absent = false. The game protects it from being dropped or deleted by accident
+	value?: ItemValue // absent = 0. A quest item has none: it can't be sold
 	interactions?: Interaction[] // on USE
 }
 

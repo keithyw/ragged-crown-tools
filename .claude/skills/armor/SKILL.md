@@ -38,6 +38,7 @@ Armor is worn: it has a slot. A shield is armor (a hand slot), not a weapon. Jew
 - `defenseValue`: **required**, a whole number, 0 or more, **no ceiling** (a character's total can get high, so values stay small and progressive). Use the starting table below and show it in the proposal for the owner to correct. No multipliers (owner, 2026-11-16).
 - `weight`: **required**, the weight of **one** piece, pound-sized (the items skill has the scale). Show it in the proposal and say when it is a guess.
 - `isQuestItem`: `true` only when the owner says the piece is a quest item (the game protects it from accidental deletion); never `false`.
+- `value`: optional price, `{ amount, currency }` (one currency, a whole number of 1 or more; `bronze`, `copper`, `iron`, `silver`, `gold` or `platinum`). Leave it out for 0. **Never on a quest item.** Don't invent prices: set one only when the owner gives it or the request asks for it, using the anchors in DATA-MODEL.md 8 as a guide.
 - `maxQuantity`, `numberOfUses`: leave out. No `interactions`, no `container`.
 
 ## Style is the name, not a field

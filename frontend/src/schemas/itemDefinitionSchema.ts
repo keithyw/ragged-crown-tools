@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import type { ItemLightSpec } from '@/lib/types'
+import type { ItemLightSpec, ItemValue } from '@/lib/types'
 import { currencyIdProblem } from '../lib/constants/currency'
 import { itemUseProblems } from '../lib/constants/items'
 import { itemDefSchema } from './contentSchemas'
+import { addValueIssues, saveValue, valueFormSchema } from './valueForm'
 
 const wholeNumber = (label: string) =>
 	z
@@ -27,6 +28,7 @@ export const itemDefinitionSchema = itemDefSchema
 				maxDepth: wholeNumber('Depth'),
 			})
 			.optional(),
+		value: valueFormSchema,
 		light: z
 			.object({
 				radius: wholeNumber('Light radius').optional(),
@@ -52,6 +54,7 @@ export const itemDefinitionSchema = itemDefSchema
 				message: problem.message,
 			})
 		}
+		addValueIssues(item, ctx)
 		const why = item.isCurrency && currencyIdProblem(item.id)
 		if (why) ctx.addIssue({ code: 'custom', path: ['id'], message: why })
 	})
@@ -59,8 +62,12 @@ export const itemDefinitionSchema = itemDefSchema
 	// Only the light is retyped: it comes out as the stored one.
 	.transform((item) => {
 		const { light } = item
-		const saved: Omit<typeof item, 'light'> & { light?: ItemLightSpec } = {
+		const saved: Omit<typeof item, 'light' | 'value'> & {
+			light?: ItemLightSpec
+			value?: ItemValue
+		} = {
 			...item,
+			value: saveValue(item.value),
 			// A flag that is off is left out ("absent = false"), not saved as false.
 			isQuestItem: item.isQuestItem || undefined,
 			isCurrency: item.isCurrency || undefined,

@@ -1,4 +1,4 @@
-import { glyphFields, tagField } from '@/components'
+import { glyphFields, tagField, valueFields } from '@/components'
 import type { FormField } from '@/lib/types'
 import type { ItemDefinitionFormData } from '@/schemas'
 
@@ -46,6 +46,7 @@ export const fields: FormField<ItemDefinitionFormData>[] = [
 		inputWidth: 'xs',
 		inputAttrs: { min: 1, step: 1 },
 	},
+	...valueFields<ItemDefinitionFormData>(),
 	{
 		name: 'isQuestItem',
 		label: 'Quest item (the game protects it from accidental deletion)',

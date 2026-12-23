@@ -30,3 +30,13 @@ export const currencyIdProblem = (id: string | undefined) =>
 	id && CURRENCY_ITEM_IDS.includes(id)
 		? undefined
 		: `A currency item's ID must be one of ${CURRENCY_ITEM_IDS.join(', ')}`
+
+// Why a def can't carry this value, or undefined if it can: a quest item can't
+// be sold, so it has none ([Merchants 2]). Used by the forms and the MCP.
+export const valueProblem = (def: {
+	isQuestItem?: boolean
+	value?: unknown
+}) =>
+	def.isQuestItem && def.value
+		? "A quest item can't be sold, so it has no value"
+		: undefined

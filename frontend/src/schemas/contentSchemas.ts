@@ -575,6 +575,13 @@ const carriedShape = {
 		.optional(),
 	numberOfUses: z.number().int().min(1).optional(),
 	isQuestItem: z.boolean().optional(),
+	// An amount of one currency; absent = 0 ([Merchants 2]).
+	value: z
+		.object({
+			amount: z.number().int().min(1, 'At least 1'),
+			currency: z.enum(CURRENCIES),
+		})
+		.optional(),
 	interactions: z.array(interactionSchema).optional(),
 }
 

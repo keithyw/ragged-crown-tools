@@ -21,6 +21,10 @@ export const ItemInspector = ({
 		{ key: 'Color', val: item.glyph.color },
 		{ key: 'Background', val: item.glyph.bg },
 		{ key: 'Uses', val: item.numberOfUses?.toString() ?? 'Unlimited' },
+		{
+			key: 'Value',
+			val: item.value ? `${item.value.amount} ${item.value.currency}` : 'None',
+		},
 		{ key: 'Quest item', val: item.isQuestItem ? 'Yes' : 'No' },
 		{ key: 'Currency', val: item.isCurrency ? 'Yes' : 'No' },
 		{ key: 'Food', val: item.isFood ? 'Yes' : 'No' },

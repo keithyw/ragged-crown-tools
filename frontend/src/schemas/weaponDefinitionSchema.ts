@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import type { ItemValue } from '../lib/types/defs'
 import { weaponDefSchema } from './contentSchemas'
+import { addValueIssues, saveValue, valueFormSchema } from './valueForm'
 
 // The weapon form: the stored weapon def, plus a required legacy id (the edit
 // hook needs one). The transform turns the form's shape back into the stored
@@ -11,10 +13,13 @@ export const weaponDefinitionSchema = weaponDefSchema
 			.trim()
 			.min(1, 'ID is required')
 			.regex(/^[A-Za-z0-9_-]+$/, 'Letters, numbers, - and _ only'), // user generated for now
+		value: valueFormSchema,
 	})
+	.superRefine(addValueIssues)
 	// Typed as its own input, so the form keeps plain booleans for the flags.
-	.transform((w): typeof w => ({
+	.transform((w): Omit<typeof w, 'value'> & { value?: ItemValue } => ({
 		...w,
+		value: saveValue(w.value),
 		isTwoHanded: w.isTwoHanded || undefined,
 		isMissile: w.isMissile || undefined,
 		isThrown: w.isThrown || undefined,

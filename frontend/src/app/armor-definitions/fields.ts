@@ -1,4 +1,4 @@
-import { glyphFields, tagField } from '@/components'
+import { glyphFields, tagField, valueFields } from '@/components'
 import { ARMOR_TYPES } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { ArmorDefinitionFormData } from '@/schemas'
@@ -66,6 +66,7 @@ export const fields: FormField<ArmorDefinitionFormData>[] = [
 		inputWidth: 'xs',
 		inputAttrs: { min: 1, step: 1 },
 	},
+	...valueFields<ArmorDefinitionFormData>(),
 	{
 		name: 'isQuestItem',
 		label: 'Quest item (the game protects it from accidental deletion)',

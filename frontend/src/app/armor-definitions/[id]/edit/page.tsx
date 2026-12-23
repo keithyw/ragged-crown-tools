@@ -45,6 +45,7 @@ const EditArmorDefinitionPage = () => {
 				weight: a.weight,
 				maxQuantity: a.maxQuantity,
 				numberOfUses: a.numberOfUses,
+				value: a.value,
 				isQuestItem: a.isQuestItem ?? false,
 				interactions: a.interactions,
 			}),

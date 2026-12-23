@@ -51,6 +51,7 @@ const EditWeaponDefinitionPage = () => {
 				weight: w.weight,
 				maxQuantity: w.maxQuantity,
 				numberOfUses: w.numberOfUses,
+				value: w.value,
 				isQuestItem: w.isQuestItem ?? false,
 				interactions: w.interactions,
 			}),

@@ -1,4 +1,4 @@
-import { glyphFields, tagField } from '@/components'
+import { glyphFields, tagField, valueFields } from '@/components'
 import { DICE, WEAPON_TYPES } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { WeaponDefinitionFormData } from '@/schemas'
@@ -88,6 +88,7 @@ export const fields: FormField<WeaponDefinitionFormData>[] = [
 		inputWidth: 'xs',
 		inputAttrs: { min: 1, step: 1 },
 	},
+	...valueFields<WeaponDefinitionFormData>(),
 	{
 		name: 'isQuestItem',
 		label: 'Quest item (the game protects it from accidental deletion)',
