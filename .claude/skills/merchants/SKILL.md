@@ -32,7 +32,7 @@ A townsperson who only talks (a farmer, a guard) is a solid **object** with a di
 ```
 
 - `id`, `name`, `kind`, `glyph`, `merchantType`: **required**. Everything else is optional.
-- `merchantType`: `trader` (a general store: sells its stock, buys anything with a value), a specialist (`blacksmith`, `bowyer`, `armorer`: sells and buys only its own kind of goods; the type restricts what its placement's pool may hold, [Merchants 5]), `innkeeper` or `barkeep`. It decides what a placement may carry. **Only the trader and the specialists have any logic designed**; make an innkeeper or barkeep only when the request names one, and say its placement rules aren't designed yet ([Merchants 7], [Merchants 8]). A specialist's services (improving quality) are [Merchants 9], not built: don't put them in the data. A specialist needs its own sprite, not the general trader's.
+- `merchantType`: `trader` (a general store: sells its stock, buys anything with a value), a specialist (`blacksmith`, `bowyer`, `armorer`: sells and buys only its own kind of goods; the type restricts what its placement's pool may hold, [Merchants 5]), an `innkeeper` (rest and party management; its placement lists rooms, DATA-MODEL 24.3) or `barkeep`. It decides what a placement may carry. **A barkeep has nothing designed yet** ([Merchants 8]): make one only when the request names one, and say so. A specialist's services (improving quality) are [Merchants 9], not built: don't put them in the data. A specialist needs its own sprite, not the general trader's.
 - A trainer is not a merchant type (undecided).
 
 ## Never put these in the data

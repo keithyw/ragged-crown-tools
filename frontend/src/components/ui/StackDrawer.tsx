@@ -270,8 +270,14 @@ export const StackDrawer = ({
 										<div className='text-xs text-gray-500'>
 											{p.defKind}
 											{p.quantity !== undefined && ` · x${p.quantity}`}
-											{p.defKind === 'merchant' && !p.stock && (
-												<span className='text-amber-700'> · No stock</span>
+											{p.defKind === 'merchant' && !p.stock && !p.rooms && (
+												<span className='text-amber-700'>
+													{' '}
+													· No{' '}
+													{def?.merchantType === 'innkeeper'
+														? 'rooms'
+														: 'stock'}
+												</span>
 											)}
 											{p.defKind === 'portal' && !p.destination && (
 												<span className='text-amber-700'>

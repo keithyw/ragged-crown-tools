@@ -542,6 +542,7 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 					'isFixedStock',
 					'priceAdjustment',
 					'maxCurrency',
+					'rooms',
 				]
 					.filter((k) => p[k] !== undefined)
 					.map((k) =>
@@ -1472,9 +1473,22 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 				'isFixedStock',
 				'priceAdjustment',
 				'maxCurrency',
+				'rooms',
 			] as const) {
 				if (p[f] !== undefined && p.defKind !== 'merchant') {
 					problems.push(`- ${at}.${f}: only a merchant has it`)
+				}
+			}
+			// Rooms are an innkeeper's; stock is for the merchants that sell goods.
+			if (def?.kind === 'merchant') {
+				if (p.rooms !== undefined && def.merchantType !== 'innkeeper') {
+					problems.push(`- ${at}.rooms: only an innkeeper offers rooms`)
+				}
+				if (
+					(p.stock !== undefined || p.isFixedStock !== undefined) &&
+					def.merchantType === 'innkeeper'
+				) {
+					problems.push(`- ${at}.stock: an innkeeper has no stock`)
 				}
 			}
 			if (p.stock && def?.kind === 'merchant' && def.merchantType) {
@@ -1581,6 +1595,7 @@ type Loose2 = {
 	isFixedStock?: boolean
 	priceAdjustment?: number
 	maxCurrency?: number
+	rooms?: string[]
 	customValues?: Record<
 		string,
 		{

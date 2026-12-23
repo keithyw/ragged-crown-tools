@@ -9,7 +9,7 @@ import {
 	WEAPON_MATERIALS,
 	WEAPON_TYPES,
 } from '../lib/constants/gear'
-import { MERCHANT_TYPES } from '../lib/constants/merchants'
+import { MERCHANT_TYPES, ROOM_TYPES } from '../lib/constants/merchants'
 import { MONSTER_RARITIES } from '../lib/constants/monsters'
 import { giveEntries } from '../lib/utils/gives'
 import { tagListSchema } from './tagSchema'
@@ -787,6 +787,11 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 		.int('Price adjustment must be a whole number')
 		.min(-100, 'Price adjustment cannot go below -100')
 		.transform((v) => (v === 0 ? undefined : v) as number | undefined)
+		.optional(),
+	// Innkeepers only: the rooms offered. None is stored as absent.
+	rooms: z
+		.array(z.enum(ROOM_TYPES, { error: 'Choose a room type' }))
+		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
 		.optional(),
 	maxCurrency: z
 		.number({ error: 'Maximum currency must be a number' })

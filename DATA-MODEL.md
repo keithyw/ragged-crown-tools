@@ -349,6 +349,7 @@ interface Placement {
 	isFixedStock?: boolean // merchants only: no roll
 	priceAdjustment?: number // merchants only: whole percent, absent = 0
 	maxCurrency?: number // merchants only: most gold held
+	rooms?: RoomType[] // innkeepers only (24.3)
 }
 ```
 
@@ -1316,7 +1317,7 @@ interface Merchant {
 }
 ```
 
-- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's does not (it sells rest and party management, [Merchants 7]); a barkeep sells food and drink ([Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
+- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's holds its rooms instead (24.3, [Merchants 7]); a barkeep sells food and drink ([Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
 - **First type: the general trader.** It sells its stock and **buys anything that has a `value`** (no limit by item type). What stops it buying is its currency. Quest items have no `value`, so they are never traded. A contraband idea may come later.
 - **Nothing here is per item.** There is no custom price for one item; the base `value` (section 8) is the start, and the factors below adjust it.
 
@@ -1341,6 +1342,17 @@ _Owner, 2026-12-23. Built in the game; tried in the browser by the owner._
 - **Working assumptions, not decided:** a `maxCurrency` left out means no limit; a fixed stock offers the top of each entry's range; an innkeeper and a barkeep only say they have nothing to trade yet.
 - **Buy-back** (owner, 2026-12-23): what the party sells joins the merchant's stock for the rest of the day, so a mistaken sale can be undone. It sells at the same adjusted price as any other stock, and goes in the next restock like everything else.
 - **Other types** (an innkeeper listing rooms with (R)ent, a barkeep) will have their own menus ([Merchants 7], [Merchants 8]).
+
+### 24.3 The innkeeper
+
+_Owner, 2026-12-23 ([Merchants 7]). Tools built; the game's side for existing characters; recruiting waits for [NPCs 4]._
+
+An innkeeper (`merchantType: 'innkeeper'`) sells **rest** and manages **who is in the party**. It has no stock and trades no goods.
+
+- **Rooms.** `RoomType` is a short list in code (`ROOM_TYPES`, `lib/constants/merchants.ts`): `barn`, `standard`, `suite`, with more to come. Each has a **base price** in one currency (`ROOMS`; first guesses: barn 5 silver, standard 3 gold, suite 2 platinum, against the high-class inn anchor of 2-3 platinum, section 8). A placement lists the rooms it **offers** (`rooms`) and its one **`priceAdjustment`** inflates or lowers them all, so the same inn is dearer in a rich city. It also carries **`maxCurrency`** (gold, as in 24.1): the most the innkeeper holds, which a thief can pick.
+- **A rest at the inn** costs the room's price for the whole party for the night (assumption), paid by the active character (coins can be pooled first, as when trading). It is **the same as a bed's rest for now**: 8 hours, never interrupted, no food, everyone healed (11.1). Rooms may later change what a rest recovers (a night in a barn is uncomfortable and may bring something home). It works in a zone that disallows rest.
+- **Party management.** Each inn keeps **its own roster** (per placement, runtime state like a merchant's stock). A character removed from the party at an inn **waits there** until added back at the same inn; recruited NPCs will behave the same way. The party has **at least 1** member and **at most its party points**, which will become a **global flag** raised by quests ([Interactions 23]); **4 for now**. PCs and NPCs share the limit, and a full party can't add anyone until someone is removed.
+- **Not designed:** a room's effect on recovery or illness, per-head pricing, a barkeep (24, [Merchants 8]).
 
 ### 24.2 Runtime state
 

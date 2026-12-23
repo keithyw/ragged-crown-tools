@@ -151,13 +151,12 @@ export interface PortalDef extends BaseDef {
 
 // What a merchant is, which decides what a placement of it may carry
 // (DATA-MODEL.md 24). A trainer may join; not decided.
+// The rooms an innkeeper may offer (DATA-MODEL.md 24.3); each has a base price
+// in code (`ROOMS`, lib/constants/merchants.ts).
+export type RoomType = 'barn' | 'standard' | 'suite'
+
 export type MerchantType =
-	| 'trader'
-	| 'blacksmith'
-	| 'bowyer'
-	| 'armorer'
-	| 'innkeeper'
-	| 'barkeep'
+	'trader' | 'blacksmith' | 'bowyer' | 'armorer' | 'innkeeper' | 'barkeep'
 
 // Someone the player trades with (DATA-MODEL.md 24). An entity of its own, not
 // an object: the stock, prices and currency are set per placement, so the def

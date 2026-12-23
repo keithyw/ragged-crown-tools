@@ -4,7 +4,7 @@
 
 import type { Destination, Kind, Position } from './core'
 import type { Currency } from './currency'
-import type { TileDef } from './defs'
+import type { RoomType, TileDef } from './defs'
 import type { Qualifiers } from './gear'
 import type { GiveFields, Interaction, StatTarget } from './interactions'
 
@@ -30,6 +30,8 @@ export interface Placement {
 	isFixedStock?: boolean // absent = false, never stored `false`: the pool's set quantities, no roll
 	priceAdjustment?: number // whole percent, may be negative; absent = 0, never stored 0. Applies to sales and purchases
 	maxCurrency?: number // most gold held at a time, whole number; the merchant converts coin
+	// Innkeepers only (24.3): the rooms offered. `priceAdjustment` and `maxCurrency` apply too.
+	rooms?: RoomType[]
 }
 
 // One monster group of an encounter ([Combat 7], [Combat 1]): a monster def

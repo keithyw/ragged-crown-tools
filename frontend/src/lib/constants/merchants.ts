@@ -4,7 +4,8 @@
 //
 // The schema file imports this one by a relative path (not '@/'), because the
 // MCP runs it through tsx (ARCHITECTURE.md 6.1).
-import type { MerchantType } from '../types/defs'
+import type { Currency } from '../types/currency'
+import type { MerchantType, RoomType } from '../types/defs'
 
 type AllListed<U, L extends readonly U[]> = [Exclude<U, L[number]>] extends [
 	never,
@@ -62,4 +63,23 @@ export const merchantStockProblem = (
 		default:
 			return `a ${type} has no stock`
 	}
+}
+
+// The rooms an innkeeper offers (DATA-MODEL.md 24.3). The list and the base
+// prices live in code, like materials; a placement picks which are offered and
+// its `priceAdjustment` inflates or lowers them all. First guesses, for the
+// owner to tune: one currency each, so a night is paid in one kind of coin.
+export const ROOM_TYPES = [
+	'barn',
+	'standard',
+	'suite',
+] as const satisfies readonly RoomType[]
+
+export const ROOMS: Record<
+	RoomType,
+	{ label: string; price: { amount: number; currency: Currency } }
+> = {
+	barn: { label: 'Barn', price: { amount: 5, currency: 'silver' } },
+	standard: { label: 'Standard room', price: { amount: 3, currency: 'gold' } },
+	suite: { label: 'Suite', price: { amount: 2, currency: 'platinum' } },
 }
