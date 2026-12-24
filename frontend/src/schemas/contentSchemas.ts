@@ -26,6 +26,8 @@ import type {
 	ContainerSpec,
 	CustomValue,
 	Destination,
+	FlagType,
+	FlagValue,
 	GiveEntry,
 	GiveFields,
 	Glyph,
@@ -111,6 +113,43 @@ const amount = z.number().int().min(1)
 // A whole-number percentage (GIVE_ITEM's chance, [Interactions 16]).
 const chance = z.number().int().min(0).max(100)
 
+const flagFields = {
+	flag: z.string().min(1, 'Enter a flag name.'),
+	flagType: (
+		z.enum(['GLOBAL', 'ZONE']) satisfies z.ZodType<FlagType>
+	).optional(),
+}
+
+// A global flag's name is shared by the whole game, so it is held to camelCase
+// ([Interactions 30]). Zone flag names are left as they are.
+const checkFlagName = (
+	f: { flag: string; flagType?: FlagType },
+	ctx: z.RefinementCtx,
+) => {
+	if (f.flagType === 'GLOBAL' && !/^[a-z][a-zA-Z0-9]*$/.test(f.flag)) {
+		ctx.addIssue({
+			code: 'custom',
+			path: ['flag'],
+			message: 'A global flag name is camelCase (recruitsTrusted).',
+		})
+	}
+}
+
+const flagConditionSchema = <T extends 'FLAG_SET' | 'FLAG_NOT_SET'>(type: T) =>
+	z.object({ type: z.literal(type), ...flagFields }).superRefine(checkFlagName)
+
+const setFlagSchema = z
+	.object({
+		type: z.literal('SET_FLAG'),
+		...flagFields,
+		value: (
+			z.union([z.boolean(), z.string().min(1), z.number()], {
+				error: 'Enter a value for the flag.',
+			}) satisfies z.ZodType<FlagValue>
+		).optional(),
+	})
+	.superRefine(checkFlagName)
+
 // Like the custom actions below: a custom item check leaves the item and amount
 // to each placement, so nothing but the flag is kept (DATA-MODEL.md 4.6).
 //
@@ -154,8 +193,8 @@ const hasItemSchema = z
 
 export const conditionSchema = z.discriminatedUnion('type', [
 	hasItemSchema,
-	z.object({ type: z.literal('FLAG_SET'), flag: z.string().min(1) }),
-	z.object({ type: z.literal('FLAG_NOT_SET'), flag: z.string().min(1) }),
+	flagConditionSchema('FLAG_SET'),
+	flagConditionSchema('FLAG_NOT_SET'),
 	z.object({ type: z.literal('ENCOUNTER_BEATEN') }),
 	z.object({ type: z.literal('ENCOUNTER_NOT_BEATEN') }),
 ]) satisfies z.ZodType<Condition>
@@ -435,7 +474,7 @@ export const actionSchema = z.discriminatedUnion('type', [
 	itemActionSchema('TAKE_ITEM'),
 	giveCurrencySchema,
 	giveLootSchema,
-	z.object({ type: z.literal('SET_FLAG'), flag: z.string().min(1) }),
+	setFlagSchema,
 	spawnSchema,
 	spawnMonsterSchema,
 	randomEncounterSchema,

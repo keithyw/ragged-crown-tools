@@ -6,6 +6,7 @@ import {
 	ConfirmationModal,
 	CustomValueInput,
 	DestinationPickerModal,
+	InteractionsEditor,
 	MerchantStockSection,
 	QualifierPicker,
 	ReorderableList,
@@ -138,8 +139,12 @@ export const StackDrawer = ({
 		? placedDefs.get(defKey(selected.defKind, selected.defId))
 		: undefined
 	const selectedName = selectedDef?.name ?? 'this placement'
-	// Only interactions with something to fill in are shown.
-	const slotGroups = (selectedDef?.interactions ?? [])
+	// Only interactions with something to fill in are shown, the placement's own
+	// first, as they run.
+	const slotGroups = [
+		...(selected?.interactions ?? []),
+		...(selectedDef?.interactions ?? []),
+	]
 		.map((i) => ({ interaction: i, slots: customSlotsOf(i) }))
 		.filter((g) => g.slots.length > 0)
 	// "Oak at 3,4" for a REMOVE_OBJECT target, wherever it is on the map.
@@ -206,6 +211,17 @@ export const StackDrawer = ({
 				if (p.uid !== selectedUid) return p
 				const next = { ...p, flagName }
 				if (!flagName) delete next.flagName
+				return next
+			}),
+		)
+
+	// Removing the last one removes the key.
+	const setInteractions = (interactions: Interaction[]) =>
+		onChange(
+			stack.map((p) => {
+				if (p.uid !== selectedUid) return p
+				const next: Placement = { ...p, interactions }
+				if (interactions.length === 0) delete next.interactions
 				return next
 			}),
 		)
@@ -381,6 +397,23 @@ export const StackDrawer = ({
 								onChange(stack.map((p) => (p.uid === next.uid ? next : p)))
 							}
 						/>
+					)}
+					{(selected?.defKind === 'object' ||
+						selected?.defKind === 'portal') && (
+						<div className='mt-6 border-t border-gray-200 pt-4'>
+							<p className='mb-2 text-xs text-gray-500'>
+								Interactions on this placement only. They are tried before the
+								definition&apos;s.
+							</p>
+							<InteractionsEditor
+								key={selected.uid}
+								title={`Flags and dialog on this ${selectedName}`}
+								value={selected.interactions}
+								onChange={setInteractions}
+								forObject={selected.defKind === 'object'}
+								showDetails
+							/>
+						</div>
 					)}
 					{(selected?.defKind === 'object' ||
 						selected?.defKind === 'portal') && (

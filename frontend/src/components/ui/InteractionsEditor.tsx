@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Button, InteractionModal, ReorderableList } from '@/components'
 import { usePlaceableDefs } from '@/hooks'
-import type { Interaction, InteractionType } from '@/lib/types'
+import type { FlagType, Interaction, InteractionType } from '@/lib/types'
 import { blankInteraction, summarizeInteraction } from '@/lib/utils'
 
 interface InteractionsEditorProps {
@@ -12,6 +12,31 @@ interface InteractionsEditorProps {
 	defaultTrigger?: InteractionType // what a new interaction starts on
 	forItem?: boolean // the list is an item's uses (on: USE)
 	forObject?: boolean // offers the actions only an object has
+	title?: string // in place of the default heading
+	// Lists each flag with its value and each dialog in full under the summary.
+	showDetails?: boolean
+}
+
+// What a one-line summary cuts short or leaves out.
+const detailLines = ({ conditions = [], actions }: Interaction) => {
+	const flagName = (f: { flag: string; flagType?: FlagType }) =>
+		`${f.flagType === 'GLOBAL' ? 'global' : 'zone'} flag ${f.flag}`
+	return [
+		...conditions.flatMap((c) =>
+			c.type === 'FLAG_SET'
+				? [`Requires ${flagName(c)} to be set`]
+				: c.type === 'FLAG_NOT_SET'
+					? [`Requires ${flagName(c)} to be unset`]
+					: [],
+		),
+		...actions.flatMap((a) =>
+			a.type === 'SET_FLAG'
+				? [`Sets ${flagName(a)} = ${String(a.value ?? true)}`]
+				: a.type === 'SHOW_DIALOG' && !a.custom
+					? [`Dialog: "${a.text}"`]
+					: [],
+		),
+	]
 }
 
 // The list of an object's interactions, with a modal to add and edit one.
@@ -23,6 +48,8 @@ export const InteractionsEditor = ({
 	defaultTrigger,
 	forItem = false,
 	forObject = false,
+	title,
+	showDetails = false,
 }: InteractionsEditorProps) => {
 	const list = value ?? []
 	const { defs, isLoading, defName } = usePlaceableDefs()
@@ -36,7 +63,7 @@ export const InteractionsEditor = ({
 	return (
 		<section>
 			<h3 className='mb-2 text-sm font-bold text-gray-700'>
-				{forItem ? 'Uses (the use command)' : 'Interactions'}
+				{title ?? (forItem ? 'Uses (the use command)' : 'Interactions')}
 			</h3>
 			{list.length === 0 ? (
 				<p className='mb-3 text-sm text-gray-500'>
@@ -58,6 +85,15 @@ export const InteractionsEditor = ({
 							<div className='flex items-center justify-between gap-3 text-sm text-gray-900'>
 								<span className='min-w-0'>
 									{summarizeInteraction(it, names)}
+									{showDetails &&
+										detailLines(it).map((line, i) => (
+											<span
+												key={i}
+												className='mt-1 block text-xs text-gray-600'
+											>
+												{line}
+											</span>
+										))}
 								</span>
 								<span className='flex shrink-0 gap-2'>
 									<Button

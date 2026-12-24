@@ -385,7 +385,7 @@ interface Interaction {
 
 `Action` and `Condition` are **discriminated unions on `type`**, each type carrying only its own fields, not one bag of optionals. The old `tile` field is gone (appearance is the placement's def glyph).
 
-`InteractionType` is `WALK`, `TALK`, `PICKUP`, `DROP`, `USE`, `OPEN`, `CLOSE`, `BUMP_INTERACT` and `SEARCH` (4.8). Stepping onto a space is `WALK` (one movement point), so fire and the pirate mound trigger `on: WALK`.
+`InteractionType` is `WALK`, `TALK`, `PICKUP`, `DROP`, `USE`, `OPEN`, `CLOSE`, `BUMP_INTERACT` and `SEARCH` (4.8). Stepping onto a space is `WALK` (one movement point), so fire and the pirate mound trigger `on: WALK`. **Arriving through a portal** on a cell runs its `WALK` too (owner, 2026-12-24, [Interactions 30]), so a space at a zone's arrival point can greet the party.
 
 ### 4.1 Precedence (which interaction runs)
 
@@ -579,21 +579,25 @@ Looking only tells the player what is there (4.7). **Searching** is deliberate: 
 
 ### 4.9 Flags
 
-_Decided with the owner on 2026-11-30 ([Interactions 17], epic [Interactions 23]). Only zone flags exist for now. Names are provisional._
+_Decided with the owner on 2026-11-30 ([Interactions 17], epic [Interactions 23]). Global flags were added on 2026-12-21 ([Interactions 30]); built in the tools and the game. In the game, global flags are kept in the saved game's `worldState.flags`. Names are provisional._
 
 A flag is a piece of state an object remembers: a quest handed in, a chest unlocked.
 
+- **`flagType` says where a flag lives**, not the type of its value: `ZONE` (also when absent) or `GLOBAL`. It is on `SET_FLAG`, `FLAG_SET` and `FLAG_NOT_SET`.
+- **A global flag** belongs to the whole game: one map, flag name to value, with no object entry, so any object in any zone can set or check it. Its name is camelCase (`recruitsTrusted`) and the designer keeps it unique.
 - **Each zone has its own flags**, so the same name in two zones never clashes.
-- **Each placed object has one entry** in its zone's flags. `SET_FLAG`, `FLAG_SET` and `FLAG_NOT_SET` read and write a **field inside that entry** (`unlocked`). So one def placed twice, in one zone or in two, keeps separate state.
+- **Each placed object has one entry** in its zone's flags. A `ZONE` `SET_FLAG`, `FLAG_SET` or `FLAG_NOT_SET` reads and writes a **field inside that entry** (`unlocked`). So one def placed twice, in one zone or in two, keeps separate state.
 - **The entry's key is the placement's `uid`**, unless the placement has a **`flagName`**. A flag name is set on the placement in the zone builder, never on the def. It must be unique within its zone; the builder and the MCP refuse a duplicate. It makes the entry easy to find later and is never required.
-- A set flag is `true`. Unset reads as not set.
+- **A value** is a boolean, a number or a string. `SET_FLAG` without a `value` sets `true`. Unset (or `false`) reads as not set; comparing values is [Interactions 26].
 - **Runtime state**, like interaction counts (section 5). The game keeps a zone's flags with its runtime copy, so a zone left and revisited remembers them.
 
 ```ts
+type FlagValue = boolean | string | number
+type GlobalFlags = Record<string, FlagValue> // flag -> value
 type ZoneFlags = Record<string, Record<string, FlagValue>> // entry key (flagName or uid) -> flag -> value
 ```
 
-**Later, not designed** (the epic [Interactions 23]): one object setting or checking another's entry (a lever and a drawbridge), flags at other levels (global, party, character), namespaces, a flag editor, and comparing values.
+**Later, not designed** (the epic [Interactions 23]): one object setting or checking another's entry (a lever and a drawbridge), flags at other levels (party, character), namespaces, a flag editor, and comparing values.
 
 ## 5. Authored vs runtime
 

@@ -6,6 +6,7 @@ import {
 	BaseModal,
 	Button,
 	CheckboxInput,
+	FlagFields,
 	GiveItemList,
 	ItemCombobox,
 	QualifierPicker,
@@ -51,6 +52,7 @@ const defKey = (kind: Kind, id: string) => `${kind}:${id}`
 const issueText = (issue: { path: PropertyKey[]; message: string }) => {
 	if (issue.path[0] === 'conditions' && typeof issue.path[1] === 'number') {
 		const n = issue.path[1] + 1
+		if (issue.path[2] === 'flag') return `Condition ${n}: ${issue.message}`
 		return issue.path[2] === 'itemId'
 			? `Condition ${n}: choose an item`
 			: `Condition ${n}: enter an amount of 1 or more`
@@ -333,14 +335,10 @@ const InteractionForm = ({
 								})}
 							{(condition.type === 'FLAG_SET' ||
 								condition.type === 'FLAG_NOT_SET') && (
-								<TextInput
+								<FlagFields
 									id={`condition-${i}-flag`}
-									label='Flag'
-									placeholder='unlocked'
-									value={condition.flag}
-									onChange={(e) =>
-										setCondition(i, { ...condition, flag: e.target.value })
-									}
+									draft={condition}
+									onChange={(next) => setCondition(i, next)}
 								/>
 							)}
 							{config.customizable && !forItem && (
@@ -519,6 +517,14 @@ const InteractionForm = ({
 										/>
 									)
 								})}
+							{action.type === 'SET_FLAG' && (
+								<FlagFields
+									id={`action-${i}-flag`}
+									draft={action}
+									withValue
+									onChange={(next) => setAction(i, next)}
+								/>
+							)}
 							{action.type === 'SPAWN' && !action.custom && (
 								<QualifierPicker
 									id={`action-${i}-qualifiers`}

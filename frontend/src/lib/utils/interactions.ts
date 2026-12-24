@@ -2,6 +2,7 @@ import type {
 	Action,
 	CharacterStat,
 	Condition,
+	FlagType,
 	GiveEntry,
 	Interaction,
 	InteractionType,
@@ -66,6 +67,9 @@ export const RECEIVERS: { value: StatTarget; label: string }[] = [
 	{ value: 'character', label: 'One character' },
 	{ value: 'party', label: 'Each party member (full amount)' },
 ]
+
+const flagLabel = (f: { flag: string; flagType?: FlagType }) =>
+	`${f.flagType === 'GLOBAL' ? 'global ' : ''}flag "${f.flag}"`
 
 // Only hp and sp are bars with a current and a max.
 const isBarStat = (stat: CharacterStat) => stat === 'hp' || stat === 'sp'
@@ -293,20 +297,16 @@ export const ACTION_TYPES: ActionTypeConfig[] = [
 		summary: () => 'remove this object',
 	},
 	{
-		// A field in this object's own entry in its zone's flags
-		// ([Interactions 17]).
+		// DATA-MODEL.md 4.9. Its fields are the editor's FlagFields.
 		type: 'SET_FLAG',
-		label: "Set this object's flag",
-		fields: [
-			{
-				key: 'flag',
-				label: 'Flag',
-				input: 'text',
-				placeholder: 'unlocked',
-			},
-		],
+		label: 'Set a flag',
+		fields: [],
 		blank: () => ({ type: 'SET_FLAG', flag: '' }),
-		summary: (a) => (a.type === 'SET_FLAG' ? `set flag "${a.flag}"` : ''),
+		summary: (a) => {
+			if (a.type !== 'SET_FLAG') return ''
+			const value = a.value === undefined ? '' : ` to ${String(a.value)}`
+			return `set ${flagLabel(a)}${value}`
+		},
 	},
 	{
 		// The def's altLook (DATA-MODEL.md 14.2). Objects only.
@@ -365,17 +365,15 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 		blank: () => ({ type: 'HAS_ITEM', itemId: '', amount: 1 }),
 	},
 	{
-		// A field in this object's own entry in its zone's flags
-		// ([Interactions 17]).
 		type: 'FLAG_SET',
-		label: "This object's flag is set",
-		fields: [{ key: 'flag', label: 'Flag', input: 'text' }],
+		label: 'A flag is set',
+		fields: [],
 		blank: () => ({ type: 'FLAG_SET', flag: '' }),
 	},
 	{
 		type: 'FLAG_NOT_SET',
-		label: "This object's flag is not set",
-		fields: [{ key: 'flag', label: 'Flag', input: 'text' }],
+		label: 'A flag is not set',
+		fields: [],
 		blank: () => ({ type: 'FLAG_NOT_SET', flag: '' }),
 	},
 	{
@@ -426,9 +424,9 @@ export const summarizeCondition = (
 			if (condition.custom) return 'has an item (set per placement)'
 			return `has ${ctx.defName('item', condition.itemId)}${condition.amount > 1 ? ` x${condition.amount}` : ''}`
 		case 'FLAG_SET':
-			return `flag "${condition.flag}" is set`
+			return `${flagLabel(condition)} is set`
 		case 'FLAG_NOT_SET':
-			return `flag "${condition.flag}" is not set`
+			return `${flagLabel(condition)} is not set`
 		case 'ENCOUNTER_BEATEN':
 			return 'its encounter is beaten'
 		case 'ENCOUNTER_NOT_BEATEN':

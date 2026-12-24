@@ -5,11 +5,17 @@
 import type { Destination, Kind } from './core'
 import type { Qualifiers } from './gear'
 
+// Flags (DATA-MODEL.md 4.9). `flagType` is where a flag lives, not the type of
+// its value: ZONE (also when absent) is the object's own entry in its zone's
+// flags, GLOBAL is one map for the whole game.
+export type FlagType = 'GLOBAL' | 'ZONE'
+export type FlagValue = boolean | string | number
+
 export type Condition =
 	| { type: 'HAS_ITEM'; itemId: string; amount: number; custom?: never }
 	| { type: 'HAS_ITEM'; custom: true; slot: string }
-	| { type: 'FLAG_SET'; flag: string }
-	| { type: 'FLAG_NOT_SET'; flag: string }
+	| { type: 'FLAG_SET'; flag: string; flagType?: FlagType }
+	| { type: 'FLAG_NOT_SET'; flag: string; flagType?: FlagType }
 	// Whether this placement's own set encounter (SPAWN_MONSTER) has been won
 	// (DATA-MODEL.md 10). No name: the mark is per placement uid, so two nests
 	// from one def never share it.
@@ -67,7 +73,12 @@ export type Action =
 	| { type: 'GIVE_ITEM'; custom: true; slot: string }
 	| { type: 'TAKE_ITEM'; itemId: string; amount?: number; custom?: never }
 	| { type: 'TAKE_ITEM'; custom: true; slot: string }
-	| { type: 'SET_FLAG'; flag: string }
+	| {
+			type: 'SET_FLAG'
+			flag: string
+			flagType?: FlagType
+			value?: FlagValue // absent = true
+	  }
 	| {
 			type: 'SPAWN'
 			defKind: Kind
