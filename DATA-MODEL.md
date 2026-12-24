@@ -1409,6 +1409,11 @@ The game's side only: the tools never read a save. It is written down here becau
 - **Anywhere on the map**, but not during a fight, which has its own commands.
 - **Loading** is an option on the main menu, which is also where the player lands after a party wipe.
 - **Kept in the browser's local storage** for now.
+- **The save prompt starts with the title last saved or loaded** (owner, 2026-12-24), empty in a new game. It can be edited to make a separate save, or another save's title picked from a list.
+- **A title that already exists** asks for confirmation before anything changes. On yes, the old save is replaced entirely, its party and state included (owner, 2026-12-24).
+- **A new game starts from scratch**, with the party taken from the created characters and nothing from an earlier or loaded game. Different saves can hold different parties.
+- **The list shows each save's title and when it was made**, as `MM/DD/YYYY HH:MM:SS am/pm` in local time.
+- **No deleting saves yet** ([Game 44]).
 
 ### 25.1 What a save holds
 
