@@ -661,7 +661,7 @@ An entry is an **instance**, like a line item on an order: it points at a def an
 - **Merge.** Two entries merge only when they are the same def **and every qualifier is identical**: silver arrows +1 merge only with silver arrows +1. Merging fills the target up to the def's `maxQuantity` and leaves the remainder in the source entry as its own cell.
 - **Drop, trade, merge and rearrange** are the first operations. Sorting and search are later.
 - **Trade** is between characters in the party. Stores and NPC trade are out of scope.
-- **Saving** is not designed. There is no saved-game feature yet; the inventory is runtime state until there is one (Trello, Game list).
+- **Saving** is section 25, not built yet; the inventory is runtime state until then.
 - **Weight** is computed in the game, never stored: the carried total is the entries' def weights times their quantities, and the limit is strength x 20 (`encumbrance`, `carryLimit` and `fitsInInventory` in the game's `src/utils/inventory.ts`; [Inventory 8], [Inventory 26]). Giving, trading and getting an item all run the same check.
 - **Who receives and who is checked** (2026-11-19, as built): a `GIVE_ITEM` interaction pools its items and the player hands them out to party members in a give menu ([Game 17]); `HAS_ITEM` checks the character the player chooses ([Game 18]) when a command chooses one (`O`). **A command that chooses no character (talk, `T`, [Game 25]) searches the whole party** (owner, 2026-11-23): `HAS_ITEM` passes if any member carries the item, and `TAKE_ITEM` removes the first matching entry it finds, in party order then inventory order. Taking every matching item is out of scope for now.
 - **Equipment** (owner, 2026-11-19, [Inventory 37]; rules in [Inventory 40] weapons, [Inventory 41] armor). An equipped piece **never leaves the inventory** (there is no paper doll, and the inventory is not a backpack the player looks into), so it still counts toward weight; unequipping only clears the mark. The inventory cell shows a **small slot icon over an equipped piece** (a hand over gloves, a chest piece over a breastplate, a helmet over a leather cap). What is equipped is a **separate equipment map on the character**, keyed by slot, pointing at inventory entries by `uid`; it is the same for weapons and armor, and the icons read it. Armor slots: one per armor `type`, except **10 ring slots** (fingers) and **2 earring slots**; one wrists slot (bracers come as a pair), one neck, one brooch, one shield. **A brooch needs a cloak worn**, and taking the cloak off unequips the brooch too. Putting a piece into a taken slot **swaps** it: the old piece is unequipped. A shield and a two-handed weapon exclude each other: equipping a shield unequips a two-handed weapon (the other hand is bare), and equipping a two-handed weapon unequips the shield and anything in the other hand. **Weapons** ([Inventory 40]): a character has two hands and holds one two-handed weapon, two one-handed weapons, or one weapon and a shield. A two-handed weapon never goes with a second weapon; what is two-handed is the def's `isTwoHanded` flag, not its type (bows and crossbows are flagged). A missile weapon (bow, crossbow, sling) needs its ammo **equipped** in the **one ammo slot**, which takes no hand (a quiver of normal arrows and a quiver of +1 arrows are different pieces); ammo has no model yet ([Inventory 42]). A sling is one-handed and goes with a shield. A thrown weapon is one-handed and goes with a shield; held with a second weapon it is used as a melee weapon (two daggers are fine). Equipping a one-handed weapon with both hands full unequips the **first equipped weapon in the inventory array** (there is no primary hand). Whether every one-handed weapon may be dual wielded may become a flag later (size). **A lit or unlit light** (section 13.4) can be held too, counting as a one-handed weapon in these rules.
@@ -822,7 +822,7 @@ The game is time based: there is a set time before the end game, so time is a re
 - **A combat round is 1 minute**, as in AD&D, so a longer fight takes longer (owner, 2026-11-28, [Time 4]). It is on top of the minute for the step or bump that started the fight. Fleeing costs nothing (today the party can only flee before the first round), and neither does handing out loot afterwards. Built in the game ([Time 14]).
 - **A rest is 8 hours**, as a standard ([Time 5]).
 - **The player sees the time as a day count**, in a section above the event log, as in The Magic Candle. More (hours, a date) can go there later ([Time 3]).
-- **Runtime state**, like the inventory (section 7): the clock is the game's, never zone data, and saving it waits for saved games.
+- **Runtime state**, like the inventory (section 7): the clock is the game's, never zone data, and saving it is section 25.
 
 ### 11.1 Resting
 
@@ -1393,6 +1393,65 @@ Like flags and interaction counts (section 5), kept with the zone's runtime copy
 - **The currency held** goes down as the player sells and up as they buy.
 - **Both refill once a day** (the game clock, section 11). **A restock is fresh**: the whole stock is rerolled and the currency set back to its maximum, as if everything was bought offscreen. It is not a top-up.
 - **Later:** restocking by area (a high-level region shouldn't let players farm powerful goods), a bargaining or negotiation skill that counters the price adjustment, and quality and material changing prices (section 8).
+
+## 25. Saved games
+
+_Decided with the owner on 2026-12-23 and 2026-12-24 ([Game 14]). Nothing is built yet: saving and loading is [Game 41], the quest item record [Game 42], the flag check [Game 43]. Names are provisional._
+
+The game's side only: the tools never read a save. It is written down here because **how content is changed decides whether old saves still work** (25.4).
+
+- **Several saves**, each with a title the player types. **`q`** on the map prompts for it.
+- **Manual only, no autosave**, so a disaster such as a wipe never forces a restart from scratch.
+- **Anywhere on the map**, but not during a fight, which has its own commands.
+- **Loading** is an option on the main menu, which is also where the player lands after a party wipe.
+- **Kept in the browser's local storage** for now.
+
+### 25.1 What a save holds
+
+- Its title, dates and the game version (25.3).
+- The current zone, the party's position and the portals entered (for `{ back: true }`, 1.3).
+- **Per zone, only what the player changed** (25.2), and its flags (4.9).
+- Global flags ([Interactions 30]) and the quest items obtained (25.4).
+- Interaction run counts, beaten encounters, merchants' stock and currency, heard rumors, the clock and the party limit.
+- **Every character in full:** the party, those waiting at inns and recruited NPCs. A save has its own copies. Play never changes the created characters, so a new game starts from the originals.
+
+### 25.2 The merge
+
+Runs on every load, much like a git merge. The save lists the placements the player removed, moved, added or changed, by `uid`. Loading takes **today's** zone and applies that list on top.
+
+| Since the save | Result |
+| --- | --- |
+| Something was added to a zone | It appears |
+| Dialog or another value was edited | The new one is used |
+| An object was deleted in the tools | It is gone, and the player's changes to it are ignored |
+| The player and the designer changed the same field | The player's value wins |
+| A flag was added | It reads as not set |
+| A character field was added | It gets a default |
+| The party's position is blocked or missing | They go to the zone's `startingPosition` |
+| A carried item no longer exists | It is dropped |
+
+- **Placements are tracked one by one, not as a stack:** a new object on top of a looted chest doesn't bring the chest back.
+- **The player isn't told** what a merge or upgrade changed: nothing goes in the event log. At most the game shows progress if it takes a while.
+
+### 25.3 The game version
+
+One whole number for the whole game, stamped into each save and checked on load. Ordinary content edits don't raise it, since the merge covers them.
+
+- **An older save** runs the upgrade steps in order (3 to 4, then 4 to 5), then merges. **The same version** just merges. **A newer save** than the game is refused.
+- **An upgrade step** is small and written by hand, only when old progress must be translated into something new (whoever already finished a quest gets the flag added later) or the save's format changes. The list should stay almost empty.
+- Upgrades happen in memory. The stored save is untouched until the player saves again.
+
+### 25.4 Rules for changing content
+
+The conflict to watch for merges cleanly but plays wrong. It comes mostly from replacing or removing things, rarely from adding.
+
+- **Replacing an object the player may already have used:** give the replacement the old `uid`, or add an upgrade step (if the old one was removed, remove the new one too). Otherwise a rebuilt set encounter is fought again. Deleting an object in the builder and placing it again also gives it a new `uid`. The upgrade step is on trial until a real case shows a problem.
+- **Flags are only ever added.** Never remove, rename or reuse one, and never unset one on load. An unused flag is harmless.
+- **Quest flags are global** ([Interactions 30]), and every quest sets one when finished.
+- **No second copy of a quest item** (`isQuestItem`). The save records each one obtained, and it is never given or shown again, even after it is handed in. A quest that needs several of one item will need an exception; none exists yet.
+- **Quest items must stay obtainable:** put new quest content on new objects, not on ones the player may have used up. Otherwise add an upgrade step.
+
+**Not designed:** an update that arrives during a session, cloud saves.
 
 ## Open questions
 
