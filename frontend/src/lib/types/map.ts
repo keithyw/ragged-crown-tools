@@ -100,6 +100,10 @@ export type CustomValue =
 			// absent = false: a win removes the barrier. True keeps it (a nest
 			// to search afterwards, DATA-MODEL.md 10).
 			keepOnWin?: boolean
+			// absent = false: a flee may make the barrier leave (the monsters'
+			// removalChance). True: it never does, only a win clears it (a forced
+			// fight, such as an ambush that guards treasure).
+			stayOnFlee?: boolean
 			fleeText?: string // shown after a flee, so the player knows they're still there
 	  }
 

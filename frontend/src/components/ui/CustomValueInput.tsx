@@ -355,6 +355,7 @@ export const CustomValueInput = ({
 				showAs?: number
 				hideSprite?: boolean
 				keepOnWin?: boolean
+				stayOnFlee?: boolean
 				fleeText?: string
 			}): CustomValue => {
 				const next = { ...current, ...patch }
@@ -365,6 +366,7 @@ export const CustomValueInput = ({
 						next.showAs !== undefined && { showAs: next.showAs }),
 					...(next.hideSprite && { hideSprite: true }),
 					...(next.keepOnWin && { keepOnWin: true }),
+					...(next.stayOnFlee && { stayOnFlee: true }),
 					...(next.fleeText && { fleeText: next.fleeText }),
 				}
 			}
@@ -491,6 +493,12 @@ export const CustomValueInput = ({
 						label='Keep the object after a win (a nest to search afterwards)'
 						checked={!!current?.keepOnWin}
 						onChange={(e) => onChange(make({ keepOnWin: e.target.checked }))}
+					/>
+					<CheckboxInput
+						id={`${id}-stay`}
+						label='Do not delete if the party flees (a win still deletes it)'
+						checked={!!current?.stayOnFlee}
+						onChange={(e) => onChange(make({ stayOnFlee: e.target.checked }))}
 					/>
 					<TextareaInput
 						id={`${id}-flee`}

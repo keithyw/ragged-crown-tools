@@ -62,29 +62,26 @@ export const ZoneMapGrid = ({
 		onCellAction(cell.x, cell.y, isStrokeStart)
 	}
 
-	// The topmost visible placement is what's drawn; a cell with none shows its
-	// terrain. An invisible def is skipped, so what is below shows through, and
-	// the cell is marked so the designer can still find it. A placement whose
-	// def is missing gives undefined, which TileGlyph draws as "?".
+	// Only the top placement is drawn; a cell with none shows its terrain. An
+	// invisible top shows the terrain, not what is below it (so a hidden
+	// encounter space gives away nothing), and the cell is marked so the designer
+	// can still find it. A placement whose def is missing gives undefined, which
+	// TileGlyph draws as "?".
 	const drawnAt = (x: number, y: number, tileId: string) => {
 		const stack = placements?.[cellKey(x, y)] ?? []
-		let hasInvisible = false
-		for (let i = stack.length - 1; i >= 0; i--) {
-			const placement = stack[i]
-			for (const v of Object.values(placement.customValues ?? {})) {
-				if (v.type !== 'SPAWN_MONSTER' || v.hideSprite) continue
-				const group = v.showAs === undefined ? undefined : v.groups?.[v.showAs]
-				const monster = group && monsters?.get(group.defId)
-				if (monster) return { tile: monster, hasInvisible }
-			}
-			const def = placedDefs?.get(defKey(placement.defKind, placement.defId))
-			if (def?.isInvisible) {
-				hasInvisible = true
-				continue
-			}
-			return { tile: def, hasInvisible }
+		const placement = stack[stack.length - 1]
+		if (!placement) return { tile: tilesById.get(tileId), hasInvisible: false }
+		for (const v of Object.values(placement.customValues ?? {})) {
+			if (v.type !== 'SPAWN_MONSTER' || v.hideSprite) continue
+			const group = v.showAs === undefined ? undefined : v.groups?.[v.showAs]
+			const monster = group && monsters?.get(group.defId)
+			if (monster) return { tile: monster, hasInvisible: false }
 		}
-		return { tile: tilesById.get(tileId), hasInvisible }
+		const def = placedDefs?.get(defKey(placement.defKind, placement.defId))
+		if (def?.isInvisible) {
+			return { tile: tilesById.get(tileId), hasInvisible: true }
+		}
+		return { tile: def, hasInvisible: false }
 	}
 
 	const endStroke = () => {

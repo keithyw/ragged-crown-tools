@@ -762,6 +762,7 @@ export const customValueSchema = z.union([
 		showAs: z.number().int().min(0).optional(),
 		hideSprite: z.boolean().optional(),
 		keepOnWin: z.boolean().optional(),
+		stayOnFlee: z.boolean().optional(),
 		fleeText: z.string().optional(),
 	}),
 ]) satisfies z.ZodType<CustomValue>
