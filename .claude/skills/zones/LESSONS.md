@@ -79,3 +79,13 @@ Append one entry per run, newest last, in this shape. Keep entries short and fac
 - Connected: forest (4,0) now leads here; the south portal leads back to forest (4,1).
 - Result: approved as built (2026-12-24). The owner liked the multi-tile inn: a block of wall tiles round the door reads far grander than the one-icon building they had imagined. They had meant the cave to be its own underground zone, but were happy with it in this zone since it saves building one.
 - Candidate rules: for an important building, use a block of wall tiles round its portal, not a lone icon. A small cave can live inside an outdoor zone.
+
+## FLANNEGANS_TALE_INN (2026-12-24) three 10x10 floors, difficulty 0, no encounters, dark
+- Spec: a three-floor inn hub; taproom with fireplace, bard, wenches, barkeep rumor, innkeeper with a discount; guest floors with a store on the second; Grimarrow and Bramly on the third with a quest for the medallion; recruiting then reveals the caravan.
+- Layout: one zone per floor (`_SECOND_FLOOR`, `_THIRD_FLOOR`) joined by `STAIRS`. Taproom: bar west, fire and bard north, innkeeper south-east with one cell to talk from (the caravan trigger). Guest floors: rooms off a hall with open doorways; the third floor hall is one cell wide so the call space can't be walked round. Reachability checked by `frontend/.sandbox/<date>/inn-check.mjs`.
+- Defs: reused the walls, furniture, lamps, `FIREPLACE`, `SERVING_WENCH`, `BARKEEP`, `VILLAGE_TRADER`, `OWNED_BED` (not `BED`, which would allow a free rest). Created `FLANNEGAN` (merchant), `GRIMARROW_GUEST`, `BRAMLY_GUEST`, `BARD`, `INN_PATRON`, `GRIMARROW_CALL`, `CARAVAN_ARRANGEMENT`, pool `FLANNEGANS_STORE`; 4 sprites in review.
+- Spec asked for, model couldn't hold: recruiting (not built in the game), so turning in the medallion sets `grimarrowAllied` and that alone opens the caravan trigger; wenches patrolling (nothing moves).
+- Connected: `STARTING_INN_EXTERIOR`'s `INN` portal (same `uid`) leads in; the front door leads back to the cell before it.
+- Went wrong / owner corrected: redo 1: brown `WOODEN_WALL` on the brown wooden floor was hard to tell apart; all three floors now use the gray stone `WALL`, floors unchanged. Process: furniture first sealed a pocket of the taproom; the reachability check caught it.
+- Candidate rules: a multi-level spec is one zone per floor; check every talker has a reachable neighbour.
+- **Owner's guidance (2026-12-24), for every zone, buildings especially:** walls and floor should not share a colour unless the spec says so. Without contrast things blend together and it is hard to see where one ends and the other starts. Check the sprites' colours when picking a wall for a floor, not just the material names.
