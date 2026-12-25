@@ -1465,6 +1465,29 @@ The conflict to watch for merges cleanly but plays wrong. It comes mostly from r
 
 **Not designed:** an update that arrives during a session, cloud saves.
 
+## 26. The game's character
+
+_[NPCs 6], 2026-12-25. Game-only (`PlayerCharacter` in the game's `src/types/player.ts`): the tools never write one. Player characters and NPCs are the same kind of character, using the shapes an `Npc` uses (22)._
+
+```ts
+interface PlayerCharacter {
+	// name, gender, hp, sp, attributes, inventory, equipment, currency, ...
+	raceId: string // a race's _id (15)
+	classes?: NpcClass[] // each with its own level and XP; none = level 0
+	skills?: NpcSkill[]
+	deityId?: string
+	spellIds?: string[] // known prayers
+	xp: number // a character with no class
+}
+```
+
+- **There is no `level` field:** it comes from the classes (`3`, or `3/2` with two).
+- **A new starting character is a level 0 `HUMAN`.**
+- **A race that can't be looked up** keeps its business `id` in `raceId`, and either form is read.
+- **Older characters** are upgraded as they load: created characters in memory (the stored copy isn't rewritten), saved games by the step from game version 1 to 2 (25.3).
+- **Casting** in combat is offered to a character with the `CLERIC` class (by `id`).
+- **Not yet:** splitting XP between classes ([Classes 8]; no character has a class until recruiting, [NPCs 4]).
+
 ## Open questions
 
 - **Sprite details.** Still open: what "published" means and how the game receives sprites ([Sprite 8], [Sprite 9], [Game 6]); whether defs may pick unpublished sprites (the pickers offer every sprite of the right category today; [Sprite 8]); what happens to defs when their sprite is deleted (the glyph backfills; see [Integrity 1]); the palette and size for portraits ([Sprite 2]).
