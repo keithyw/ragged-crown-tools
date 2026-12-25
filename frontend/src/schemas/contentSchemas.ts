@@ -838,6 +838,11 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 		.array(z.enum(ROOM_TYPES, { error: 'Choose a room type' }))
 		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
 		.optional(),
+	// Innkeepers only: whether this inn offers Create Character ([Merchants 10]).
+	canCreateCharacters: z
+		.boolean()
+		.transform((v) => (v || undefined) as boolean | undefined)
+		.optional(),
 	// Barkeeps only: what is served and the rumors for sale. None is stored as absent.
 	drinks: z
 		.array(z.enum(DRINK_TYPES, { error: 'Choose a drink' }))

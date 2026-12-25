@@ -155,6 +155,18 @@ const RoomFields = ({
 					onChange={(e) => toggle(room, e.target.checked)}
 				/>
 			))}
+			<div className='mt-3'>
+				<CheckboxInput
+					id='merchant-can-create-characters'
+					label='Offers Create Character'
+					checked={!!placement.canCreateCharacters}
+					onChange={(e) =>
+						set({
+							canCreateCharacters: e.target.checked ? true : undefined,
+						})
+					}
+				/>
+			</div>
 		</fieldset>
 	)
 }

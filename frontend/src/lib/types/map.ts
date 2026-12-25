@@ -32,6 +32,8 @@ export interface Placement {
 	maxCurrency?: number // most gold held at a time, whole number; the merchant converts coin
 	// Innkeepers only (24.3): the rooms offered. `priceAdjustment` and `maxCurrency` apply too.
 	rooms?: RoomType[]
+	// Innkeepers only (24.3): this inn offers Create Character. Absent = false, never stored `false`.
+	canCreateCharacters?: boolean
 	// Barkeeps only (24.4): what is served and the rumors for sale. `priceAdjustment` (drinks and
 	// meals, not rumors) and `maxCurrency` apply too.
 	drinks?: DrinkType[]
