@@ -1307,6 +1307,9 @@ interface Spell {
 - **Power level and mana** (owner, 2026-12-22; the game's side). The caster **chooses the level to cast at**, up to their caster level. The amounts below use that chosen level, and the mana spent is `spCost` **times the chosen level**, so `spCost` is the price of one level and a spell's base cost should be set with that in mind.
 - **Caster level.** The most a character can cast at is the level of the class that casts the spell, not the character's total. When more than one of the character's classes can cast it (a mage 3 / cleric 4 with a spell both can use), the **highest** of those levels counts.
 - **Amounts are per effect**, so a frostfire bolt sets its fire and its ice separately. An effect with no number of its own takes the amount from the spell. `base` is dice (a `RandomRoll`, as a weapon's `damage`) and `bonus` a set number added to the roll (1d6 + 2). Scaling may be additive, multiplied or both: `(base roll + bonus + perLevel × level) × (timesLevel ? level : 1)`. An effect that needs no number (a teleport) has no `amount`.
+- **Keys** (owner, 2026-12-26): `C` casts, on the map and in combat. The character sheet moved to `I`.
+- **Healing** (owner, 2026-12-26) is 1d8 × the level, 3 SP per level.
+- **Bless** (owner, 2026-12-26; not built): +2 damage per level cast at, and +1 to hit every other level starting at level 1 (+1 at 1-2, +2 at 3-4). An amount can't say either yet: `base` dice are required, and nothing scales every N levels. Its stored numbers are the old ones until that is added.
 - **The spell's `target` replaces** the target of its effects.
 - **Usable in and out of combat** (a light spell on the map). Durations are in minutes, which covers combat rounds.
 - **No spell level.** Power is gated by how a spell is acquired (trainers, sellers, spell books) and by its `spCost`, not by a level table or minimum character level.
