@@ -1626,7 +1626,9 @@ An attack either hits or is **blocked**. Defense value covers dodging, evading a
 
 **Damage on a hit** loses 1 per **full** 10 of defense (0-9 is 0, 10-19 is 1). It is low on purpose: blocking is defense's main job. This replaces rounding to the nearest 10 ([Combat 16]).
 
-**The starter buff:** a character with no class gets +2 on the attack total and +1 defense until they take one. The player isn't told. It exists because a true 40% chance to hit makes slow fights full of misses.
+**Defending** (owner, 2026-12-26, [Combat 31]): anyone who defends, on either side, has **+2 defense for the whole round**. A monster group defends when it is out of melee, doesn't advance and can't reach the party. A defender put to sleep or knocked out mid-round loses it.
+
+**The starter buff:** a character with no class gets +2 on the attack total and +4 defense until they take one (+1 at first; raised 2026-12-26 after deaths in play). The player isn't told. It exists because a true 40% chance to hit makes slow fights full of misses.
 
 **What it was solved for** (chance to hit, before the starter buff):
 
