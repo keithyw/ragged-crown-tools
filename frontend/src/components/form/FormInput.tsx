@@ -8,6 +8,7 @@ import {
 	FieldValues,
 } from 'react-hook-form'
 import {
+	AttacksField,
 	AttributeLimitsField,
 	CheckboxInput,
 	ClassLevelsField,
@@ -34,6 +35,7 @@ import {
 	TerrainPicker,
 	TextareaInput,
 	TextInput,
+	type AttackErrors,
 	type AttributeLimitErrors,
 	type CurrencyRollErrors,
 } from '@/components'
@@ -546,6 +548,27 @@ export const FormInput = <
 							onChange={cf.onChange}
 							errors={fieldState.error as CurrencyRollErrors | undefined}
 							withChance={field.type === 'lootCoins'}
+						/>
+					)}
+				/>
+			)
+		case 'attacks':
+			if (!control) {
+				console.error('Control is required')
+				return null
+			}
+			return (
+				<Controller
+					name={field.name as Path<T>}
+					control={control}
+					// The errors sit under each attack, so they come from fieldState
+					// rather than the one errorMessage.
+					render={({ field: cf, fieldState }) => (
+						<AttacksField
+							label={field.label}
+							value={cf.value ?? []}
+							onChange={cf.onChange}
+							errors={fieldState.error as AttackErrors | undefined}
 						/>
 					)}
 				/>

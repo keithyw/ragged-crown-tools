@@ -16,6 +16,7 @@ import {
 	ROOM_TYPES,
 } from '../lib/constants/merchants'
 import { MONSTER_RARITIES } from '../lib/constants/monsters'
+import { monsterAttacks } from '../lib/utils/attacks'
 import { giveEntries } from '../lib/utils/gives'
 import { tagListSchema } from './tagSchema'
 import type {
@@ -39,6 +40,7 @@ import type {
 	LightSpec,
 	Material,
 	MerchantDef,
+	MonsterAttack,
 	MonsterDef,
 	ObjectDef,
 	Placement,
@@ -676,6 +678,21 @@ export const armorDefSchema = baseDefSchema.extend({
 		.min(0, 'Cannot be negative'),
 }) satisfies z.ZodType<ArmorDef>
 
+export const monsterAttackSchema = z.object({
+	name: z.string({ error: 'Name the attack' }).trim().min(1, 'Name the attack'),
+	damage: randomRollSchema,
+	// Absent = melee (DATA-MODEL.md 28).
+	range: z
+		.number({ error: 'Range must be a number' })
+		.min(10, 'At least 10')
+		.multipleOf(10, 'In steps of 10')
+		.optional(),
+}) satisfies z.ZodType<MonsterAttack>
+
+const attacksSchema = z
+	.array(monsterAttackSchema, { error: 'Add an attack' })
+	.min(1, 'Add an attack')
+
 export const monsterDefObject = baseDefSchema.extend({
 	kind: z.literal('monster'),
 	level: z
@@ -695,7 +712,10 @@ export const monsterDefObject = baseDefSchema.extend({
 		.int('Removal chance must be a whole number')
 		.min(0, 'Cannot be negative')
 		.max(100, 'At most 100'),
-	damage: randomRollSchema,
+	attacks: attacksSchema.optional(),
+	// How a monster was stored before `attacks` ([Combat 34]). Accepted, and
+	// saved as a list.
+	damage: randomRollSchema.optional(),
 	// Absent reads as 6 in the game (owner, 2026-11-24).
 	initiative: z
 		.number({ error: 'Initiative must be a number' })
@@ -756,9 +776,21 @@ export const checkAdvanceChance = (
 	}
 }
 
-export const monsterDefSchema = monsterDefObject.superRefine(
-	checkAdvanceChance,
-) satisfies z.ZodType<MonsterDef>
+export const monsterDefSchema = monsterDefObject
+	.superRefine((m, ctx) => {
+		checkAdvanceChance(m, ctx)
+		if (!m.attacks && !m.damage) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['attacks'],
+				message: 'Add an attack',
+			})
+		}
+	})
+	.transform(({ attacks, damage, ...m }) => ({
+		...m,
+		attacks: monsterAttacks({ attacks, damage }),
+	})) satisfies z.ZodType<MonsterDef>
 
 export const portalDefSchema = baseDefSchema.extend({
 	kind: z.literal('portal'),

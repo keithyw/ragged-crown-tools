@@ -9,6 +9,7 @@ import {
 	defSchema,
 	itemDefSchema,
 	merchantDefSchema,
+	monsterDefObject,
 	monsterDefSchema,
 	objectDefSchema,
 	portalDefSchema,
@@ -615,7 +616,7 @@ const DEF_SHAPES = {
 	item: itemDefSchema.shape,
 	weapon: weaponDefSchema.shape,
 	armor: armorDefSchema.shape,
-	monster: monsterDefSchema.shape,
+	monster: monsterDefObject.shape,
 	portal: portalDefSchema.shape,
 	merchant: merchantDefSchema.shape,
 }

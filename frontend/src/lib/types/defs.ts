@@ -120,6 +120,13 @@ export interface ItemDef extends CarriedDef {
 export type MonsterRarity =
 	'common' | 'uncommon' | 'scarce' | 'rare' | 'very rare' | 'ultra rare'
 
+// One way a monster attacks (DATA-MODEL.md 28).
+export interface MonsterAttack {
+	name: string
+	damage: RandomRoll // base damage when it hits, as on a weapon
+	range?: number // feet, in steps of 10; absent = melee
+}
+
 // Monsters (DATA-MODEL.md 1.3): solid, placed in a zone and bumped to fight,
 // or spawned at runtime. No attributes and no gear. Stored in monsters.
 export interface MonsterDef extends BaseDef {
@@ -128,7 +135,7 @@ export interface MonsterDef extends BaseDef {
 	hp: number // a set number, not dice
 	defenseValue: number // whole number, 0 or more, no ceiling (as on armor)
 	removalChance: number // 0 to 100: the chance it leaves after the party flees
-	damage: RandomRoll // base damage when it hits, as on a weapon
+	attacks: MonsterAttack[] // at least one (DATA-MODEL.md 28)
 	initiative?: number // base for the turn order, 1d6 is added each round; absent = 6
 	// Where its group starts, in feet, in steps of 10; absent = 10, melee
 	// (DATA-MODEL.md 27)

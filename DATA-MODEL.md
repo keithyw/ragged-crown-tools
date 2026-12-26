@@ -70,7 +70,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
 | `merchant` | `merchants` | `merchantType` only; everything else is per placement (section 24) |
-| `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `distance?`, `advanceChance?` (section 27), `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
+| `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `attacks` (section 28), `removalChance`, `initiative?`, `distance?`, `advanceChance?` (section 27), `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
 | `portal`   | `entities`  | `twoWay`, `interactions?`: always walkable; its destination is set per placement     |
 
 `entities` holds several kinds and is filtered by `kind` on the server ([Backend 2]).
@@ -112,7 +112,7 @@ Entering a town, castle or dungeon normally lands the player on its `startingPos
 
 - **A monster is on the map**: placed in a zone like other defs, or spawned at runtime by a spawner or a random encounter ([Combat 7], [Combat 8]). It is **solid**: the player bumps it, like a solid object, and bumping it starts combat ([Combat 1]). Monsters do not move on the map and do not chase the player (unlike Ultima 3-5).
 - **`level`**: whole number, 0 or more. **`hp`**: a set number (1 or more), not dice. **`defenseValue`**: whole number, 0 or more, no ceiling, the same name as on armor; how it is used in a hit is [Combat 10].
-- **`damage`** ([Monsters 7]): the monster's base damage per hit, as dice (a `RandomRoll`, the same shape and name as a weapon's `damage`): 1d4 is `{ count: 1, die: 4 }`. Required. There is no to-hit roll in milestone 2 ([Combat 10]), so every attack hits for this roll. Bonuses, damage types and special attacks come later.
+- **`attacks`** ([Monsters 7], [Combat 34]): a list of at least one `{ name, damage, range? }` (section 28). `damage` is the base damage per hit, as dice (a `RandomRoll`, the same shape and name as a weapon's `damage`): 1d4 is `{ count: 1, die: 4 }`. There is no to-hit roll in milestone 2 ([Combat 10]), so every attack hits for this roll. Bonuses, damage types and special attacks come later.
 - **`removalChance`**: whole number, 0 to 100, the percentage roll for the monster **leaving** after the party flees ([Combat 5]). A quest boss is 0 (it never leaves, so the quest can't become unsolvable); trivial bandits about 85; a dragon about 25.
 - **`initiative`** ([Monsters 9], owner, 2026-11-24): optional whole number, 0 or more; absent reads as 6. Monsters have no attributes, so this is the base of their place in the turn order: each round the game adds 1d6 to it, once per monster ([Combat 17]). Characters start from the same 6 and add their speed, gear and a 1d6.
 - **`xp`** ([Monsters 8], owner, 2026-11-24): the experience for beating one of this monster, a set whole number, 0 or more. Required, with no default and no flat amount per zone: it follows the monster (a rat with little defense, hp and damage is worth less than a goblin; a goblin boss a little more than an average goblin) and the difficulty of the area it lives in. Special abilities will add a bonus later; they are out of scope now. The game sums it over the monsters beaten and divides it among the party ([Combat 15]).
@@ -1524,7 +1524,7 @@ As in The Bard's Tale 2 and 3: a monster group in melee can be fought hand to ha
 
 ## 28. Ranged attacks
 
-_Decided with the owner on 2026-12-26 ([Combat 30], epic [Combat 29]). Nothing is built yet. Ammo ([Inventory 42]) is included. Names are provisional._
+_Decided with the owner on 2026-12-26 ([Combat 30], epic [Combat 29]). Built so far: the list of attacks ([Combat 34]). Ammo ([Inventory 42]) is included. Names are provisional._
 
 **Reach**
 
@@ -1569,6 +1569,8 @@ A monster def's single `damage` becomes a list of attacks:
 attacks: { name: string; damage: RandomRoll; range?: number }[] // at least one; no range = melee
 ```
 
+- A monster stored with the old single `damage` loads as a list of one melee attack named "Attack", and is saved as a list the next time.
+- Until distance is used ([Combat 37]) the game hits with the first melee attack, or the first attack if there is none.
 - At 10' the monster uses its melee attack if it has one; otherwise it shoots. Further out it uses a ranged attack that reaches.
 - A ranged attack usually has its own damage: a goblin archer does about 1d6 with a short bow and 1d8 with a long sword.
 - Working assumption: with two attacks of the same sort, the first in the list is used.

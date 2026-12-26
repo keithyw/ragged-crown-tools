@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { checkAdvanceChance, monsterDefObject } from './contentSchemas'
+import {
+	checkAdvanceChance,
+	monsterAttackSchema,
+	monsterDefObject,
+} from './contentSchemas'
 
 // The form holds an input pair for every currency. A blank count means none of
 // that coin, so its pair is dropped before the stored schema sees it.
@@ -19,7 +23,10 @@ const carriedCurrency = z.preprocess(
 // stored one: a flag that is off is left out ("absent = false"), not saved as
 // false.
 export const monsterDefinitionSchema = monsterDefObject
+	// The edit page turns an old `damage` into the list before the form sees it.
+	.omit({ damage: true })
 	.extend({
+		attacks: z.array(monsterAttackSchema).min(1, 'Add an attack'),
 		id: z
 			.string()
 			.trim()

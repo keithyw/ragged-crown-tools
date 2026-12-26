@@ -4,6 +4,7 @@ import { Button, TileDetails, TileGlyph } from '@/components'
 import { useCollection } from '@/hooks'
 import { CURRENCIES } from '@/lib/constants'
 import { MonsterDef, TileDef } from '@/lib/types'
+import { monsterAttacks } from '@/lib/utils'
 
 interface MonsterInspectorProps {
 	monster: MonsterDef
@@ -24,11 +25,15 @@ export const MonsterInspector = ({
 		const roll = monster.currency?.[c]
 		return roll ? [`${roll.count}d${roll.die} ${c}`] : []
 	})
+	const attacks = monsterAttacks(monster).map(
+		(a) =>
+			`${a.name} ${a.damage.count}d${a.damage.die} (${a.range === undefined ? 'melee' : `${a.range} ft`})`,
+	)
 	const details = [
 		{ key: 'Level', val: monster.level.toString() },
 		{ key: 'HP', val: monster.hp.toString() },
 		{ key: 'Defense', val: monster.defenseValue.toString() },
-		{ key: 'Damage', val: `${monster.damage.count}d${monster.damage.die}` },
+		{ key: 'Attacks', val: attacks.join(', ') },
 		{ key: 'Initiative', val: (monster.initiative ?? 6).toString() },
 		{ key: 'Distance', val: `${monster.distance ?? 10} ft` },
 		{

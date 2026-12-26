@@ -7,6 +7,7 @@ import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { collectionService, taggedService } from '@/lib/services'
 import { MonsterDef } from '@/lib/types'
+import { monsterAttacks } from '@/lib/utils'
 import {
 	monsterDefinitionSchema,
 	type MonsterDefinitionFormData,
@@ -28,7 +29,7 @@ const EditMonsterDefinitionPage = () => {
 			hp: 1,
 			defenseValue: 0,
 			removalChance: 0,
-			damage: { count: 1, die: 4 },
+			attacks: [],
 			numberAppearing: { count: 1, die: 6 },
 			description: '',
 		},
@@ -50,7 +51,7 @@ const EditMonsterDefinitionPage = () => {
 				hp: m.hp,
 				defenseValue: m.defenseValue,
 				removalChance: m.removalChance,
-				damage: m.damage,
+				attacks: monsterAttacks(m),
 				initiative: m.initiative,
 				distance: m.distance,
 				advanceChance: m.advanceChance,

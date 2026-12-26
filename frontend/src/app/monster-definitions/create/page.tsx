@@ -26,7 +26,8 @@ const CreateMonsterDefinitionPage = () => {
 			level: 0,
 			defenseValue: 0,
 			removalChance: 0,
-			damage: { count: 1 },
+			// One blank attack to fill in.
+			attacks: [{ name: '', damage: { count: 1 } }],
 			numberAppearing: { count: 1 },
 			terrainIds: [],
 			isUnique: false,
