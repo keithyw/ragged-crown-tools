@@ -97,6 +97,8 @@ export interface WeaponDef extends CarriedDef {
 	isTwoHanded?: boolean
 	isMissile?: boolean
 	isThrown?: boolean
+	// Maximum range in feet, in 10-foot steps. Needed when missile or thrown.
+	range?: number
 }
 
 // Stored in items, told apart from plain items by `kind`.

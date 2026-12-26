@@ -312,3 +312,15 @@ export function qualifierProblem(
 		? undefined
 		: `material '${String(qualifiers.material)}' doesn't suit a ${type} (allowed: ${materials.join(', ')})`
 }
+
+// Why a weapon can't be saved as it is, or undefined (DATA-MODEL.md 28). The
+// weapon form and the MCP both ask.
+export function weaponRangeProblem(def: {
+	isMissile?: boolean
+	isThrown?: boolean
+	range?: number
+}): string | undefined {
+	return (def.isMissile || def.isThrown) && def.range === undefined
+		? 'A missile or thrown weapon needs a range'
+		: undefined
+}

@@ -21,7 +21,10 @@ import {
 	currencyIdProblem,
 	valueProblem,
 } from '../../frontend/src/lib/constants/currency'
-import { qualifierProblem } from '../../frontend/src/lib/constants/gear'
+import {
+	qualifierProblem,
+	weaponRangeProblem,
+} from '../../frontend/src/lib/constants/gear'
 import { merchantStockProblem } from '../../frontend/src/lib/constants/merchants'
 import { PRAYER_CLASS_ID, slotsFor } from '../../frontend/src/lib/constants/npc'
 import { itemUseProblems } from '../../frontend/src/lib/constants/items'
@@ -738,6 +741,12 @@ function validate(
 	if (data.kind === 'item' || data.kind === 'weapon' || data.kind === 'armor') {
 		const why = valueProblem(data as { isQuestItem?: boolean; value?: unknown })
 		if (why) problems.push(`- value: ${why}`)
+	}
+	if (data.kind === 'weapon') {
+		const why = weaponRangeProblem(
+			data as Parameters<typeof weaponRangeProblem>[0],
+		)
+		if (why) problems.push(`- range: ${why}`)
 	}
 	if (data.kind === 'item' && data.isCurrency) {
 		const why = currencyIdProblem(data.id)

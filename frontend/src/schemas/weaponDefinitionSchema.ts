@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { weaponRangeProblem } from '../lib/constants/gear'
 import type { ItemValue } from '../lib/types/defs'
 import { weaponDefSchema } from './contentSchemas'
 import { addValueIssues, saveValue, valueFormSchema } from './valueForm'
@@ -16,6 +17,10 @@ export const weaponDefinitionSchema = weaponDefSchema
 		value: valueFormSchema,
 	})
 	.superRefine(addValueIssues)
+	.superRefine((w, ctx) => {
+		const why = weaponRangeProblem(w)
+		if (why) ctx.addIssue({ code: 'custom', path: ['range'], message: why })
+	})
 	// Typed as its own input, so the form keeps plain booleans for the flags.
 	.transform((w): Omit<typeof w, 'value'> & { value?: ItemValue } => ({
 		...w,

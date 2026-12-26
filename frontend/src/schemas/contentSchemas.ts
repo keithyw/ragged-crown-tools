@@ -665,6 +665,13 @@ export const weaponDefSchema = baseDefSchema.extend({
 	isTwoHanded: z.boolean().optional(),
 	isMissile: z.boolean().optional(),
 	isThrown: z.boolean().optional(),
+	// Whether it is needed depends on the flags, which the form and the MCP
+	// check (weaponRangeProblem).
+	range: z
+		.number({ error: 'Range must be a number' })
+		.min(10, 'At least 10')
+		.multipleOf(10, 'In steps of 10')
+		.optional(),
 }) satisfies z.ZodType<WeaponDef>
 
 export const armorDefSchema = baseDefSchema.extend({

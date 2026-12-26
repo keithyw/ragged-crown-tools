@@ -12,7 +12,7 @@ A weapon is a def the player can carry **and wield**. It is its own kind, not a 
 - Collection: `items`, `kind: "weapon"`.
 - Sprite category: `item` (there is no weapon category).
 - Batch cap: the default, 10.
-- Extra proposal columns: `type`, damage (`1d8`), the flags it has, `weight`, its `tags`, and the sprite plan (own, or shared with which weapon).
+- Extra proposal columns: `type`, damage (`1d8`), the flags it has, `range` (missile or thrown), `weight`, its `tags`, and the sprite plan (own, or shared with which weapon).
 - Sandbox UI page: Weapon Definitions.
 
 ## Weapon, item or armor?
@@ -42,6 +42,7 @@ A weapon is something you hit or shoot with. A sword, a sling, a club: weapons, 
   - `isTwoHanded`: needs both hands (a two-handed sword, a great axe, a longbow).
   - `isMissile`: fires something (bows, slings, crossbows). They need ammo, which has no model yet; the ammo is a separate item.
   - `isThrown`: made to be thrown (a throwing dagger, a dart, a javelin).
+- `range`: the **maximum** range in feet, 10 or more, in steps of 10 (10 is melee). **Required** when `isMissile` or `isThrown`; leave it out otherwise. Say in the proposal when the number is a guess.
 - `isQuestItem`: `true` only when the owner says the weapon is a quest item (the game protects it from accidental deletion); never `false`.
 - `value`: optional price, `{ amount, currency }` (one currency, a whole number of 1 or more; `bronze`, `copper`, `iron`, `silver`, `gold` or `platinum`). Leave it out for 0. **Never on a quest item.** Don't invent prices: set one only when the owner gives it or the request asks for it, using the anchors in DATA-MODEL.md 8 as a guide.
 - `maxQuantity`: only for things that pile, which for weapons means darts and similar thrown stacks. `numberOfUses`: leave out (no degradation). Don't send `interactions` or `container`.

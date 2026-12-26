@@ -67,6 +67,13 @@ export const fields: FormField<WeaponDefinitionFormData>[] = [
 		type: 'checkbox',
 	},
 	{
+		name: 'range',
+		label: 'Maximum range in feet (needed when missile or thrown)',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 10, step: 10 },
+	},
+	{
 		name: 'weight',
 		label: 'Weight (of one; up to 2 decimals, 0.3 is fine)',
 		type: 'number',

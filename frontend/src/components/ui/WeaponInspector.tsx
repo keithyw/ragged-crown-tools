@@ -23,6 +23,7 @@ export const WeaponInspector = ({
 		{ key: 'Type', val: weapon.type },
 		{ key: 'Damage', val: `${weapon.damage.count}d${weapon.damage.die}` },
 		{ key: 'Flags', val: flags.length > 0 ? flags.join(', ') : 'None' },
+		{ key: 'Range', val: weapon.range ? `${weapon.range}'` : '-' },
 		{ key: 'Weight', val: weapon.weight.toString() },
 		{ key: 'Max quantity', val: weapon.maxQuantity?.toString() ?? 'One' },
 		{ key: 'Uses', val: weapon.numberOfUses?.toString() ?? 'Unlimited' },

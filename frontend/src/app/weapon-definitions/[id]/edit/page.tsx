@@ -48,6 +48,7 @@ const EditWeaponDefinitionPage = () => {
 				isTwoHanded: w.isTwoHanded ?? false,
 				isMissile: w.isMissile ?? false,
 				isThrown: w.isThrown ?? false,
+				range: w.range,
 				weight: w.weight,
 				maxQuantity: w.maxQuantity,
 				numberOfUses: w.numberOfUses,
