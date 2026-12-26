@@ -79,7 +79,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 
 **Weapons and armor** (owner, 2026-11-13 to 2026-11-16) are items the character **wields or wears**. They extend the item core (`CarriedDef` in `defs.ts`: `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?`, `interactions?`), not a category of item, and live in `items` told apart by `kind`; `GIVE_ITEM`, `HAS_ITEM` and `TAKE_ITEM` can name any of the three. They have their own builders, skills and shared-types file (`gear.ts`), and carry **no `container`** (a scabbard or quiver is a plain item). Each has exactly one `type`, from a list in code (`lib/constants/gear.ts`, not the database), kept short and grown as needed.
 
-- **Weapon:** `type` (sword, dagger, spear, polearm, bow, sling, crossbow, axe, mace, flail, staff, fist, hammer, club, dart), `damage` as dice (a `RandomRoll`, `{ count, die }`, so 2d4 is `{ 2, 4 }`; no size-dependent damage) and the flags `isTwoHanded`, `isMissile`, `isThrown` (absent = false; a bow is still flagged `isMissile` although its type implies it). Ammo, `requiredBy` and damage types are not designed.
+- **Weapon:** `type` (sword, dagger, spear, polearm, bow, sling, crossbow, axe, mace, flail, staff, fist, hammer, club, dart), `damage` as dice (a `RandomRoll`, `{ count, die }`, so 2d4 is `{ 2, 4 }`; no size-dependent damage) and the flags `isTwoHanded`, `isMissile`, `isThrown` (absent = false; a bow is still flagged `isMissile` although its type implies it). Ammo is section 28; damage types are not designed.
 - **Armor:** `type` is the **slot** (head, chest, legs, hands, wrists, feet, shoulders, belt, cloak, shield, neck, ring, earring, brooch), which is what decides what a character can equip or replace. A shield is armor in the hand slot; the rule that it blocks a second or two-handed weapon is the engine's, not a field. `defenseValue` is a whole number, 0 or more, **with no ceiling**, small and progressive (cloth 1, leather 2, ...), with no multiplier. The style (leather, chain, plate) lives in the name, not a field.
 - **Quality, material and `+N` are instance data, not def data.** A def is the plain base ("long sword") with a base `weight`; the instance, created at game time, carries its quality (**Shoddy, Poor, Normal, Good, Superior**, in `QUALITIES` in `lib/constants/gear.ts`; Normal is a quality like the others), its material and any bonus, and the game computes the effective weight. **Materials** (owner, 2026-11-18) are two short lists in `lib/constants/gear.ts` (weapon and armor, managed separately), kept to what a farming village has. A **category** groups materials and is what a type allows; the instance stores one concrete **material** from it, which is what a player sees ("superior oak staff"). Weapons: wood (wood), metal (iron), leather (leather). Armor: cloth, leather, fur, wood (each holding its own material) and metal (copper). Every type allows at least one category, and may allow several (a tunic: cloth or leather); the slot decides (wood only on shields, jewelry metal only, a sling leather; bare fists are unarmed combat, not a weapon). **Blank in authored data (an action, a placement) means "roll randomly when the item is picked up"** (owner, 2026-11-18), so a designer who wants a plain Normal item sets `normal` explicitly; an inventory entry always holds the resolved value. **Where they are written** ([Inventory 28]): a nested `qualifiers?: { quality?, material? }` (`Qualifiers` in `gear.ts`) on a `GIVE_ITEM` or `SPAWN` action, on the matching custom value and on a `Placement` (container contents are placements). A set value must be a real quality or material (the schema refuses anything else); a field left out is not stored. The schema does not check that a material suits the item's type (that needs the def). Tools-side plan: Trello [Inventory 13], [Inventory 14], [Inventory 17], [Inventory 28].
 - **Sprites:** weapons and armor use the `item` sprite category.
@@ -670,7 +670,7 @@ An entry is an **instance**, like a line item on an order: it points at a def an
 - **Saving** is section 25, not built yet; the inventory is runtime state until then.
 - **Weight** is computed in the game, never stored: the carried total is the entries' def weights times their quantities, and the limit is strength x 20 (`encumbrance`, `carryLimit` and `fitsInInventory` in the game's `src/utils/inventory.ts`; [Inventory 8], [Inventory 26]). Giving, trading and getting an item all run the same check.
 - **Who receives and who is checked** (2026-11-19, as built): a `GIVE_ITEM` interaction pools its items and the player hands them out to party members in a give menu ([Game 17]); `HAS_ITEM` checks the character the player chooses ([Game 18]) when a command chooses one (`O`). **A command that chooses no character (talk, `T`, [Game 25]) searches the whole party** (owner, 2026-11-23): `HAS_ITEM` passes if any member carries the item, and `TAKE_ITEM` removes the first matching entry it finds, in party order then inventory order. Taking every matching item is out of scope for now.
-- **Equipment** (owner, 2026-11-19, [Inventory 37]; rules in [Inventory 40] weapons, [Inventory 41] armor). An equipped piece **never leaves the inventory** (there is no paper doll, and the inventory is not a backpack the player looks into), so it still counts toward weight; unequipping only clears the mark. The inventory cell shows a **small slot icon over an equipped piece** (a hand over gloves, a chest piece over a breastplate, a helmet over a leather cap). What is equipped is a **separate equipment map on the character**, keyed by slot, pointing at inventory entries by `uid`; it is the same for weapons and armor, and the icons read it. Armor slots: one per armor `type`, except **10 ring slots** (fingers) and **2 earring slots**; one wrists slot (bracers come as a pair), one neck, one brooch, one shield. **A brooch needs a cloak worn**, and taking the cloak off unequips the brooch too. Putting a piece into a taken slot **swaps** it: the old piece is unequipped. A shield and a two-handed weapon exclude each other: equipping a shield unequips a two-handed weapon (the other hand is bare), and equipping a two-handed weapon unequips the shield and anything in the other hand. **Weapons** ([Inventory 40]): a character has two hands and holds one two-handed weapon, two one-handed weapons, or one weapon and a shield. A two-handed weapon never goes with a second weapon; what is two-handed is the def's `isTwoHanded` flag, not its type (bows and crossbows are flagged). A missile weapon (bow, crossbow, sling) needs its ammo **equipped** in the **one ammo slot**, which takes no hand (a quiver of normal arrows and a quiver of +1 arrows are different pieces); ammo has no model yet ([Inventory 42]). A sling is one-handed and goes with a shield. A thrown weapon is one-handed and goes with a shield; held with a second weapon it is used as a melee weapon (two daggers are fine). Equipping a one-handed weapon with both hands full unequips the **first equipped weapon in the inventory array** (there is no primary hand). Whether every one-handed weapon may be dual wielded may become a flag later (size). **A lit or unlit light** (section 13.4) can be held too, counting as a one-handed weapon in these rules.
+- **Equipment** (owner, 2026-11-19, [Inventory 37]; rules in [Inventory 40] weapons, [Inventory 41] armor). An equipped piece **never leaves the inventory** (there is no paper doll, and the inventory is not a backpack the player looks into), so it still counts toward weight; unequipping only clears the mark. The inventory cell shows a **small slot icon over an equipped piece** (a hand over gloves, a chest piece over a breastplate, a helmet over a leather cap). What is equipped is a **separate equipment map on the character**, keyed by slot, pointing at inventory entries by `uid`; it is the same for weapons and armor, and the icons read it. Armor slots: one per armor `type`, except **10 ring slots** (fingers) and **2 earring slots**; one wrists slot (bracers come as a pair), one neck, one brooch, one shield. **A brooch needs a cloak worn**, and taking the cloak off unequips the brooch too. Putting a piece into a taken slot **swaps** it: the old piece is unequipped. A shield and a two-handed weapon exclude each other: equipping a shield unequips a two-handed weapon (the other hand is bare), and equipping a two-handed weapon unequips the shield and anything in the other hand. **Weapons** ([Inventory 40]): a character has two hands and holds one two-handed weapon, two one-handed weapons, or one weapon and a shield. A two-handed weapon never goes with a second weapon; what is two-handed is the def's `isTwoHanded` flag, not its type (bows and crossbows are flagged). A missile weapon (bow, crossbow, sling) needs its ammo **equipped** in the **one ammo slot**, which takes no hand (a quiver of normal arrows and a quiver of +1 arrows are different pieces); see section 28. A sling is one-handed and goes with a shield. A thrown weapon is one-handed and goes with a shield; held with a second weapon it is used as a melee weapon (two daggers are fine). Equipping a one-handed weapon with both hands full unequips the **first equipped weapon in the inventory array** (there is no primary hand). Whether every one-handed weapon may be dual wielded may become a flag later (size). **A lit or unlit light** (section 13.4) can be held too, counting as a one-handed weapon in these rules.
 - **Game-only type** (owner, 2026-11-19): `InventoryEntry` lives in the game (`src/types/player.ts`), not in the shared types. The tools never write an inventory. It may become shared if characters the tools author get their own inventory (joinable NPCs and the like), which is out of scope while there are none.
 
 ## 8. Currency
@@ -1338,7 +1338,7 @@ The designer sets these on the **merchant's placement**, so one def serves a vil
 - **`isFixedStock`**: absent = false, never stored `false`. Turns the roll off: the merchant offers the pool's entries at their set quantities. Some items may also be marked **always in stock** whatever the roll (rare).
 - **`priceAdjustment`** (owner, 2026-12-23): **one** whole-number percentage, default 0 (absent, never stored 0, may be negative, at least -100), that raises or lowers every price the merchant deals in, **what it sells for and what it pays alike** (a rich city's inflated prices, a poor village's low ones, a shady merchant who is dear but has great goods). There are no separate buy and sell percentages for now: keep it simple.
 - **`maxCurrency`** (owner, 2026-12-23): the most the merchant holds at a time, **one whole number in gold**, which is the standard. Every merchant converts coin, so the player sells for whatever coins they have and the merchant pays in gold; the conversion rates are section 8's. Thieving is allowed, so this stops absurd sums.
-- **The type restricts the stock** (owner, 2026-12-23): `merchantStockProblem` in `lib/constants/merchants.ts`. A **trader** may sell any item, weapon or armor (cloth armor and clothes included, so no tailor yet); a **blacksmith** only melee weapons (a weapon without `isMissile`); a **bowyer** only missile weapons (`isMissile`); an **armorer** only armor. An innkeeper and a barkeep have no stock (not designed). Every item the pool can give, at any depth, must suit. The stack drawer lists a pool as unsuitable with the reason, and the MCP refuses it. A bowyer's arrows are not covered: ammunition has no model yet ([Inventory 42]).
+- **The type restricts the stock** (owner, 2026-12-23): `merchantStockProblem` in `lib/constants/merchants.ts`. A **trader** may sell any item, weapon or armor (cloth armor and clothes included, so no tailor yet); a **blacksmith** only melee weapons (a weapon without `isMissile`); a **bowyer** only missile weapons (`isMissile`); an **armorer** only armor. An innkeeper and a barkeep have no stock (not designed). Every item the pool can give, at any depth, must suit. The stack drawer lists a pool as unsuitable with the reason, and the MCP refuses it. A bowyer's arrows are not covered yet: ammo is designed (28) but not built.
 - **Built** ([Merchants 5]): the zone builder places a merchant (Place merchant) and the stack drawer sets these four fields; the MCP checks them (the pool exists and is a pool, the type suits every item, and no other kind of placement carries them); `references.go` covers a placed merchant def, and a pool named as stock is found by the same placement search as a `GIVE_LOOT` table. A pool entry's `amount` now works for any item, not only one with a `maxQuantity`.
 
 ### 24.1b In the game ([Merchants 6])
@@ -1522,12 +1522,67 @@ As in The Bard's Tale 2 and 3: a monster group in melee can be fought hand to ha
 
 **No falling back.** The party can only run from the encounter. A spell that adds distance (Bard's Tale's Far Foes) may come later.
 
+## 28. Ranged attacks
+
+_Decided with the owner on 2026-12-26 ([Combat 30], epic [Combat 29]). Nothing is built yet. Ammo ([Inventory 42]) is included. Names are provisional._
+
+**Reach**
+
+- A melee attack reaches **10'** only (27).
+- A missile or thrown weapon reaches any group up to its **maximum range**, one at 10' included. The range is a field on the weapon (`range`, in feet).
+- The party's order (front and back) doesn't matter.
+- A missile weapon's kind is its `type` (`bow`, `sling`, `crossbow`), with the `isMissile` and `isThrown` flags. No tags are involved.
+
+**Damage**
+
+- The weapon's quality keeps its bonus.
+- **Ammo quality:** superior +1, shoddy -1, nothing for the rest.
+- **Strength** adds to thrown weapons, **not** to shot ones (bows, crossbows, slings).
+
+**Ammo** ([Inventory 42])
+
+A quiver (or a pouch of sling stones) is **one item with a count**, not a container with arrows in it, so containers aren't needed ([Containers 2]).
+
+- An ammo item has an **`ammoType`** (`'arrow' | 'bolt' | 'stone'`). Its **count is the entry's `quantity`**, up to the def's `maxQuantity` ("superior quiver [99]"). Weight and value are per piece, as for any pile.
+- **Quality belongs to the quiver**, so qualities are never mixed in one: ammo takes a quality like a weapon does. Two quivers merge only when def and quality match (7).
+- **The weapon's `type` decides its ammo:** a bow takes arrows, a crossbow bolts, a sling stones. There is no field on the weapon.
+- It must be **equipped** in the one ammo slot (7) for the weapon to shoot.
+- Each shot uses **one**. When it runs out the player sees "<name> ran out of arrows" (or bolts, stones).
+- With no ammo the character can't attack with that weapon: they change weapons or defend.
+- An empty quiver **stays in the inventory at 0**. It is refilled by merging another quiver of the same kind and quality into it ([Inventory 38]), or later by a merchant ([Merchants 9]). Working assumption: a quiver emptied by a merge stays too.
+- A bowyer may sell ammo (24.1).
+
+**Thrown weapons**
+
+- A thrown weapon such as a hand axe is an ordinary **pile** of that weapon (`maxQuantity`), not ammo. Each throw takes one, and the next comes from the pile.
+
+- A weapon that can be used in the hand or thrown (a dagger, a hand axe): the player **chooses** the attack. A special one may do more when thrown (a Hammer of Thunderbolts).
+- Thrown weapons are **recovered when the fight is won**, so the game keeps track of them. **Fleeing loses them.** Arrows, bolts and sling bullets are never recovered.
+- A character who has thrown their last one and has no other weapon fights bare-handed.
+- A character can change equipment while planning a round ([Combat 32]).
+
+**Monsters' attacks**
+
+A monster def's single `damage` becomes a list of attacks:
+
+```ts
+attacks: { name: string; damage: RandomRoll; range?: number }[] // at least one; no range = melee
+```
+
+- At 10' the monster uses its melee attack if it has one; otherwise it shoots. Further out it uses a ranged attack that reaches.
+- A ranged attack usually has its own damage: a goblin archer does about 1d6 with a short bow and 1d8 with a long sword.
+- Working assumption: with two attacks of the same sort, the first in the list is used.
+
+**Later, not designed**
+
+- A bow's to-hit bonus (superior) or initiative bonus (good, poor), once there is a to-hit roll ([Combat 10]).
+- Boss monsters with many attacks (a dragon's claws, bite, breath, spells, wing buffet): a priority and/or percentage for each, a limit on uses (breath 3 times a day), conditions (breath at every quarter of hp lost), and spells picked by their own priority and paid from the monster's mana. These are meant to be further fields on an attack.
+
 ## Open questions
 
 - **Sprite details.** Still open: what "published" means and how the game receives sprites ([Sprite 8], [Sprite 9], [Game 6]); whether defs may pick unpublished sprites (the pickers offer every sprite of the right category today; [Sprite 8]); what happens to defs when their sprite is deleted (the glyph backfills; see [Integrity 1]); the palette and size for portraits ([Sprite 2]).
 - **Content delivery.** _Decided 2026-11-11: hybrid ([Game 8])._ The game reads through one two-method content source: the tools API in development, and exported files with the same shape as the API's responses in a published build. Dev runs against the real or the sandbox API depending on the game's port; exported files, when they exist, are committed in the game repo; sprites are an ordinary collection that the game draws with the tools' display logic. Nothing gates what is served yet (what belongs in the game is deferred), and the content version stamp is parked ([Game 9]).
 - **The item model.** Weapons and armor are settled as far as section 1.3 says; the rest of the inventory design depends on combat, character classes, skills and races, so it can only be settled while the game side is developed alongside it. Tracked by the epic [Inventory 1]. Still open:
-  - Ammo (arrows, bolts, stones) as its own concept, and a weapon's `requiredBy` check, made only in combat. `ARROWS` is a plain item until then.
   - Attack types are tags (`edged`, `piercing`, `blunt`, section 1.7). Still open: what armor does against them, `magical`, and what to do with things hurled that fit no weapon type.
   - What allowed materials carry (bonuses, penalties, a penalised wooden sword; the lists themselves are settled, [Inventory 14]), the shape of an item instance and where the game stores it ([Inventory 9], [Inventory 17]), and how a placement or `GIVE_ITEM` names a quality or material.
   - What `isQuestItem` enforces in the game ([Inventory 18]).
