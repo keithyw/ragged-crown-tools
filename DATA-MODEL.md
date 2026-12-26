@@ -1559,7 +1559,7 @@ A quiver (or a pouch of sling stones) is **one item with a count**, not a contai
 - A weapon that can be used in the hand or thrown (a dagger, a hand axe): the player **chooses** the attack. A special one may do more when thrown (a Hammer of Thunderbolts).
 - Thrown weapons are **recovered when the fight is won**, so the game keeps track of them. **Fleeing loses them.** Arrows, bolts and sling bullets are never recovered.
 - A character who has thrown their last one and has no other weapon fights bare-handed.
-- A character can change equipment while planning a round ([Combat 32]).
+- While planning a round a character can change gear for free and still act ([Combat 32]): weapons, shields, carried lights, quivers and rings. No other armor.
 
 **Monsters' attacks**
 
