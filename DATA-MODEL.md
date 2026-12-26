@@ -111,7 +111,7 @@ Entering a town, castle or dungeon normally lands the player on its `startingPos
 **Monsters** (owner, 2026-11-21, [Monsters 2]; the term is AD&D's, and the kind was `creature` until then, never used by stored data) are what the party fights. They live in their own `monsters` collection.
 
 - **A monster is on the map**: placed in a zone like other defs, or spawned at runtime by a spawner or a random encounter ([Combat 7], [Combat 8]). It is **solid**: the player bumps it, like a solid object, and bumping it starts combat ([Combat 1]). Monsters do not move on the map and do not chase the player (unlike Ultima 3-5).
-- **`level`**: whole number, 0 or more. **`hp`**: a set number (1 or more), not dice. **`defenseValue`**: whole number, 0 or more, no ceiling, the same name as on armor; how it is used in a hit is [Combat 10].
+- **`level`**: whole number, 0 or more. **`hp`**: a set number (1 or more), not dice. **`defenseValue`**: whole number, 0 or more, no ceiling, the same name as on armor; how it is used in a hit is section 29.
 - **`attacks`** ([Monsters 7], [Combat 34]): a list of at least one `{ name, damage, range? }` (section 28). `damage` is the base damage per hit, as dice (a `RandomRoll`, the same shape and name as a weapon's `damage`): 1d4 is `{ count: 1, die: 4 }`. There is no to-hit roll in milestone 2 ([Combat 10]), so every attack hits for this roll. Bonuses, damage types and special attacks come later.
 - **`removalChance`**: whole number, 0 to 100, the percentage roll for the monster **leaving** after the party flees ([Combat 5]). A quest boss is 0 (it never leaves, so the quest can't become unsolvable); trivial bandits about 85; a dragon about 25.
 - **`initiative`** ([Monsters 9], owner, 2026-11-24): optional whole number, 0 or more; absent reads as 6. Monsters have no attributes, so this is the base of their place in the turn order: each round the game adds 1d6 to it, once per monster ([Combat 17]). Characters start from the same 6 and add their speed, gear and a 1d6.
@@ -1579,8 +1579,62 @@ attacks: { name: string; damage: RandomRoll; range?: number }[] // at least one;
 
 **Later, not designed**
 
-- A bow's to-hit bonus (superior) or initiative bonus (good, poor), once there is a to-hit roll ([Combat 10]).
+- A bow's to-hit bonus (superior) or initiative bonus (good, poor) ([Combat 46]).
 - Boss monsters with many attacks (a dragon's claws, bite, breath, spells, wing buffet): a priority and/or percentage for each, a limit on uses (breath 3 times a day), conditions (breath at every quarter of hp lost), and spells picked by their own priority and paid from the monster's mana. These are meant to be further fields on an attack.
+
+## 29. To-hit
+
+_Decided with the owner on 2026-12-26 (epic [Combat 41]). Nothing is built yet. Names and numbers are provisional._
+
+An attack either hits or is **blocked**. Defense value covers dodging, evading and blocking in one number, so there are no separate mechanics for them. A blocked attack does no damage.
+
+**The attack roll:** add up the dice, and hit if the total reaches the target's defense value.
+
+| Part | Characters | Monsters |
+| --- | --- | --- |
+| Everyone | 2d6 | 2d6 |
+| Skill | 1d6 per point in a skill that covers the weapon's `type` | none |
+| Class table | extra d6 by class level (below) | the cleric's row, by monster `level` |
+| No skill covers the weapon | -2 on the total | none |
+
+**The class table** gives whole dice, rounded down:
+
+| Row | One extra d6 per |
+| --- | --- |
+| Fighter | 1 level |
+| Cleric | 2 levels |
+| Thief | 3 levels |
+| Mage | 4 levels |
+
+- **Whole dice, not flat points,** so skill and class weigh about the same, and so monsters keep up with armor, which adds up over many pieces.
+- **A subclass or discipline uses one of these rows:** a ranger uses the fighter's.
+- **Multi-class: the best one counts.** Grimarrow (cleric 3 / ranger 2) gets 2 dice from ranger. Dual class is [Classes 9].
+- **No skill never prevents using a weapon.** A skill with 0 points is still a skill: no dice, but no -2.
+- **Smallest chance to hit:** 0.5% per attacker level (at least 0.5%), whatever the defense. A goblin hits a knight 0.5% of the time.
+
+**Damage on a hit** loses 1 per **full** 10 of defense (0-9 is 0, 10-19 is 1). It is low on purpose: blocking is defense's main job. This replaces rounding to the nearest 10 ([Combat 16]).
+
+**The starter buff:** a character with no class gets +2 on the attack total and +1 defense until they take one. The player isn't told. It exists because a true 40% chance to hit makes slow fights full of misses.
+
+**What it was solved for** (chance to hit, before the starter buff):
+
+| Attacker | Starter (defense 8-9) | Full leather (18) | Defense 40 | Knight (50) |
+| --- | --- | --- | --- | --- |
+| Goblin, rat, spider (level 0-1) | 42-28% | 0.5% | 0.5% | 0.5% |
+| Hill giant (level 6) | 99% | 52% | 3% | 3% |
+| Dragon (assumed level 20) | 100% | 100% | 70% | 19% |
+
+A starter hits a goblin (defense 8) 42% of the time, 72% with the buff.
+
+**Working assumptions, not decided:**
+
+- A character with no class doesn't take the -2 for having no skill.
+- Bare hands count as a weapon with no skill.
+- A sleeping or unconscious target is always hit.
+- A blocked shot or throw still uses the ammo or the thrown weapon.
+- Each attack of a dual wielder rolls on its own.
+
+**Later:** what strength, dexterity, quality and ammo add to the total ([Combat 46]); skills that improve with use ([Character Skills 4]); mastery, which may multiply a skill's dice, capped by class ([Character Skills 3]); special attacks such as a breath weapon, and spells.
 
 ## Open questions
 
