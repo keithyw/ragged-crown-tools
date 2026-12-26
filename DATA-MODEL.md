@@ -1537,8 +1537,8 @@ _Decided with the owner on 2026-12-26 ([Combat 30], epic [Combat 29]). Built so 
 
 **Damage**
 
-- The weapon's quality keeps its bonus.
-- **Ammo quality:** superior +1, shoddy -1, nothing for the rest.
+- A melee or thrown weapon's quality keeps its damage bonus.
+- **A shot's quality bonus to damage comes from the ammo only** (owner, 2026-12-26, [Combat 46]): superior +1, shoddy -1, nothing for the rest. The bow, crossbow or sling's quality counts for to-hit (29) and initiative, not damage.
 - **Strength** adds to thrown weapons, **not** to shot ones (bows, crossbows, slings).
 
 **Ammo** ([Inventory 42])
@@ -1581,7 +1581,6 @@ attacks: { name: string; damage: RandomRoll; range?: number }[] // at least one;
 
 **Later, not designed**
 
-- A bow's to-hit bonus (superior) or initiative bonus (good, poor) ([Combat 46]).
 - Boss monsters with many attacks (a dragon's claws, bite, breath, spells, wing buffet): a priority and/or percentage for each, a limit on uses (breath 3 times a day), conditions (breath at every quarter of hp lost), and spells picked by their own priority and paid from the monster's mana. These are meant to be further fields on an attack.
 
 ## 29. To-hit
@@ -1598,6 +1597,15 @@ An attack either hits or is **blocked**. Defense value covers dodging, evading a
 | Skill | 1d6 per point in a skill that covers the weapon's `type` | none |
 | Class table | extra d6 by class level (below) | the cleric's row, by monster `level` |
 | No skill covers the weapon | -2 on the total | none |
+| Attribute | strength (melee) or dexterity (shots and throws) | none |
+| Weapon quality | good +1, poor -1 | none |
+
+**Bonuses on the total** ([Combat 46], owner, 2026-12-26; not built):
+
+- **Melee adds strength; shots and throws add dexterity.** Missile weapons are meant to stay easy.
+- **The attribute bonus is the shared table** that damage and defense use (-2 to +4), in its own to-hit entry so it can be tuned after testing.
+- **Weapon quality:** good +1, poor -1, nothing for shoddy, normal and superior, which already change initiative (superior +1, shoddy -1). It applies to bows, crossbows and slings too.
+- **Ammo quality adds nothing** to hit (28).
 
 **The class table** gives whole dice, rounded down (a class names its row with `levelsPerAttackDie`, 21):
 
@@ -1636,7 +1644,7 @@ A starter hits a goblin (defense 8) 42% of the time, 72% with the buff.
 - A blocked shot or throw still uses the ammo or the thrown weapon.
 - Each attack of a dual wielder rolls on its own.
 
-**Later:** what strength, dexterity, quality and ammo add to the total ([Combat 46]); skills that improve with use ([Character Skills 4]); mastery, which may multiply a skill's dice, capped by class ([Character Skills 3]); special attacks such as a breath weapon, and spells.
+**Later:** skills that improve with use ([Character Skills 4]); mastery, which may multiply a skill's dice, capped by class ([Character Skills 3]); special attacks such as a breath weapon, and spells.
 
 ## Open questions
 
