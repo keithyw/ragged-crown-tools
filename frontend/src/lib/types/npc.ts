@@ -1,3 +1,4 @@
+import type { Currency } from './currency'
 import type { Qualifiers } from './gear'
 import type { Attribute } from './race'
 
@@ -72,4 +73,5 @@ export interface Npc {
 	deityId?: string // a deity's _id
 	spellIds?: string[] // spells' _ids; only with a class that casts (DATA-MODEL.md 22)
 	inventory?: NpcGear[]
+	currency?: Partial<Record<Currency, number>> // coins they join with
 }

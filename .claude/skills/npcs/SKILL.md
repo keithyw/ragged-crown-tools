@@ -48,6 +48,7 @@ An NPC is a character the player can recruit: a full sheet, unlike a monster. A 
   - `qualifiers` only on weapons and armor, with a material the type allows. Blank means rolled when the NPC is recruited.
   - `slot` marks it equipped: a weapon or a carried light in `hand1` or `hand2`; armor in the slot of its `type` (`ring1` to `ring10`, `earring1` and `earring2`). One thing per slot. A shield and a two-handed weapon don't go together, and a brooch needs a cloak: the MCP doesn't check those, so you do.
 - Every `_id` (race, classes, skills, deity, items) is from the sandbox, never the `id`, and the MCP refuses one that doesn't exist. **Reuse before creating**; anything missing is made first with its own skill.
+- `currency`: optional, the coins they join with, such as `{ "gold": 10, "silver": 15 }`: whole numbers, 1 or more. Coins are never `inventory` entries.
 - `tags`: optional. Few or none.
 
 ## Choosing numbers
@@ -56,7 +57,7 @@ Attributes, hp and age are guesses for the owner to correct; say so. Keep them w
 
 ## Never put these in the data
 
-The model doesn't hold spells or prayers, currency, a portrait, where the NPC stands in the world, or how they are recruited ([NPCs 4]). Create the sheet and **say what you left out**; don't hide a rule in the description.
+The model doesn't hold a portrait, where the NPC stands in the world, or how they are recruited ([NPCs 4]). Create the sheet and **say what you left out**; don't hide a rule in the description.
 
 ## Match what exists
 

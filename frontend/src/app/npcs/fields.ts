@@ -1,5 +1,5 @@
 import { tagField } from '@/components'
-import { ATTRIBUTES, GENDER_LABELS, GENDERS } from '@/lib/constants'
+import { ATTRIBUTES, CURRENCIES, GENDER_LABELS, GENDERS } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { NpcFormData } from '@/schemas'
 
@@ -80,5 +80,13 @@ export const fields: FormField<NpcFormData>[] = [
 		label: 'Gear',
 		type: 'gear',
 	},
+	// Coins they join with; blank = none.
+	...CURRENCIES.map((c): FormField<NpcFormData> => ({
+		name: `currency.${c}`,
+		label: `Coins: ${c}`,
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 1, step: 1 },
+	})),
 	tagField<NpcFormData>(),
 ]

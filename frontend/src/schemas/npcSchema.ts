@@ -1,6 +1,7 @@
 import { z } from 'zod'
 // Relative, and not the barrels, on purpose: the MCP runs schema files through
 // tsx, which can't resolve a runtime `@/` import (ARCHITECTURE.md 6.1).
+import { CURRENCIES } from '../lib/constants/currency'
 import { GENDERS } from '../lib/constants/npc'
 import type { EquipmentSlot, Npc } from '../lib/types/npc'
 import { qualifiersSchema } from './contentSchemas'
@@ -105,6 +106,16 @@ export const npcSchema = z.object({
 			})
 		})
 		.transform((v) => (v.length > 0 ? v : undefined))
+		.optional(),
+	// Blank amounts are dropped, and no coins at all is stored as absent.
+	currency: z
+		.partialRecord(z.enum(CURRENCIES), whole('Amount', 1).optional())
+		.transform((v) => {
+			const coins = CURRENCIES.flatMap((c) => (v[c] ? [[c, v[c]]] : []))
+			return coins.length > 0
+				? (Object.fromEntries(coins) as typeof v)
+				: undefined
+		})
 		.optional(),
 }) satisfies z.ZodType<Npc>
 

@@ -1267,6 +1267,7 @@ interface Npc {
 		qualifiers?: Qualifiers // weapons and armor; blank = rolled on recruiting (1.3)
 		slot?: EquipmentSlot // equipped there; absent = carried
 	}[]
+	currency?: Partial<Record<Currency, number>> // coins they join with (8)
 }
 ```
 
@@ -1276,7 +1277,8 @@ interface Npc {
 - **`points`** on a skill: nothing uses them yet.
 - **Prayers** (owner, 2026-12-22, [NPCs 5]). `spellIds` is just a place to list what the NPC knows. The form shows it only while the Classes box holds the **CLERIC** class (the class itself, by its `id`, not a tag), and then offers prayers (`isPrayer`). The MCP refuses spells on an NPC without that class, and any spell that isn't a prayer. Classes drawn from the cleric (a druid) will count through `connectedIds` when they exist. Changing the class later drops nothing and warns of nothing: the designer re-adds the spells. Deities, schools and who may learn what are left out.
 - **Not checked yet:** odd class combinations such as paladin-thief ([Classes 3]), and an ethos or deity that forbids a class's skills.
-- **Later:** currency, a portrait, spell levels and known versus memorized spells, skill upgrades. The game turns an NPC into its own character when one is recruited ([NPCs 4]).
+- **`currency`** (owner, 2026-12-26, [NPCs 9]): the coins a recruit joins with, a whole number of 1 or more per currency. Coins are never inventory entries (8).
+- **Later:** a portrait, spell levels and known versus memorized spells, skill upgrades. The game turns an NPC into its own character when one is recruited ([NPCs 4]).
 
 ## 23. Spells
 

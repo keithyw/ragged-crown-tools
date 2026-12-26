@@ -41,6 +41,7 @@ const EditNpcPage = () => {
 				deityId: r.deityId,
 				spellIds: r.spellIds,
 				inventory: r.inventory,
+				currency: r.currency,
 			}),
 			[],
 		),
