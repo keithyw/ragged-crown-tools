@@ -1490,6 +1490,38 @@ interface PlayerCharacter {
 - **Casting** in combat is offered to a character with the `CLERIC` class (by `id`).
 - **Not yet:** splitting XP between classes ([Classes 8]; no character has a class until recruiting, [NPCs 4]).
 
+## 27. Distance in encounters
+
+_Decided with the owner on 2026-12-25 ([Combat 9], epic [Combat 29]). Nothing is built yet. Names are provisional._
+
+As in The Bard's Tale 2 and 3: a monster group in melee can be fought hand to hand, and anything further needs a ranged attack or one that affects everything. On the map the encounter is still one icon on one cell. Distance is in feet, in 10-foot steps, and **melee is 10'**.
+
+**Fields on a monster def:**
+
+| Field           | Type    | Notes                                                          |
+| --------------- | ------- | -------------------------------------------------------------- |
+| `distance`      | number? | Where its group starts. Blank = 10 (melee).                    |
+| `advanceChance` | number? | Whole-number percentage. Needed only when `distance` is over 10. |
+
+- Blank means a melee monster, so ranged monsters are the exception and existing data needs no backfill.
+- The distance comes from the def for random and set encounters alike. **A set encounter can't override it**; a group that needs another distance is another def.
+
+**Monsters advancing**
+
+- Before anything else in the round, each group out of melee rolls its `advanceChance`, **once for the whole group**. This applies with or without a ranged attack.
+- On success the group advances **10'** and attacks with nobody that round. A group advances at most once a round.
+- On failure it takes another action (a ranged attack, a spell). With nothing else to do, it **defends** ([Combat 31]).
+- The advance happens **on the group's turn** in the initiative order. So a melee attack aimed at it lands if it has arrived by then, and is otherwise wasted.
+
+**The party advancing**
+
+- Allowed only when no group is in melee, so every group is at 20' or more.
+- It uses **the whole party's round** and brings **every group 10' closer**. A group already at 10' stays there.
+- It has one initiative: that of the character with the highest speed.
+- It is a risk: a group that hasn't acted yet still does, from its new distance.
+
+**No falling back.** The party can only run from the encounter. A spell that adds distance (Bard's Tale's Far Foes) may come later.
+
 ## Open questions
 
 - **Sprite details.** Still open: what "published" means and how the game receives sprites ([Sprite 8], [Sprite 9], [Game 6]); whether defs may pick unpublished sprites (the pickers offer every sprite of the right category today; [Sprite 8]); what happens to defs when their sprite is deleted (the glyph backfills; see [Integrity 1]); the palette and size for portraits ([Sprite 2]).
