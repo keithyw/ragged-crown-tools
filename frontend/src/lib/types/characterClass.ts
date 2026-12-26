@@ -15,6 +15,7 @@ export interface CharacterClass {
 	tier: ClassTier
 	connectedIds?: string[] // classes' _ids: having one makes this one cheaper
 	pointCost: number // class points
+	levelsPerAttackDie: number // to-hit: one extra d6 per this many levels (29)
 	tags?: string[] // the shared list (DATA-MODEL.md 1.7)
 	prohibitedTags?: string[] // tags whose things are off limits
 	minimums?: Partial<Record<Attribute, number>> // left out = no minimum

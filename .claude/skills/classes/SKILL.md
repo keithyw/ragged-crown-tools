@@ -11,7 +11,7 @@ A class is what a character becomes by training. It is pieced together from skil
 
 - Collection: `classes`.
 - Batch cap: the default, 10, counting any skills, traits, effects and ethos made for them.
-- Proposal columns: `id`, name, description, tier, cost, connected classes, skills, traits, ethos, what it prohibits, minimums, and the reason it earns its place. Mark anything new that it needs, each with its own row.
+- Proposal columns: `id`, name, description, tier, cost, levels per attack die, connected classes, skills, traits, ethos, what it prohibits, minimums, and the reason it earns its place. Mark anything new that it needs, each with its own row.
 - Sandbox UI page: Classes.
 
 ## Document
@@ -20,7 +20,7 @@ A class is what a character becomes by training. It is pieced together from skil
 {
   "id": "PALADIN", "name": "paladin",
   "description": "A holy warrior who fights for those who can't.",
-  "tier": "subclass", "pointCost": 2,
+  "tier": "subclass", "pointCost": 2, "levelsPerAttackDie": 1,
   "connectedIds": ["<the _id of the fighter>", "<the _id of the cleric>"],
   "minimums": { "strength": 12, "wisdom": 12 },
   "skillIds": ["<the _id of a character skill>"],
@@ -28,7 +28,8 @@ A class is what a character becomes by training. It is pieced together from skil
 }
 ```
 
-- `id`, `name`, `description`, `tier`, `pointCost`: **required**.
+- `id`, `name`, `description`, `tier`, `pointCost`, `levelsPerAttackDie`: **required**.
+- `levelsPerAttackDie`: whole number, 1 or more: the class's row of the to-hit table (DATA-MODEL.md 29), one extra d6 per this many levels. Fighter 1, cleric 2, thief 3, mage 4. A subclass or discipline sets its own, usually the row of the class it draws on.
 - `tier`: `core` (fighter, mage, thief, cleric), `subclass` (ranger, paladin) or `discipline` (kensai).
 - `pointCost`: whole number, 0 or more, the full price. The discount for a connected class is the game's.
 - `connectedIds`: the classes it draws on, never itself. Write it on the more specialized class only: the paladin names the fighter, not the other way round. A core class normally has none.

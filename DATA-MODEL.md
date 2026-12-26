@@ -1220,6 +1220,7 @@ interface CharacterClass {
 	tier: 'core' | 'subclass' | 'discipline'
 	connectedIds?: string[] // classes' _ids: having one makes this one cheaper
 	pointCost: number // class points, 0 or more
+	levelsPerAttackDie: number // to-hit (29): one extra d6 per this many levels, 1 or more
 	tags?: string[] // the shared list (1.7)
 	prohibitedTags?: string[] // tags (1.7), as on a trait and an ethos
 	minimums?: Partial<Record<Attribute, number>> // left out = no minimum
@@ -1232,6 +1233,7 @@ interface CharacterClass {
 - **Three tiers:** core (fighter, mage, thief, cleric), sub-class (ranger, paladin, swashbuckler) and discipline (kensai).
 - **`connectedIds` are the classes it draws on**, possibly several (a ranger on thief, fighter and druid), and never itself. The connection is written on the more specialized class: the ranger names the fighter, not the other way round.
 - **`pointCost`** is the full price in class points. How much cheaper a connected class is belongs to the game, so it can be tuned.
+- **`levelsPerAttackDie`** (owner, 2026-12-26, [Combat 42]; name provisional) is the class's row of the to-hit table (29): fighter 1, cleric 2, thief 3, mage 4. Required; a subclass or discipline sets its own.
 - **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
 - **A skill granted by a race beats a prohibition** (15), a class's too.
 - **Not in the model yet:** trainers, what a level gives, hit points and spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
@@ -1584,7 +1586,7 @@ attacks: { name: string; damage: RandomRoll; range?: number }[] // at least one;
 
 ## 29. To-hit
 
-_Decided with the owner on 2026-12-26 (epic [Combat 41]). Nothing is built yet. Names and numbers are provisional._
+_Decided with the owner on 2026-12-26 (epic [Combat 41]). Built so far: the class's table row ([Combat 42]). Names and numbers are provisional._
 
 An attack either hits or is **blocked**. Defense value covers dodging, evading and blocking in one number, so there are no separate mechanics for them. A blocked attack does no damage.
 
@@ -1597,7 +1599,7 @@ An attack either hits or is **blocked**. Defense value covers dodging, evading a
 | Class table | extra d6 by class level (below) | the cleric's row, by monster `level` |
 | No skill covers the weapon | -2 on the total | none |
 
-**The class table** gives whole dice, rounded down:
+**The class table** gives whole dice, rounded down (a class names its row with `levelsPerAttackDie`, 21):
 
 | Row | One extra d6 per |
 | --- | --- |

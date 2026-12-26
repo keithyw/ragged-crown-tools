@@ -22,6 +22,10 @@ export const characterClassSchema = z.object({
 		.number({ error: 'Cost is required' })
 		.int()
 		.min(0, 'Cannot be negative'),
+	levelsPerAttackDie: z
+		.number({ error: 'Levels per attack die is required' })
+		.int()
+		.min(1, 'At least 1'),
 	tags: tagListSchema.optional(),
 	prohibitedTags: tagListSchema.optional(),
 	// A blank attribute is dropped, and with none left the whole is absent.

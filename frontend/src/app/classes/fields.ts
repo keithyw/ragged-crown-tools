@@ -42,6 +42,14 @@ export const fields: FormField<CharacterClassFormData>[] = [
 		inputAttrs: { min: 0, step: 1 },
 	},
 	{
+		name: 'levelsPerAttackDie',
+		label: 'Levels per attack die (fighter 1, cleric 2, thief 3, mage 4)',
+		type: 'number',
+		required: true,
+		inputWidth: 'xs',
+		inputAttrs: { min: 1, step: 1 },
+	},
+	{
 		name: 'connectedIds',
 		label: 'Connected classes (having one makes this one cheaper)',
 		type: 'records',
