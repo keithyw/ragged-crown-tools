@@ -37,7 +37,8 @@ const allowedMaterials = (def: PlaceableDef): Material[] => {
 
 interface QualifierPickerProps {
 	id: string
-	// The weapon or armor being handed out; anything else shows nothing.
+	// The weapon, armor or ammo being handed out; anything else shows nothing.
+	// Ammo has a quality and no material.
 	def: PlaceableDef | undefined
 	value: Qualifiers | undefined
 	// undefined when both are left to chance.
@@ -52,9 +53,10 @@ export const QualifierPicker = ({
 	value,
 	onChange,
 }: QualifierPickerProps) => {
-	if (!def || (def.kind !== 'weapon' && def.kind !== 'armor')) return null
+	const isGear = def?.kind === 'weapon' || def?.kind === 'armor'
+	if (!def || (!isGear && !def.ammoType)) return null
 
-	const materials = allowedMaterials(def)
+	const materials = isGear ? allowedMaterials(def) : []
 	const set = (next: Qualifiers) =>
 		onChange(next.quality || next.material ? next : undefined)
 
@@ -77,23 +79,25 @@ export const QualifierPicker = ({
 					}
 				/>
 			</div>
-			<div className='min-w-40'>
-				<SelectDropdown
-					id={`${id}-material`}
-					label='Material'
-					options={[
-						{ value: RANDOM, label: 'Random (rolled on pickup)' },
-						...materials.map((m) => ({ value: m, label: label(m) })),
-					]}
-					selectedValue={value?.material ?? RANDOM}
-					onSelect={(v) =>
-						set({
-							...value,
-							material: v === RANDOM || !v ? undefined : (v as Material),
-						})
-					}
-				/>
-			</div>
+			{isGear && (
+				<div className='min-w-40'>
+					<SelectDropdown
+						id={`${id}-material`}
+						label='Material'
+						options={[
+							{ value: RANDOM, label: 'Random (rolled on pickup)' },
+							...materials.map((m) => ({ value: m, label: label(m) })),
+						]}
+						selectedValue={value?.material ?? RANDOM}
+						onSelect={(v) =>
+							set({
+								...value,
+								material: v === RANDOM || !v ? undefined : (v as Material),
+							})
+						}
+					/>
+				</div>
+			)}
 		</div>
 	)
 }

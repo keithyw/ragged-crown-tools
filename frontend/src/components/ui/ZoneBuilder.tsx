@@ -254,6 +254,7 @@ export const ZoneBuilder = ({
 				maxQuantity: i.maxQuantity,
 				// A weapon's or armor's type, for the quality and material picker.
 				gearType: 'type' in i ? String(i.type) : undefined,
+				ammoType: 'ammoType' in i ? i.ammoType : undefined,
 			})),
 		[items],
 	)

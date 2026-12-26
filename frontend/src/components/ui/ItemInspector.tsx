@@ -28,6 +28,7 @@ export const ItemInspector = ({
 		{ key: 'Quest item', val: item.isQuestItem ? 'Yes' : 'No' },
 		{ key: 'Currency', val: item.isCurrency ? 'Yes' : 'No' },
 		{ key: 'Food', val: item.isFood ? 'Yes' : 'No' },
+		{ key: 'Ammo', val: item.ammoType ?? 'No' },
 		{
 			key: 'Container',
 			val: item.container

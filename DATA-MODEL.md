@@ -66,7 +66,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | ---------- | ----------- | ------------------------------------------------------------------------------------ |
 | `terrain`  | `tile_defs` | Today's `TileDef` fields minus the glyph and `isConsumable`: `moveCost`, `isWalkable?`, `encounterRate?`, `code?` (tools only, below), `blocksView?` (section 13) |
 | `object`   | `entities`  | `isSolid`, `isInvisible?`, `moveCost?` (spaces only, default 1), `numberOfUses?`, `container?`, `interactions?`, `isMoveable?`, `isStackable?`, `weight?` (section 9), `isRestable?` (section 11.1), `light?`, `blocksView?` (section 13), `altLook?` (section 14.2) |
-| `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?` (section 8), `isCurrency?` (section 8), `isFood?` (section 11.1), `container?`, `interactions?` (item use, section 14). `light?`, `litSpriteId?` (section 13). `category` is deferred |
+| `item`     | `items`     | `weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?` (section 8), `isCurrency?` (section 8), `isFood?` (section 11.1), `container?`, `interactions?` (item use, section 14). `light?`, `litSpriteId?` (section 13), `ammoType?` (section 28). `category` is deferred |
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
 | `merchant` | `merchants` | `merchantType` only; everything else is per placement (section 24) |
@@ -1547,6 +1547,8 @@ A quiver (or a pouch of sling stones) is **one item with a count**, not a contai
 - **Quality belongs to the quiver**, so qualities are never mixed in one: ammo takes a quality like a weapon does. Two quivers merge only when def and quality match (7).
 - **The weapon's `type` decides its ammo:** a bow takes arrows, a crossbow bolts, a sling stones. There is no field on the weapon.
 - It must be **equipped** in the one ammo slot (7) for the weapon to shoot.
+- **A weapon and ammo that don't match are never equipped together** (owner, 2026-12-26). The newest wins: equipping a bow unequips a bolt case, and equipping a bolt case unequips a bow. A weapon that takes no ammo (a sword) leaves the quiver where it is.
+- **A quiver never equips itself** (owner, 2026-12-26). The player chooses it, since a character may carry several.
 - Each shot uses **one**. When it runs out the player sees "<name> ran out of arrows" (or bolts, stones).
 - With no ammo the character can't attack with that weapon: they change weapons or defend.
 - An empty quiver **stays in the inventory at 0**. It is refilled by merging another quiver of the same kind and quality into it ([Inventory 38]), or later by a merchant ([Merchants 9]). Working assumption: a quiver emptied by a merge stays too.

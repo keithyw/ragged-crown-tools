@@ -12,6 +12,17 @@ export const ITEM_USE_ACTIONS: string[] = [
 	...ITEM_ONLY_ACTIONS,
 ]
 
+// Why an ammo item can't be saved as it is, or undefined (DATA-MODEL.md 28):
+// its count is its quantity, so it has to pile.
+export function ammoProblem(def: {
+	ammoType?: string
+	maxQuantity?: number
+}): string | undefined {
+	return def.ammoType && def.maxQuantity === undefined
+		? 'Ammo needs a Max Quantity'
+		: undefined
+}
+
 // Why a def's interactions or light can't be saved as they are.
 export function itemUseProblems(def: {
 	kind: string

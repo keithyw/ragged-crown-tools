@@ -2,6 +2,7 @@ import { z } from 'zod'
 // Relative, not '@/': the MCP runs this file through tsx (ARCHITECTURE.md 6.1).
 import { CURRENCIES } from '../lib/constants/currency'
 import {
+	AMMO_TYPES,
 	ARMOR_MATERIALS,
 	ARMOR_TYPES,
 	DICE,
@@ -646,6 +647,9 @@ export const itemDefSchema = baseDefSchema.extend({
 	container: containerSpecSchema.optional(),
 	light: itemLightSchema.optional(),
 	litSpriteId: optionalText, // a sprite's _id
+	// The form's cleared select is blank, stored as absent. That ammo has a
+	// maxQuantity is checked by the form and the MCP (ammoProblem).
+	ammoType: z.preprocess((v) => v || undefined, z.enum(AMMO_TYPES).optional()),
 }) satisfies z.ZodType<ItemDef>
 
 // A dice roll (RandomRoll), the same shape wherever dice are stored.

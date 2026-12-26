@@ -344,10 +344,15 @@ export const StackDrawer = ({
 						</section>
 					)}
 					{selected &&
-						(selected.defKind === 'weapon' || selected.defKind === 'armor') && (
+						(selected.defKind === 'weapon' ||
+							selected.defKind === 'armor' ||
+							items.find((d) => d._id === selected.defId)?.ammoType) && (
 							<section className='mt-6 border-t border-gray-200 pt-4'>
 								<h3 className='mb-3 text-sm font-bold text-gray-900'>
-									Quality and material of {selectedName}
+									{selected.defKind === 'item'
+										? 'Quality'
+										: 'Quality and material'}{' '}
+									of {selectedName}
 								</h3>
 								<QualifierPicker
 									id='placement-qualifiers'

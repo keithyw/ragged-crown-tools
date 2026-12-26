@@ -1,4 +1,5 @@
 import { glyphFields, tagField, valueFields } from '@/components'
+import { AMMO_TYPES } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { ItemDefinitionFormData } from '@/schemas'
 
@@ -38,6 +39,17 @@ export const fields: FormField<ItemDefinitionFormData>[] = [
 		type: 'number',
 		inputWidth: 'xs',
 		inputAttrs: { min: 2, step: 1 },
+	},
+	{
+		name: 'ammoType',
+		label: 'Ammo (a quiver or pouch; needs a Max Quantity)',
+		type: 'select',
+		placeholder: 'Not ammo',
+		clearable: true,
+		options: AMMO_TYPES.map((a) => ({
+			value: a,
+			label: a.charAt(0).toUpperCase() + a.slice(1),
+		})),
 	},
 	{
 		name: 'numberOfUses',

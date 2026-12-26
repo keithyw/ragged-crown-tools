@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { ItemLightSpec, ItemValue } from '@/lib/types'
 import { currencyIdProblem } from '../lib/constants/currency'
-import { itemUseProblems } from '../lib/constants/items'
+import { ammoProblem, itemUseProblems } from '../lib/constants/items'
 import { itemDefSchema } from './contentSchemas'
 import { addValueIssues, saveValue, valueFormSchema } from './valueForm'
 
@@ -55,6 +55,10 @@ export const itemDefinitionSchema = itemDefSchema
 			})
 		}
 		addValueIssues(item, ctx)
+		const ammo = ammoProblem(item)
+		if (ammo) {
+			ctx.addIssue({ code: 'custom', path: ['maxQuantity'], message: ammo })
+		}
 		const why = item.isCurrency && currencyIdProblem(item.id)
 		if (why) ctx.addIssue({ code: 'custom', path: ['id'], message: why })
 	})

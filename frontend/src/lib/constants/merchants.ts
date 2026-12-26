@@ -43,7 +43,7 @@ export const MERCHANT_TYPE_LABELS: Record<MerchantType, string> = {
 // Relative import: the MCP runs this through tsx.
 export const merchantStockProblem = (
 	type: MerchantType,
-	def: { kind: string; isMissile?: boolean },
+	def: { kind: string; isMissile?: boolean; ammoType?: string },
 ): string | undefined => {
 	const carried = ['item', 'weapon', 'armor'].includes(def.kind)
 	if (!carried) return 'only an item, weapon or armor can be stocked'
@@ -55,9 +55,10 @@ export const merchantStockProblem = (
 				? undefined
 				: 'a blacksmith sells melee weapons'
 		case 'bowyer':
-			return def.kind === 'weapon' && def.isMissile
+			return (def.kind === 'weapon' && def.isMissile) ||
+				(def.kind === 'item' && def.ammoType)
 				? undefined
-				: 'a bowyer sells missile weapons'
+				: 'a bowyer sells missile weapons and ammo'
 		case 'armorer':
 			return def.kind === 'armor' ? undefined : 'an armorer sells armor'
 		default:

@@ -42,6 +42,7 @@ Items are carried; objects stand on the map. A spear, a torch, a key, a bag of c
 - `value`: optional price, `{ amount, currency }` (one currency, a whole number of 1 or more; `bronze`, `copper`, `iron`, `silver`, `gold` or `platinum`). Leave it out for 0. **Never on a quest item.** Don't invent prices: set one only when the owner gives it or the request asks for it, using the anchors in DATA-MODEL.md 8 as a guide.
 - `isCurrency`: `true` only on a currency item (below); **never send `false`**.
 - `isFood`: `true` only for **solid food** the party can eat while resting away from a bed (rations, bread, dried meat; DATA-MODEL.md 11.1, Trello [Time 11]). **Drinks are not food** (ale, wine): drinking will be its own thing, not designed yet. Plain items only, not weapons or armor. **Never send `false`**. Say in the proposal which items you are marking as food.
+- `ammoType`: only on ammo, a quiver or pouch: `"arrow"`, `"bolt"` or `"stone"` (DATA-MODEL.md 28). It is **one item with a count**, not a container with arrows inside, so it has no `container` and **needs `maxQuantity`** (how many it holds; the MCP refuses it otherwise). `weight` and `value` are per piece. A quality is set where it is handed out (placement, give, loot pool, NPC gear), never on the def, and ammo has no material. Name it for the holder ("Quiver", "Pouch of Stones"). A thrown weapon is not ammo: it is a weapon with a `maxQuantity`.
 - Don't send `stackable`: it is the retired predecessor of `maxQuantity`.
 - `light`: only on something a character carries to see by (DATA-MODEL.md 13.4, Trello [Interactions 20]): `{ "radius": n, "minutes": m }`, plus `"isRefillable": true` for one that is left empty and filled again (never send `false`). A square `n` cells each way, burning for `m` minutes; both whole numbers, 1 or more. A torch is `{ "radius": 3, "minutes": 30 }` with `maxQuantity` 10, a lantern `{ "radius": 4, "minutes": 60, "isRefillable": true }`. A light also needs a use that lights it.
 - `litSpriteId`: the `_id` of an `item` sprite drawn while the light is lit. Give every light one (a second sprite, `<ID>_LIT`, the same shape with the flame showing), under the sprite steps in RULES.md.
@@ -49,7 +50,7 @@ Items are carried; objects stand on the map. A spear, a torch, a key, a bag of c
 
 ## Item, weapon or armor?
 
-**Weapons are their own kind** with their own skill (the weapons skill): a sword, dagger, bow, club or spear is a weapon, not an item. Armor is its own kind too, with the armor skill: a helmet, boots, shield or ring is armor, not an item. Ammo (arrows, bolts, sling stones) stays a plain item. `items` holds all three kinds, so always filter `list_collection` by `kind`.
+**Weapons are their own kind** with their own skill (the weapons skill): a sword, dagger, bow, club or spear is a weapon, not an item. Armor is its own kind too, with the armor skill: a helmet, boots, shield or ring is armor, not an item. Ammo (arrows, bolts, sling stones) stays a plain item, with `ammoType`. `items` holds all three kinds, so always filter `list_collection` by `kind`.
 
 Plain items from before the split may still be weapons or clothes (the sandbox `SPEAR`, `RAGGED_CLOTHES`). Leave them alone and tell the owner.
 

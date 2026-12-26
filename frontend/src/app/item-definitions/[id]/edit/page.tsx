@@ -59,6 +59,7 @@ const EditItemDefinitionPage = () => {
 					isRefillable: i.light?.isRefillable ?? false,
 				},
 				litSpriteId: i.litSpriteId,
+				ammoType: i.ammoType,
 				interactions: i.interactions,
 			}),
 			[],

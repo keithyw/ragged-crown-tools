@@ -103,6 +103,9 @@ export interface CarriedDef extends BaseDef {
 	interactions?: Interaction[] // on USE
 }
 
+// What a missile weapon shoots; the weapon's `type` decides which (DATA-MODEL.md 28).
+export type AmmoType = 'arrow' | 'bolt' | 'stone'
+
 // Things that go in the inventory. Stored in items.
 // Weapons and armor (gear.ts) are stored there too, told apart by `kind`.
 export interface ItemDef extends CarriedDef {
@@ -113,6 +116,9 @@ export interface ItemDef extends CarriedDef {
 	container?: ContainerSpec
 	light?: ItemLightSpec // absent = not a light
 	litSpriteId?: string // a sprite's _id; drawn while it is lit
+	// A quiver or pouch: its count is the quantity, up to maxQuantity, and it
+	// takes a quality like a weapon (DATA-MODEL.md 28). Absent = not ammo.
+	ammoType?: AmmoType
 }
 
 // How common a monster is in random encounters, most common first

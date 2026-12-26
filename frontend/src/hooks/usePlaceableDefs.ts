@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react'
 import { useCollection } from '@/hooks'
-import type { ItemDef, Kind, ObjectDef } from '@/lib/types'
+import type { AmmoType, ItemDef, Kind, ObjectDef } from '@/lib/types'
 
 // An item or object that an interaction can point at (what a SPAWN adds).
 export interface PlaceableDef {
@@ -12,6 +12,7 @@ export interface PlaceableDef {
 	maxQuantity?: number // items only
 	gearType?: string // a weapon's or armor's `type`
 	hasLight?: boolean // an item that is a carried light (DATA-MODEL.md 13.4)
+	ammoType?: AmmoType // an item that is ammo (DATA-MODEL.md 28)
 }
 
 // Give, take and has-item actions store only an _id and ask for 'item', but the
@@ -39,6 +40,7 @@ export function usePlaceableDefs() {
 				maxQuantity: d.maxQuantity,
 				gearType: 'type' in d ? String(d.type) : undefined,
 				hasLight: 'light' in d && !!d.light,
+				ammoType: 'ammoType' in d ? d.ammoType : undefined,
 			})),
 			...objects.items.map((d) => ({
 				kind: 'object' as const,

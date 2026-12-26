@@ -27,7 +27,10 @@ import {
 } from '../../frontend/src/lib/constants/gear'
 import { merchantStockProblem } from '../../frontend/src/lib/constants/merchants'
 import { PRAYER_CLASS_ID, slotsFor } from '../../frontend/src/lib/constants/npc'
-import { itemUseProblems } from '../../frontend/src/lib/constants/items'
+import {
+	ammoProblem,
+	itemUseProblems,
+} from '../../frontend/src/lib/constants/items'
 import {
 	moveWeightProblem,
 	secondLookProblem,
@@ -270,6 +273,7 @@ async function defsById() {
 			kind: string
 			type?: string
 			isMissile?: boolean
+			ammoType?: string
 			merchantType?: MerchantType
 		}
 	>()
@@ -280,6 +284,7 @@ async function defsById() {
 			kind: string
 			type?: string
 			isMissile?: boolean
+			ammoType?: string
 			merchantType?: MerchantType
 		}[] = await (await apiGet(`/collection/${c}`)).json()
 		for (const d of list) {
@@ -288,6 +293,7 @@ async function defsById() {
 				kind: d.kind,
 				type: d.type,
 				isMissile: d.isMissile,
+				ammoType: d.ammoType,
 				merchantType: d.merchantType,
 			})
 		}
@@ -747,6 +753,10 @@ function validate(
 			data as Parameters<typeof weaponRangeProblem>[0],
 		)
 		if (why) problems.push(`- range: ${why}`)
+	}
+	if (data.kind === 'item') {
+		const why = ammoProblem(data as Parameters<typeof ammoProblem>[0])
+		if (why) problems.push(`- maxQuantity: ${why}`)
 	}
 	if (data.kind === 'item' && data.isCurrency) {
 		const why = currencyIdProblem(data.id)

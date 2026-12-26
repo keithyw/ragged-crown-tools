@@ -16,6 +16,7 @@ import type {
 	WeaponType,
 } from '../types/gear'
 import type { Die } from '../types/core'
+import type { AmmoType } from '../types/defs'
 
 type AllListed<U, L extends readonly U[]> = [Exclude<U, L[number]>] extends [
 	never,
@@ -282,19 +283,31 @@ export const ARMOR_GROUP_INFO = groupInfo<
 	ArmorMaterial
 >(ARMOR_GROUPS, ARMOR_MATERIALS)
 
+export const AMMO_TYPES = [
+	'arrow',
+	'bolt',
+	'stone',
+] as const satisfies readonly AmmoType[]
+export const ammoTypesComplete: AllListed<AmmoType, typeof AMMO_TYPES> = true
+
 export const DICE = [4, 6, 8, 10, 12, 20, 100] as const satisfies readonly Die[]
 export const diceComplete: AllListed<Die, typeof DICE> = true
 
 // Whether a set quality or material may go with this def, or why not
-// ([Skills 19]): only weapons and armor carry qualifiers, and a material must
-// be one of the categories the type allows. The editors only offer what passes;
+// ([Skills 19]): only weapons, armor and ammo carry qualifiers, ammo a quality
+// only, and a material must be one of the categories the type allows. The editors only offer what passes;
 // the MCP, which has no pickers, calls this. A blank field has nothing to check.
 export function qualifierProblem(
-	def: { kind?: unknown; type?: unknown },
+	def: { kind?: unknown; type?: unknown; ammoType?: unknown },
 	qualifiers: { quality?: unknown; material?: unknown },
 ): string | undefined {
+	if (def.kind === 'item' && def.ammoType) {
+		return qualifiers.material === undefined
+			? undefined
+			: 'ammo takes a quality but no material'
+	}
 	if (def.kind !== 'weapon' && def.kind !== 'armor') {
-		return `only weapons and armor carry qualifiers, and this def's kind is '${String(def.kind)}'`
+		return `only weapons, armor and ammo carry qualifiers, and this def's kind is '${String(def.kind)}'`
 	}
 	if (qualifiers.material === undefined) return undefined
 	const type = String(def.type)
