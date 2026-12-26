@@ -30,7 +30,7 @@ A monster is what the party **fights**. A townsperson, a guard who only talks, o
   "tags": ["humanoid"],
   "level": 1,
   "hp": 6,
-  "defenseValue": 1,
+  "defenseValue": 8,
   "attacks": [{ "name": "Knife", "damage": { "count": 1, "die": 4 } }],
   "removalChance": 85,
   "initiative": 6,
@@ -43,8 +43,8 @@ A monster is what the party **fights**. A townsperson, a guard who only talks, o
 - `tags`: optional (RULES, Tags). Usually what the monster is: `humanoid`, `animal`, `insect` or `undead`.
 - `level`: **required**, a whole number, 0 or more.
 - `hp`: **required**, a set number, 1 or more. Not dice.
-- `defenseValue`: **required**, a whole number, 0 or more, no ceiling. The same name and kind of number as armor's `defenseValue` (small and progressive: cloth 1, leather 2). **How it is used in a hit, and the scale monsters sit on, is not decided yet ([Combat 10])**, so use the starting values below, say they are placeholders, and don't invent a rule.
-- `attacks`: **required**, a list of at least one `{ name, damage, range? }` (DATA-MODEL.md 28). `name` is what the attack is ("Bite", "Short Bow"). `damage` is its base damage per hit, dice in the same shape as a weapon's: `count` a whole number, 1 or more; `die` one of 4, 6, 8, 10, 12, 20, 100 (1d4 is `{ "count": 1, "die": 4 }`). `range` is in feet, 10 or more, in steps of 10, for a ranged attack; **leave it out for a melee one**. A ranged attack usually has its own damage (a goblin archer: short bow 1d6, long sword 1d8). With two attacks of the same sort the game uses the first, and until [Combat 37] it only ever uses the first melee one. There is no to-hit roll yet ([Combat 10]). The starting values below are guesses; say so. No priorities, percentages, limited uses or effects (poison, breath, drain).
+- `defenseValue`: **required**, a whole number, 0 or more, no ceiling. The number an attack roll has to reach (DATA-MODEL.md 29): the attacker adds up 2d6, plus dice for skill and class, and a total below it is blocked. Every **full** 10 also takes 1 off each hit. A level 0 starter rolls 2d6 (7 hits 59% of the time, 8 42%, 9 28%), so **low-level monsters sit at 6 to 9**; 10 or more is nearly unhittable for a starter. Use the starting values below and say they are first guesses, still being play-tested ([Combat 45]).
+- `attacks`: **required**, a list of at least one `{ name, damage, range? }` (DATA-MODEL.md 28). `name` is what the attack is ("Bite", "Short Bow"). `damage` is its base damage per hit, dice in the same shape as a weapon's: `count` a whole number, 1 or more; `die` one of 4, 6, 8, 10, 12, 20, 100 (1d4 is `{ "count": 1, "die": 4 }`). `range` is in feet, 10 or more, in steps of 10, for a ranged attack; **leave it out for a melee one**. A ranged attack usually has its own damage (a goblin archer: short bow 1d6, long sword 1d8). With two attacks of the same sort the game uses the first, and until [Combat 37] it only ever uses the first melee one. A monster's attack roll comes from its `level`, not from the attack (DATA-MODEL.md 29). The starting values below are guesses; say so. No priorities, percentages, limited uses or effects (poison, breath, drain).
 - `removalChance`: **required**, a whole number from 0 to 100: the percentage chance the monster **leaves** after the party flees. 0 means it never leaves (a quest boss, so a quest can't become unsolvable); about 85 for trivial things (bandits, rats); about 25 for something major (a dragon). Use the starting value, say it is a guess, and always say what 0 does.
 - `initiative`: optional whole number, 0 or more; absent reads as 6 in the game. **Send it anyway** (the owner wants every monster to carry one). It is the base of the monster's place in the turn order: each round the game adds 1d6, and a character starts from 6 plus speed and gear. 6 is an average monster, higher acts earlier. The starting values below are all 6 and a guess; say so.
 - `distance`: optional, where its group starts, in feet: 10 or more, in steps of 10 (DATA-MODEL.md 27). **Leave it out for a melee monster** (absent = 10), which is most of them. Set it only for one that fights from range, such as an archer.
@@ -65,13 +65,15 @@ A def is the **base monster**. Two defs earn their places by differing in someth
 
 Reference, not rules: show them in the proposal for the owner to correct. `damage` is that of the monster's melee attack. Level and hp for goblin, giant spider and road bandit come from the game's old `monster.json` (now retired); everything else is a guess.
 
+`defenseValue` for others already made (owner, 2026-12-26): bat 8, wild dog 7, skeleton 9, brown bear 9, zombie 6 (slow, so easy to hit), ghoul 12, wight 18, hill giant 20. A defense follows how hard the thing is to hit, not only its level.
+
 | Monster | level | hp | defenseValue | damage | removalChance | initiative | xp | rarity | numberAppearing |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Rat | 0 | 2 | 0 | 1d4 | 85 | 6 | 4 | common | 2d6 |
-| Goblin | 1 | 6 | 1 | 1d6 | 85 | 6 | 6 | common | 2d4 |
-| Giant spider | 1 | 8 | 1 | 1d6 | 60 | 6 | 7 | uncommon | 1d4 |
-| Orc | 2 | 12 | 2 | 1d8 | 60 | 6 | 10 | uncommon | 2d4 |
-| Road bandit | 2 | 14 | 2 | 1d6 | 85 | 6 | 9 | uncommon | 1d6 |
+| Rat | 0 | 2 | 7 | 1d4 | 85 | 6 | 4 | common | 2d6 |
+| Goblin | 1 | 6 | 8 | 1d6 | 85 | 6 | 6 | common | 2d4 |
+| Giant spider | 1 | 8 | 8 | 1d6 | 60 | 6 | 7 | uncommon | 1d4 |
+| Orc | 2 | 12 | 9 | 1d8 | 60 | 6 | 10 | uncommon | 2d4 |
+| Road bandit | 2 | 14 | 9 | 1d6 | 85 | 6 | 9 | uncommon | 1d6 |
 
 ## Never put these in the data
 
