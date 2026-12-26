@@ -52,6 +52,8 @@ const EditMonsterDefinitionPage = () => {
 				removalChance: m.removalChance,
 				damage: m.damage,
 				initiative: m.initiative,
+				distance: m.distance,
+				advanceChance: m.advanceChance,
 				xp: m.xp,
 				rarity: m.rarity,
 				terrainIds: m.terrainIds ?? [],

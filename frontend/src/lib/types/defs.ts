@@ -130,6 +130,11 @@ export interface MonsterDef extends BaseDef {
 	removalChance: number // 0 to 100: the chance it leaves after the party flees
 	damage: RandomRoll // base damage when it hits, as on a weapon
 	initiative?: number // base for the turn order, 1d6 is added each round; absent = 6
+	// Where its group starts, in feet, in steps of 10; absent = 10, melee
+	// (DATA-MODEL.md 27)
+	distance?: number
+	// 0 to 100: the chance its group closes 10' in a round; needed past 10'
+	advanceChance?: number
 	xp: number // experience for beating it, a set whole number; no default
 	rarity: MonsterRarity // how often it turns up in random encounters; no default
 	numberAppearing: RandomRoll

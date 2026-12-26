@@ -79,6 +79,20 @@ export const fields: FormField<MonsterDefinitionFormData>[] = [
 		inputAttrs: { min: 0, step: 1 },
 	},
 	{
+		name: 'distance',
+		label: 'Starting distance in feet (blank = 10, melee)',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 10, step: 10 },
+	},
+	{
+		name: 'advanceChance',
+		label: 'Advance chance (%): closes 10 feet; needed past 10',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 0, max: 100, step: 1 },
+	},
+	{
 		name: 'xp',
 		label: 'XP (0 or more): experience for beating one',
 		type: 'number',

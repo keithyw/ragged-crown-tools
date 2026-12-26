@@ -676,7 +676,7 @@ export const armorDefSchema = baseDefSchema.extend({
 		.min(0, 'Cannot be negative'),
 }) satisfies z.ZodType<ArmorDef>
 
-export const monsterDefSchema = baseDefSchema.extend({
+export const monsterDefObject = baseDefSchema.extend({
 	kind: z.literal('monster'),
 	level: z
 		.number({ error: 'Level must be a number' })
@@ -701,6 +701,18 @@ export const monsterDefSchema = baseDefSchema.extend({
 		.number({ error: 'Initiative must be a number' })
 		.int('Initiative must be a whole number')
 		.min(0, 'Cannot be negative')
+		.optional(),
+	// Absent reads as 10, melee (DATA-MODEL.md 27).
+	distance: z
+		.number({ error: 'Distance must be a number' })
+		.min(10, 'At least 10 (melee)')
+		.multipleOf(10, 'In steps of 10')
+		.optional(),
+	advanceChance: z
+		.number({ error: 'Advance chance must be a number' })
+		.int('Advance chance must be a whole number')
+		.min(0, 'Cannot be negative')
+		.max(100, 'At most 100')
 		.optional(),
 	// Required, no default: the scale depends on the monster and the zone
 	// it lives in ([Monsters 8]).
@@ -728,7 +740,25 @@ export const monsterDefSchema = baseDefSchema.extend({
 		.string()
 		.transform((v) => v || undefined)
 		.optional(),
-}) satisfies z.ZodType<MonsterDef>
+})
+
+// Shared with the form, which extends the unchecked object and adds this.
+export const checkAdvanceChance = (
+	m: { distance?: number; advanceChance?: number },
+	ctx: z.RefinementCtx,
+) => {
+	if ((m.distance ?? 10) > 10 && m.advanceChance === undefined) {
+		ctx.addIssue({
+			code: 'custom',
+			path: ['advanceChance'],
+			message: 'Required when the distance is over 10',
+		})
+	}
+}
+
+export const monsterDefSchema = monsterDefObject.superRefine(
+	checkAdvanceChance,
+) satisfies z.ZodType<MonsterDef>
 
 export const portalDefSchema = baseDefSchema.extend({
 	kind: z.literal('portal'),

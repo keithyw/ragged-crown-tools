@@ -30,6 +30,12 @@ export const MonsterInspector = ({
 		{ key: 'Defense', val: monster.defenseValue.toString() },
 		{ key: 'Damage', val: `${monster.damage.count}d${monster.damage.die}` },
 		{ key: 'Initiative', val: (monster.initiative ?? 6).toString() },
+		{ key: 'Distance', val: `${monster.distance ?? 10} ft` },
+		{
+			key: 'Advance chance',
+			val:
+				monster.advanceChance === undefined ? '-' : `${monster.advanceChance}%`,
+		},
 		{ key: 'XP', val: monster.xp.toString() },
 		{ key: 'Rarity', val: monster.rarity },
 		{ key: 'Removal chance', val: `${monster.removalChance}%` },

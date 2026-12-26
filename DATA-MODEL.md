@@ -70,7 +70,7 @@ The legacy category types that used to be in `map.ts` (`TileType`, `TileType2`, 
 | `weapon`   | `items`     | The item core (`weight`, `maxQuantity?`, `numberOfUses?`, `isQuestItem?`, `value?`, `interactions?`, no `container`) plus `type`, `damage`, `isTwoHanded?`, `isMissile?`, `isThrown?` (below) |
 | `armor`    | `items`     | The item core plus `type` (the slot it is worn in) and `defenseValue` (below) |
 | `merchant` | `merchants` | `merchantType` only; everything else is per placement (section 24) |
-| `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
+| `monster`  | `monsters`  | `level`, `hp`, `defenseValue`, `damage`, `removalChance`, `initiative?`, `distance?`, `advanceChance?` (section 27), `xp`, `rarity`, `numberAppearing`, `terrainIds?`, `isUnique?`, `currency?` (below), `lootTableId?` (section 10) |
 | `portal`   | `entities`  | `twoWay`, `interactions?`: always walkable; its destination is set per placement     |
 
 `entities` holds several kinds and is filtered by `kind` on the server ([Backend 2]).
@@ -1492,7 +1492,7 @@ interface PlayerCharacter {
 
 ## 27. Distance in encounters
 
-_Decided with the owner on 2026-12-25 ([Combat 9], epic [Combat 29]). Nothing is built yet. Names are provisional._
+_Decided with the owner on 2026-12-25 ([Combat 9], epic [Combat 29]). Built in the tools: the two fields ([Combat 33]). The game's side is not ([Combat 36]). Names are provisional._
 
 As in The Bard's Tale 2 and 3: a monster group in melee can be fought hand to hand, and anything further needs a ranged attack or one that affects everything. On the map the encounter is still one icon on one cell. Distance is in feet, in 10-foot steps, and **melee is 10'**.
 
