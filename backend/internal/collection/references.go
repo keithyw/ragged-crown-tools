@@ -178,6 +178,8 @@ var placedTargets = map[string]bool{
 	"zones":     true,
 	// GIVE_LOOT custom values name a table (DATA-MODEL.md 10)
 	"loot_tables": true,
+	// an innkeeper placement's recruits (DATA-MODEL.md 24.3)
+	"npcs": true,
 }
 
 // containsID reports whether the string id appears anywhere inside v, however

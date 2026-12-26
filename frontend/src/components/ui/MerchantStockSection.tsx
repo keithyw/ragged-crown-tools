@@ -26,7 +26,9 @@ import type {
 	ItemPool,
 	MealType,
 	MerchantType,
+	Npc,
 	Placement,
+	Recruit,
 	RoomType,
 	Rumor,
 } from '@/lib/types'
@@ -167,6 +169,75 @@ const RoomFields = ({
 					}
 				/>
 			</div>
+		</fieldset>
+	)
+}
+
+// Who an innkeeper can recruit for the player (DATA-MODEL.md 24.3): each NPC is
+// offered once its global flag is set.
+const RecruitFields = ({
+	placement,
+	set,
+}: {
+	placement: Placement
+	set: (patch: Partial<Placement>) => void
+}) => {
+	const { items: npcs, isLoading } = useCollection<Npc>('npcs', {
+		sort: 'name',
+	})
+	const recruits = placement.recruits ?? []
+	const setRecruits = (next: Recruit[]) =>
+		set({ recruits: next.length > 0 ? next : undefined })
+	const nameOf = (npcId: string) =>
+		npcs.find((n) => n._id === npcId)?.name ??
+		(isLoading ? 'Loading...' : '(missing NPC)')
+
+	return (
+		<fieldset className='mt-3 rounded border border-gray-300 p-3'>
+			<legend className='px-1 text-sm font-medium text-gray-700'>
+				Recruits
+			</legend>
+			{recruits.map((r, i) => (
+				<div key={r.npcId} className='mb-3'>
+					<TextInput
+						id={`recruit-flag-${r.npcId}`}
+						label={`${nameOf(r.npcId)}: global flag`}
+						placeholder='grimarrowAllied'
+						value={r.flag}
+						onChange={(e) =>
+							setRecruits(
+								recruits.map((x, j) =>
+									j === i ? { ...x, flag: e.target.value } : x,
+								),
+							)
+						}
+					/>
+					{r.flag.trim() === '' && (
+						<p className='mb-2 text-sm text-red-600'>
+							A recruit needs a flag before the zone can be saved.
+						</p>
+					)}
+					<Button
+						type='button'
+						actionType='delete'
+						onClick={() => setRecruits(recruits.filter((_, j) => j !== i))}
+					>
+						Remove {nameOf(r.npcId)}
+					</Button>
+				</div>
+			))}
+			<SelectDropdown
+				id='recruit-add'
+				label='Add a recruit'
+				placeholder={isLoading ? 'Loading...' : 'Choose an NPC'}
+				options={npcs
+					.filter((n) => !recruits.some((r) => r.npcId === n._id))
+					.map((n) => ({ value: n._id, label: n.name }))}
+				selectedValue=''
+				onSelect={(v) =>
+					v && setRecruits([...recruits, { npcId: String(v), flag: '' }])
+				}
+			/>
 		</fieldset>
 	)
 }
@@ -342,7 +413,7 @@ const BarkeepFields = ({
 
 // The fields only a merchant's placement has (DATA-MODEL.md 24.1, 24.3): for a
 // merchant that sells goods its stock pool and fixed-stock switch, for an
-// innkeeper the rooms it offers; for both a price adjustment and the most gold
+// innkeeper the rooms it offers and its recruits; for both a price adjustment and the most gold
 // it holds. Blank fields are removed, never stored as 0 or false.
 export const MerchantStockSection = ({
 	placement,
@@ -373,14 +444,17 @@ export const MerchantStockSection = ({
 		<section className='mt-6 border-t border-gray-200 pt-4'>
 			<h3 className='mb-3 text-sm font-bold text-gray-900'>
 				{isInn
-					? 'Rooms and prices'
+					? 'Rooms, recruits and prices'
 					: isBar
 						? 'Drinks, meals and rumors'
 						: 'Stock and prices'}{' '}
 				for {merchantName}
 			</h3>
 			{isInn ? (
-				<RoomFields placement={placement} set={set} />
+				<>
+					<RoomFields placement={placement} set={set} />
+					<RecruitFields placement={placement} set={set} />
+				</>
 			) : isBar ? (
 				<BarkeepFields placement={placement} set={set} />
 			) : (

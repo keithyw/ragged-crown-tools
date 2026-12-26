@@ -289,6 +289,7 @@ export const StackDrawer = ({
 											{p.defKind === 'merchant' &&
 												!p.stock &&
 												!p.rooms &&
+												!p.recruits &&
 												!p.drinks &&
 												!p.meals &&
 												!p.rumors && (

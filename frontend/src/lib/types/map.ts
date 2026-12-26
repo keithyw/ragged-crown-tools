@@ -34,11 +34,20 @@ export interface Placement {
 	rooms?: RoomType[]
 	// Innkeepers only (24.3): this inn offers Create Character. Absent = false, never stored `false`.
 	canCreateCharacters?: boolean
+	// Innkeepers only (24.3): the NPCs who can be recruited here ([NPCs 4]).
+	recruits?: Recruit[]
 	// Barkeeps only (24.4): what is served and the rumors for sale. `priceAdjustment` (drinks and
 	// meals, not rumors) and `maxCurrency` apply too.
 	drinks?: DrinkType[]
 	meals?: MealType[]
 	rumors?: Rumor[]
+}
+
+// An NPC an innkeeper offers for recruiting (DATA-MODEL.md 24.3), once the
+// global flag is set.
+export interface Recruit {
+	npcId: string // an NPC's _id
+	flag: string // a global flag's name
 }
 
 // A rumor a barkeep sells (DATA-MODEL.md 24.4). The player sees the title in the

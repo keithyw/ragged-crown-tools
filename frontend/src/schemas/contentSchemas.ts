@@ -843,6 +843,20 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 		.boolean()
 		.transform((v) => (v || undefined) as boolean | undefined)
 		.optional(),
+	// Innkeepers only ([NPCs 4]): who can be recruited here, each once a global
+	// flag is set. None is stored as absent; the MCP checks the NPCs exist.
+	recruits: z
+		.array(
+			z.object({
+				npcId: z.string().min(1),
+				flag: z.string().trim().min(1, 'A recruit needs a flag'),
+			}),
+		)
+		.refine((v) => new Set(v.map((r) => r.npcId)).size === v.length, {
+			error: 'An NPC is listed twice',
+		})
+		.transform((v) => (v.length > 0 ? v : undefined))
+		.optional(),
 	// Barkeeps only: what is served and the rumors for sale. None is stored as absent.
 	drinks: z
 		.array(z.enum(DRINK_TYPES, { error: 'Choose a drink' }))

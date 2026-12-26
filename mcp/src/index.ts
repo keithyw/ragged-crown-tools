@@ -544,6 +544,7 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 					'maxCurrency',
 					'rooms',
 					'canCreateCharacters',
+					'recruits',
 					'drinks',
 					'meals',
 					'rumors',
@@ -1426,6 +1427,18 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 		)
 		return monsterIds.has(_id)
 	}
+	// Loaded on first use: only an innkeeper's recruits name NPCs.
+	let npcIds: Set<string> | undefined
+	const npcExists = async (_id: string) => {
+		npcIds ??= new Set(
+			(
+				(await (await apiGet('/collection/npcs')).json()) as {
+					_id: string
+				}[]
+			).map((n) => n._id),
+		)
+		return npcIds.has(_id)
+	}
 	// Loaded on first use: only GIVE_LOOT values name loot tables.
 	let lootKinds: Map<string, string | undefined> | undefined
 	const lootKind = async (_id: string) => {
@@ -1479,6 +1492,7 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 				'maxCurrency',
 				'rooms',
 				'canCreateCharacters',
+				'recruits',
 				'drinks',
 				'meals',
 				'rumors',
@@ -1497,6 +1511,9 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 					def.merchantType !== 'innkeeper'
 				) {
 					problems.push(`- ${at}.canCreateCharacters: only an innkeeper has it`)
+				}
+				if (p.recruits !== undefined && def.merchantType !== 'innkeeper') {
+					problems.push(`- ${at}.recruits: only an innkeeper has recruits`)
 				}
 				for (const f of ['drinks', 'meals', 'rumors'] as const) {
 					if (p[f] !== undefined && def.merchantType !== 'barkeep') {
@@ -1533,6 +1550,14 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 							)
 						}
 					}
+				}
+			}
+			// An innkeeper's recruits are NPCs that exist ([NPCs 4]).
+			for (const [r, recruit] of (p.recruits ?? []).entries()) {
+				if (!(await npcExists(recruit.npcId))) {
+					problems.push(
+						`- ${at}.recruits.${r}.npcId: no NPC with _id '${recruit.npcId}'`,
+					)
 				}
 			}
 			// A custom slot's value names its own item or def.
@@ -1618,6 +1643,7 @@ type Loose2 = {
 	maxCurrency?: number
 	rooms?: string[]
 	canCreateCharacters?: boolean
+	recruits?: { npcId: string }[]
 	drinks?: string[]
 	meals?: string[]
 	rumors?: unknown[]
