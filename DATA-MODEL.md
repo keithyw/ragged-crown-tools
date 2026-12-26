@@ -854,7 +854,7 @@ The party rests with **`R`** on the map. A rest takes 8 hours on the clock.
 **Healing** (owner, 2026-11-28, [Time 8]).
 
 - A rest restores every living character to **full hp**, for now. This will change: resting will probably scale with hp or level, but the calculation isn't designed.
-- **Spell points recover too**, but that isn't built yet.
+- **Spell points recover too**: every living character gets all of them back ([Spells 4], built). An interrupted rest restores none.
 - **The dead get nothing** until they are raised or resurrected.
 - An unconscious character gets 1 hp instead and comes round (section 12).
 
