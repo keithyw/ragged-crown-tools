@@ -1155,6 +1155,7 @@ async function checkNpcGear(collection: string, doc: unknown) {
 			kind?: string
 			type?: string
 			light?: unknown
+			ammoType?: string
 			maxQuantity?: number
 		} | null
 		if (!def) {

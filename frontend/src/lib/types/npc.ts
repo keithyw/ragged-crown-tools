@@ -25,7 +25,7 @@ export interface NpcSkill {
 
 // Where a piece can be equipped: the same values as the game's EquipmentSlot
 // (DATA-MODEL.md 7). One slot per armor `type`, except 10 rings and 2
-// earrings; `hand1` and `hand2` hold weapons and lights.
+// earrings; `hand1` and `hand2` hold weapons and lights, `ammo` a quiver.
 export type EquipmentSlot =
 	| 'head'
 	| 'chest'
@@ -43,6 +43,7 @@ export type EquipmentSlot =
 	| `earring${1 | 2}`
 	| 'hand1'
 	| 'hand2'
+	| 'ammo'
 
 // One thing the NPC carries: an item, weapon or armor def, as an inventory
 // entry is in the game. `slot` marks it equipped; the game turns the slots

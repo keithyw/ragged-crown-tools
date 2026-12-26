@@ -19,13 +19,14 @@ const range = (prefix: 'ring' | 'earring', n: number) =>
 const HANDS: EquipmentSlot[] = ['hand1', 'hand2']
 
 // The slots a def can be equipped in (DATA-MODEL.md 7): a weapon or a carried
-// light in a hand, armor in the slot of its type. Anything else can't be
+// light in a hand, armor in the slot of its type, ammo in the ammo slot. Anything else can't be
 // equipped. Rules between slots (a shield and a two-handed weapon, a brooch
 // needing a cloak) are the game's.
 export function slotsFor(def: {
 	kind?: unknown
 	type?: unknown
 	light?: unknown
+	ammoType?: unknown
 }): EquipmentSlot[] {
 	if (def.kind === 'weapon') return HANDS
 	if (def.kind === 'armor') {
@@ -34,6 +35,7 @@ export function slotsFor(def: {
 		return [def.type as EquipmentSlot]
 	}
 	if (def.kind === 'item' && def.light) return HANDS
+	if (def.kind === 'item' && def.ammoType) return ['ammo']
 	return []
 }
 

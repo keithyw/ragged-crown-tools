@@ -23,7 +23,12 @@ const NOT_EQUIPPED = 'none'
 
 const slotsOf = (def: PlaceableDef | undefined) =>
 	def
-		? slotsFor({ kind: def.kind, type: def.gearType, light: def.hasLight })
+		? slotsFor({
+				kind: def.kind,
+				type: def.gearType,
+				light: def.hasLight,
+				ammoType: def.ammoType,
+			})
 		: []
 
 // An NPC's inventory (DATA-MODEL.md 22): a list, and one form for the chosen

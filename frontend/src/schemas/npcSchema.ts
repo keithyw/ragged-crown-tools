@@ -22,7 +22,7 @@ const byKey = <T, K extends keyof T>(v: T[], key: K) => {
 }
 
 const SLOT =
-	/^(head|chest|legs|hands|wrists|feet|shoulders|belt|cloak|shield|neck|brooch|hand[12]|ring([1-9]|10)|earring[12])$/
+	/^(head|chest|legs|hands|wrists|feet|shoulders|belt|cloak|shield|neck|brooch|hand[12]|ammo|ring([1-9]|10)|earring[12])$/
 
 // Whether a slot suits the item is checked by the MCP and the picker, which
 // know the def (`slotsFor`).
