@@ -962,6 +962,8 @@ Flags are absent = false and never stored `false`.
 - A cell that blocks is **itself seen**; what is behind it isn't.
 - It applies **in lit zones too**, and light doesn't pass through it.
 
+**A spell's light** (23, [Spells 8]) counts too, with no hand or bearer needed; as with the others, only the strongest counts.
+
 ### 13.3 Fixed lights
 
 - An object def with `light` gives light (fireplaces, cauldrons). There is no separate flag, so a flag and a radius can't disagree. It never runs out.
@@ -1297,6 +1299,8 @@ interface Spell {
 	target?: 'character' | 'party' | 'monster' | 'monsterGroup' | 'allMonsters' // replaces its effects' target
 	range?: number // a plain number for now
 	duration?: number | 'combat' // minutes (a combat round is a minute), or the whole fight; absent = instant
+	durationPerLevel?: number // minutes added per level cast at
+	light?: { radius: number; everyLevels?: number; maxRadius?: number } // below
 	effects: {
 		effectId: string // a spell effect's _id (16)
 		amount?: { base: RandomRoll; bonus?: number; perLevel?: number; timesLevel?: boolean } // below
@@ -1310,6 +1314,7 @@ interface Spell {
 - **Keys** (owner, 2026-12-26): `C` casts, on the map and in combat. The character sheet moved to `I`.
 - **Healing** (owner, 2026-12-26) is 1d8 × the level, 3 SP per level.
 - **Bless** (owner, 2026-12-26; not built): +2 damage per level cast at, and +1 to hit every other level starting at level 1 (+1 at 1-2, +2 at 3-4). An amount can't say either yet: `base` dice are required, and nothing scales every N levels. Its stored numbers are the old ones until that is added.
+- **Light** (owner, 2026-12-27, [Spells 8]; built in both). `light` is a light that follows the party. `everyLevels` grows it: the radius is `radius + ceil(level / everyLevels)`, no more than `maxRadius`. Its time is `duration + durationPerLevel × level` minutes. The Light prayer: radius 4, `everyLevels` 2, `maxRadius` 9 (so 5 at levels 1-2, 6 at 3-4), and 30 minutes plus 10 per level (40 at level 1). A new cast **replaces** the one already up. It can be cast on the map and in combat, asks for a level and no target, and is found by the effect type `LIGHT`. Using it offensively (blinding) is not decided.
 - **The spell's `target` replaces** the target of its effects.
 - **Usable in and out of combat** (a light spell on the map). Durations are in minutes, which covers combat rounds.
 - **No spell level.** Power is gated by how a spell is acquired (trainers, sellers, spell books) and by its `spCost`, not by a level table or minimum character level.
@@ -1433,7 +1438,7 @@ The game's side only: the tools never read a save. It is written down here becau
 - The current zone, the party's position and the portals entered (for `{ back: true }`, 1.3).
 - **Per zone, only what the player changed** (25.2), and its flags (4.9).
 - Global flags ([Interactions 30]) and the quest items obtained (25.4).
-- Interaction run counts, beaten encounters, merchants' stock and currency, heard rumors, the clock and the party limit.
+- Interaction run counts, beaten encounters, merchants' stock and currency, heard rumors, the clock, a spell's light (23) and the party limit.
 - **Every character in full:** the party, those waiting at inns and recruited NPCs. A save has its own copies. Play never changes the created characters, so a new game starts from the originals.
 
 ### 25.2 The merge

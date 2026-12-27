@@ -24,7 +24,26 @@ const amountSchema = z
 		timesLevel ? { ...rest, timesLevel } : rest,
 	)
 
-export const spellSchema = z.object({
+// Blank inputs or a 0 radius mean the spell casts no light.
+const lightSchema = z
+	.object({
+		radius: whole('Radius').min(0, 'Cannot be negative').optional(),
+		everyLevels: whole('Levels').min(1, 'At least 1').optional(),
+		maxRadius: whole('Max radius').min(1, 'At least 1').optional(),
+	})
+	.superRefine(({ radius, everyLevels, maxRadius }, ctx) => {
+		const fail = (path: string, message: string) =>
+			ctx.addIssue({ code: 'custom', path: [path], message })
+		if (!radius && (everyLevels || maxRadius)) fail('radius', 'Set a radius')
+		if (radius && maxRadius && maxRadius < radius) {
+			fail('maxRadius', 'Less than the radius')
+		}
+	})
+	.transform(({ radius, ...rest }) =>
+		radius ? { radius, ...rest } : undefined,
+	)
+
+const spellShape = z.object({
 	id: z
 		.string()
 		.trim()
@@ -49,6 +68,8 @@ export const spellSchema = z.object({
 	duration: z
 		.union([whole('Duration').min(1, 'At least 1 minute'), z.literal('combat')])
 		.optional(),
+	durationPerLevel: whole('Per level').min(0, 'Cannot be negative').optional(),
+	light: lightSchema.optional(),
 	// The MCP checks each _id exists.
 	effects: z
 		.array(
@@ -62,6 +83,16 @@ export const spellSchema = z.object({
 			(list) => new Set(list.map((e) => e.effectId)).size === list.length,
 			'An effect can be listed only once',
 		),
+})
+
+export const spellSchema = spellShape.superRefine((spell, ctx) => {
+	if (spell.durationPerLevel && typeof spell.duration !== 'number') {
+		ctx.addIssue({
+			code: 'custom',
+			path: ['durationPerLevel'],
+			message: 'Needs a duration in minutes',
+		})
+	}
 }) satisfies z.ZodType<Spell>
 
 export type SpellFormData = z.infer<typeof spellSchema>

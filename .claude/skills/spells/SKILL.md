@@ -35,6 +35,8 @@ A spell is what a character casts, built from spell effects (16). The effect say
 - `target`: optional, one of `character`, `party`, `monster`, `monsterGroup`, `allMonsters` (`frontend/src/lib/constants/spellEffect.ts` wins). It **replaces** its effects' targets, so set it whenever the spell has one.
 - `range`: optional, a plain whole number for now. Nothing in the game measures it yet; leave it out unless the request names one.
 - `duration`: optional. A whole number of minutes (a combat round is one), or `"combat"` for the whole fight. Leave it out for an instant spell.
+- `durationPerLevel`: optional, minutes added per level cast at. Only with a `duration` in minutes.
+- `light`: optional, `{ radius, everyLevels?, maxRadius? }`, for a spell that lights the dark. With `everyLevels`, the radius grows by 1 at level 1 and every N levels after it, up to `maxRadius`. A torch is radius 3, a lantern 4.
 - `tags`: optional, from the shared list, as in RULES.
 
 ## Amounts

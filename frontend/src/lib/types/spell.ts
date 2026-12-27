@@ -24,6 +24,15 @@ export interface SpellEffectUse {
 // Minutes (a combat round is one), or the whole fight. Absent = instant.
 export type SpellDuration = number | 'combat'
 
+// The light a spell casts around the party. Its radius is as on an item's light
+// (DATA-MODEL.md 13). With `everyLevels`, the radius grows by 1 at level 1 and
+// every N levels after it, up to `maxRadius`.
+export interface SpellLight {
+	radius: number
+	everyLevels?: number
+	maxRadius?: number
+}
+
 export interface Spell {
 	id: string // business key, e.g. FIREBALL
 	name: string
@@ -34,5 +43,7 @@ export interface Spell {
 	target?: SpellEffectTarget // replaces its effects' targets
 	range?: number // a plain number for now
 	duration?: SpellDuration
+	durationPerLevel?: number // minutes added per level cast at
+	light?: SpellLight
 	effects: SpellEffectUse[] // at least one
 }

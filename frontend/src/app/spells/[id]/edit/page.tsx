@@ -34,6 +34,8 @@ const EditSpellPage = () => {
 				target: r.target,
 				range: r.range,
 				duration: r.duration,
+				durationPerLevel: r.durationPerLevel,
+				light: r.light,
 				effects: r.effects,
 			}),
 			[],
