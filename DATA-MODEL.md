@@ -1282,7 +1282,7 @@ interface Npc {
 
 ## 23. Spells
 
-_Owner, 2026-12-22 ([Spells 2], epic [Spells 1]). Built in the tools ([Spells 3]); the game doesn't use them yet. Names are provisional._
+_Owner, 2026-12-22 ([Spells 2], epic [Spells 1]). Built in the tools ([Spells 3]); the game casts Healing in combat ([Spells 5]), reading what an effect does from its type's `id`. Names are provisional._
 
 A spell is what a character casts. It is built from spell effects (16): the effect says what happens (fire damage, healing), the spell says how much, to whom, how far and for how long. Effects don't scale; **spells do**, with the caster's level. Spells are one of the few places a multiplier is allowed (critical hits are the other).
 
