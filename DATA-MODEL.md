@@ -915,7 +915,15 @@ Speed was picked over dexterity, which a later alertness skill may use, and cons
 - **A hit wakes them.** They act from the next round.
 - **Everyone asleep wakes when the encounter ends**, won or fled.
 - A full rest wakes them and gives the normal benefits.
-- Later: other ways to wake the party (spell, item, skill).
+- **Awaken** (a prayer, [Spells 7]) wakes every sleeper in the party, on the map or in a fight. Later: other ways to wake them (item, skill).
+
+**This is natural sleep** (owner, 2026-12-27): what a camp ambush causes. The rules above, waking at the end of the encounter included, are about it only.
+
+**Magic sleep is different and not designed** (it needs a Sleep spell, [Spells 11]; out of milestone 5, as there are no mages):
+
+- It is resisted by traits (an elf's or half-elf's) and a character's natural resistance. Some monsters may be immune.
+- It has a **power level** and a **duration**, so a sleeper may stay asleep after the fight.
+- A strong one may resist Awaken, so the level Awaken is cast at will count against the sleep's. That is why Awaken asks for a level now, although nothing compares it yet.
 
 ### 12.3 Unconscious
 
@@ -1314,6 +1322,7 @@ interface Spell {
 - **Keys** (owner, 2026-12-26): `C` casts, on the map and in combat. The character sheet moved to `I`.
 - **Healing** (owner, 2026-12-26) is 1d8 × the level, 3 SP per level.
 - **Bless** (owner, 2026-12-27, [Spells 9]; built in both). A party buff: a damage amount of (1d6 + 2 + level) × level, and +1 to hit every other level (+1 at 1-2, +2 at 3-4). It lasts `duration` 10 plus 10 per level, so it is cast on the map or in combat, asks for a level and no target. It applies to melee, shot and thrown attacks, never spells. Both numbers are rolled once, at the cast (working assumption), and the damage is added before the target's defense takes points off. It runs down on the game clock and is saved. The game finds it by the effect types `BONUS_DAMAGE` and `BONUS_TO_HIT`.
+- **Awaken** (owner, 2026-12-27, [Spells 7]; built in the game, effect type `AWAKEN`). A party prayer with no amount, cast on the map or in combat. It asks for a level and no target, and costs `spCost` times the level. Any level wakes a natural sleeper (12.2); the level is for magic sleep, which isn't designed.
 - **A newer cast of a timed spell replaces the older one** (owner, 2026-12-27). This is the standard. The game holds one light and one buff, so a second buff spell would replace Bless too.
 - **Light** (owner, 2026-12-27, [Spells 8]; built in both). `light` is a light that follows the party. `everyLevels` grows it: the radius is `radius + ceil(level / everyLevels)`, no more than `maxRadius`. Its time is `duration + durationPerLevel × level` minutes. The Light prayer: radius 4, `everyLevels` 2, `maxRadius` 9 (so 5 at levels 1-2, 6 at 3-4), and 30 minutes plus 10 per level (40 at level 1). A new cast **replaces** the one already up. It can be cast on the map and in combat, asks for a level and no target, and is found by the effect type `LIGHT`. Using it offensively (blinding) is not decided.
 - **The spell's `target` replaces** the target of its effects.
