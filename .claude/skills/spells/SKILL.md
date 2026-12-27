@@ -35,15 +35,16 @@ A spell is what a character casts, built from spell effects (16). The effect say
 - `target`: optional, one of `character`, `party`, `monster`, `monsterGroup`, `allMonsters` (`frontend/src/lib/constants/spellEffect.ts` wins). It **replaces** its effects' targets, so set it whenever the spell has one.
 - `range`: optional, a plain whole number for now. Nothing in the game measures it yet; leave it out unless the request names one.
 - `duration`: optional. A whole number of minutes (a combat round is one), or `"combat"` for the whole fight. Leave it out for an instant spell.
-- `durationPerLevel`: optional, minutes added per level cast at. Only with a `duration` in minutes.
+- `durationPerLevel`: optional, minutes added per level cast at. Only with a `duration` in minutes. When the time comes from the level alone (10 minutes per level), `duration` is 0.
 - `light`: optional, `{ radius, everyLevels?, maxRadius? }`, for a spell that lights the dark. With `everyLevels`, the radius grows by 1 at level 1 and every N levels after it, up to `maxRadius`. A torch is radius 3, a lantern 4.
 - `tags`: optional, from the shared list, as in RULES.
 
 ## Amounts
 
-An effect's `amount` is `(base roll + bonus + perLevel x level) x (timesLevel ? level : 1)`, with the level the caster chose to cast at (at most the level of the class that casts it; the highest, if several can).
+An effect's `amount` is `(base roll + bonus + perLevel x level + steps) x (timesLevel ? level : 1)`, with the level the caster chose to cast at (at most the level of the class that casts it; the highest, if several can).
 
-- `base`: dice, `{ count, die }` (`die` is 4, 6, 8, 10, 12, 20 or 100). **Required** when there is an `amount`.
+- `base`: dice, `{ count, die }` (`die` is 4, 6, 8, 10, 12, 20 or 100). Leave it out for a flat amount.
+- `everyLevels`: `steps` is 1 at level 1 and 1 more every N levels after it (+1 to hit every other level is `{ "everyLevels": 2 }`). Optional.
 - `bonus`: a set number added to the roll (1d6 + 2). Optional.
 - `perLevel`: added once per caster level. Optional, 0 or more.
 - `timesLevel`: `true` to multiply the total by the level; leave it out otherwise.

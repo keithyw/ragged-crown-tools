@@ -5,10 +5,12 @@ import type { RandomRoll } from './core'
 import type { SpellEffectTarget } from './spellEffect'
 
 // How much one effect does. The amount is
-// (base roll + bonus + perLevel x level) x (timesLevel ? level : 1),
-// with the level of the class that casts the spell.
+// (base roll + bonus + perLevel x level + steps) x (timesLevel ? level : 1),
+// with the level of the class that casts the spell. `steps` is 1 at level 1 and
+// 1 more every `everyLevels` levels after it (+1 at 1-2, +2 at 3-4 for 2).
 export interface SpellAmount {
-	base: RandomRoll
+	base?: RandomRoll // absent = a flat amount
+	everyLevels?: number
 	bonus?: number // a set number added to the roll (1d6 + 2)
 	perLevel?: number // added once per caster level
 	timesLevel?: boolean // multiplies the total by the caster level; absent = false

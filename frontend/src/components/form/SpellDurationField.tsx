@@ -44,12 +44,12 @@ export const SpellDurationField = ({
 					label='Minutes'
 					type='number'
 					inputWidth='sm'
-					min={1}
+					min={0}
 					step={1}
 					value={value}
 					onChange={(e) => {
 						const n = parseNumberInput(e.target.value)
-						onChange(Number.isInteger(n) && n >= 1 ? n : 1)
+						onChange(Number.isInteger(n) && n >= 0 ? n : 0)
 					}}
 				/>
 			)}

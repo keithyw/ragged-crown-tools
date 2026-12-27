@@ -15,11 +15,16 @@ const whole = (label: string) =>
 // number is absent, and `timesLevel` is stored only when true.
 const amountSchema = z
 	.object({
-		base: randomRollSchema,
+		base: randomRollSchema.optional(),
+		everyLevels: whole('Levels').min(1, 'At least 1').optional(),
 		bonus: whole('Bonus').optional(),
 		perLevel: whole('Per level').min(0, 'Cannot be negative').optional(),
 		timesLevel: z.boolean().optional(),
 	})
+	.refine(
+		(a) => a.base || a.bonus || a.perLevel || a.everyLevels,
+		'An amount needs dice or a number',
+	)
 	.transform(({ timesLevel, ...rest }): SpellAmount =>
 		timesLevel ? { ...rest, timesLevel } : rest,
 	)
@@ -66,7 +71,10 @@ const spellShape = z.object({
 	range: whole('Range').min(0, 'Cannot be negative').optional(),
 	// Minutes, or 'combat' for the whole fight; absent = instant.
 	duration: z
-		.union([whole('Duration').min(1, 'At least 1 minute'), z.literal('combat')])
+		.union([
+			whole('Duration').min(0, 'Cannot be negative'),
+			z.literal('combat'),
+		])
 		.optional(),
 	durationPerLevel: whole('Per level').min(0, 'Cannot be negative').optional(),
 	light: lightSchema.optional(),
@@ -86,6 +94,14 @@ const spellShape = z.object({
 })
 
 export const spellSchema = spellShape.superRefine((spell, ctx) => {
+	// A base of 0 is for a time that comes from the level alone.
+	if (spell.duration === 0 && !spell.durationPerLevel) {
+		ctx.addIssue({
+			code: 'custom',
+			path: ['duration'],
+			message: 'At least 1 minute, or add minutes per level',
+		})
+	}
 	if (spell.durationPerLevel && typeof spell.duration !== 'number') {
 		ctx.addIssue({
 			code: 'custom',

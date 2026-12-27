@@ -1303,20 +1303,21 @@ interface Spell {
 	light?: { radius: number; everyLevels?: number; maxRadius?: number } // below
 	effects: {
 		effectId: string // a spell effect's _id (16)
-		amount?: { base: RandomRoll; bonus?: number; perLevel?: number; timesLevel?: boolean } // below
+		amount?: { base?: RandomRoll; everyLevels?: number; bonus?: number; perLevel?: number; timesLevel?: boolean } // below
 	}[] // at least one
 }
 ```
 
 - **Power level and mana** (owner, 2026-12-22; the game's side). The caster **chooses the level to cast at**, up to their caster level. The amounts below use that chosen level, and the mana spent is `spCost` **times the chosen level**, so `spCost` is the price of one level and a spell's base cost should be set with that in mind.
 - **Caster level.** The most a character can cast at is the level of the class that casts the spell, not the character's total. When more than one of the character's classes can cast it (a mage 3 / cleric 4 with a spell both can use), the **highest** of those levels counts.
-- **Amounts are per effect**, so a frostfire bolt sets its fire and its ice separately. An effect with no number of its own takes the amount from the spell. `base` is dice (a `RandomRoll`, as a weapon's `damage`) and `bonus` a set number added to the roll (1d6 + 2). Scaling may be additive, multiplied or both: `(base roll + bonus + perLevel × level) × (timesLevel ? level : 1)`. An effect that needs no number (a teleport) has no `amount`.
+- **Amounts are per effect**, so a frostfire bolt sets its fire and its ice separately. An effect with no number of its own takes the amount from the spell. `base` is dice (a `RandomRoll`, as a weapon's `damage`) and `bonus` a set number added to the roll (1d6 + 2). Scaling may be additive, multiplied or both: `(base roll + bonus + perLevel × level + steps) × (timesLevel ? level : 1)`, where `steps` (with `everyLevels`) is 1 at level 1 and 1 more every N levels after. `base` may be left out for a flat amount; an amount needs at least one number. An effect that needs no number (a teleport) has no `amount`.
 - **Keys** (owner, 2026-12-26): `C` casts, on the map and in combat. The character sheet moved to `I`.
 - **Healing** (owner, 2026-12-26) is 1d8 × the level, 3 SP per level.
-- **Bless** (owner, 2026-12-26; not built): +2 damage per level cast at, and +1 to hit every other level starting at level 1 (+1 at 1-2, +2 at 3-4). An amount can't say either yet: `base` dice are required, and nothing scales every N levels. Its stored numbers are the old ones until that is added.
+- **Bless** (owner, 2026-12-27, [Spells 9]; built in both). A party buff: a damage amount of (1d6 + 2 + level) × level, and +1 to hit every other level (+1 at 1-2, +2 at 3-4). It lasts `duration` 10 plus 10 per level, so it is cast on the map or in combat, asks for a level and no target. It applies to melee, shot and thrown attacks, never spells. Both numbers are rolled once, at the cast (working assumption), and the damage is added before the target's defense takes points off. It runs down on the game clock and is saved. The game finds it by the effect types `BONUS_DAMAGE` and `BONUS_TO_HIT`.
+- **A newer cast of a timed spell replaces the older one** (owner, 2026-12-27). This is the standard. The game holds one light and one buff, so a second buff spell would replace Bless too.
 - **Light** (owner, 2026-12-27, [Spells 8]; built in both). `light` is a light that follows the party. `everyLevels` grows it: the radius is `radius + ceil(level / everyLevels)`, no more than `maxRadius`. Its time is `duration + durationPerLevel × level` minutes. The Light prayer: radius 4, `everyLevels` 2, `maxRadius` 9 (so 5 at levels 1-2, 6 at 3-4), and 30 minutes plus 10 per level (40 at level 1). A new cast **replaces** the one already up. It can be cast on the map and in combat, asks for a level and no target, and is found by the effect type `LIGHT`. Using it offensively (blinding) is not decided.
 - **The spell's `target` replaces** the target of its effects.
-- **Usable in and out of combat** (a light spell on the map). Durations are in minutes, which covers combat rounds.
+- **Usable in and out of combat** (a light spell on the map). Durations are in minutes, which covers combat rounds. A `duration` of 0 is allowed only with `durationPerLevel`, for a time that comes from the level alone.
 - **No spell level.** Power is gated by how a spell is acquired (trainers, sellers, spell books) and by its `spCost`, not by a level table or minimum character level.
 - **Prayers** (`isPrayer`) draw their power from a deity, so casting one needs a deity followed; deities will decide which prayers a priest has. For now the flag alone tells which casters can use a spell.
 - **Schools** (necromancy, conjuration, elemental, nature, holy, mental) will be needed, possibly several per spell (summon skeleton is necromancy and conjuration), but not while the cleric is the only caster: `isPrayer` is enough. A school works like a specialized tag, kept apart from the shared tags so a tag such as "small creature" can never act as a school. How schools tie into mana (Wizardry 6 kept spell points per school, each with its own regeneration) is not designed. AD&D-style specialization would say what a mage can't cast.
@@ -1609,6 +1610,7 @@ An attack either hits or is **blocked**. Defense value covers dodging, evading a
 | No skill covers the weapon | -2 on the total | none |
 | Attribute | strength (melee) or dexterity (shots and throws) | none |
 | Weapon quality | good +1, poor -1 | none |
+| Bless (23) | its bonus | none |
 
 **Bonuses on the total** ([Combat 46], owner, 2026-12-26; not built):
 

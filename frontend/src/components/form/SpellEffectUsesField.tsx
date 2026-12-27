@@ -20,9 +20,9 @@ const whole = (raw: string) => {
 	return Number.isInteger(n) ? n : undefined
 }
 
-// A spell's effects (DATA-MODEL.md 23): each with the dice it does for the
-// caster's level. Blank dice means the effect has no amount. Edits go
-// straight to the list.
+// A spell's effects (DATA-MODEL.md 23): each with the amount it does for the
+// caster's level. All blank means the effect has no amount. Edits go straight
+// to the list.
 export const SpellEffectUsesField = ({
 	label,
 	value,
@@ -46,7 +46,12 @@ export const SpellEffectUsesField = ({
 				delete merged[key]
 			}
 		}
-		update(i, { ...use, amount: merged as unknown as SpellAmount })
+		update(i, {
+			effectId: use.effectId,
+			...(Object.keys(merged).length > 0 && {
+				amount: merged as unknown as SpellAmount,
+			}),
+		})
 	}
 
 	const free = effects.filter((e) => !value.some((u) => u.effectId === e._id))
@@ -74,81 +79,89 @@ export const SpellEffectUsesField = ({
 						<div className='flex flex-wrap items-end gap-3'>
 							<TextInput
 								id={`${id}-count`}
-								label='Dice (blank = no amount)'
+								label='Dice (blank = none)'
 								type='number'
 								inputWidth='sm'
 								min={1}
 								step={1}
-								value={amount?.base.count ?? ''}
+								value={amount?.base?.count ?? ''}
 								onChange={(e) => {
 									const count = whole(e.target.value)
-									if (count === undefined) {
-										// No dice, no amount: the rest goes with it.
-										update(i, { effectId: use.effectId })
-									} else {
-										setAmount(i, {
-											base: { count, die: amount?.base.die ?? DEFAULT_DIE },
-										})
-									}
+									setAmount(i, {
+										base:
+											count === undefined
+												? undefined
+												: { count, die: amount?.base?.die ?? DEFAULT_DIE },
+									})
 								}}
 							/>
+							{amount?.base && (
+								<SelectDropdown
+									id={`${id}-die`}
+									label='Die'
+									options={DICE.map((d) => ({ value: d, label: `d${d}` }))}
+									selectedValue={amount.base.die}
+									onSelect={(v) =>
+										setAmount(i, {
+											base: {
+												count: amount.base!.count,
+												die: Number(v) as Die,
+											},
+										})
+									}
+								/>
+							)}
+							<TextInput
+								id={`${id}-bonus`}
+								label='Plus (blank = 0)'
+								type='number'
+								inputWidth='sm'
+								step={1}
+								value={amount?.bonus ?? ''}
+								onChange={(e) => setAmount(i, { bonus: whole(e.target.value) })}
+							/>
+							<TextInput
+								id={`${id}-per-level`}
+								label='Per level'
+								type='number'
+								inputWidth='sm'
+								min={0}
+								step={1}
+								value={amount?.perLevel ?? ''}
+								onChange={(e) =>
+									setAmount(i, { perLevel: whole(e.target.value) })
+								}
+							/>
+							<TextInput
+								id={`${id}-every-levels`}
+								label='+1 every N levels'
+								type='number'
+								inputWidth='sm'
+								min={1}
+								step={1}
+								value={amount?.everyLevels ?? ''}
+								onChange={(e) =>
+									setAmount(i, { everyLevels: whole(e.target.value) })
+								}
+							/>
 							{amount && (
-								<>
-									<SelectDropdown
-										id={`${id}-die`}
-										label='Die'
-										options={DICE.map((d) => ({ value: d, label: `d${d}` }))}
-										selectedValue={amount.base.die}
-										onSelect={(v) =>
-											setAmount(i, {
-												base: {
-													count: amount.base.count,
-													die: Number(v) as Die,
-												},
-											})
-										}
-									/>
-									<TextInput
-										id={`${id}-bonus`}
-										label='Plus (blank = 0)'
-										type='number'
-										inputWidth='sm'
-										step={1}
-										value={amount.bonus ?? ''}
+								<div className='mb-4'>
+									<label
+										htmlFor={`${id}-times`}
+										className='mb-2 block text-sm font-bold text-gray-700'
+									>
+										x level
+									</label>
+									<input
+										id={`${id}-times`}
+										type='checkbox'
+										checked={!!amount.timesLevel}
 										onChange={(e) =>
-											setAmount(i, { bonus: whole(e.target.value) })
+											setAmount(i, { timesLevel: e.target.checked })
 										}
+										className='form-checkbox h-5 w-5 text-blue-600'
 									/>
-									<TextInput
-										id={`${id}-per-level`}
-										label='Per level'
-										type='number'
-										inputWidth='sm'
-										min={0}
-										step={1}
-										value={amount.perLevel ?? ''}
-										onChange={(e) =>
-											setAmount(i, { perLevel: whole(e.target.value) })
-										}
-									/>
-									<div className='mb-4'>
-										<label
-											htmlFor={`${id}-times`}
-											className='mb-2 block text-sm font-bold text-gray-700'
-										>
-											x level
-										</label>
-										<input
-											id={`${id}-times`}
-											type='checkbox'
-											checked={!!amount.timesLevel}
-											onChange={(e) =>
-												setAmount(i, { timesLevel: e.target.checked })
-											}
-											className='form-checkbox h-5 w-5 text-blue-600'
-										/>
-									</div>
-								</>
+								</div>
 							)}
 						</div>
 						<Button
