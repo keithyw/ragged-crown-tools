@@ -143,6 +143,7 @@ export interface Interaction {
 
 export type InteractionType =
 	| 'WALK'
+	| 'ENTER' // portals only: the gate on entering (DATA-MODEL.md 1.3)
 	| 'TALK'
 	| 'PICKUP'
 	| 'DROP'

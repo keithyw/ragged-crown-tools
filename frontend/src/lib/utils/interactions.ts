@@ -20,6 +20,7 @@ export const INTERACTION_TRIGGERS: { value: InteractionType; label: string }[] =
 	[
 		{ value: 'BUMP_INTERACT', label: 'Bump' },
 		{ value: 'WALK', label: 'Walk onto' },
+		{ value: 'ENTER', label: 'Enter' }, // portals only
 		{ value: 'TALK', label: 'Talk' },
 		{ value: 'OPEN', label: 'Open' },
 		{ value: 'SEARCH', label: 'Search' },

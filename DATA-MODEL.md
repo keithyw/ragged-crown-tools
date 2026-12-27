@@ -103,8 +103,14 @@ Entering a town, castle or dungeon normally lands the player on its `startingPos
 - **A placement has one destination** (`Placement.destination`): where the player goes when they enter that placement. A link back is a second portal placed on the other side with its own destination, set by the designer ([Tools: Portals 4]).
 - **Back (`{ back: true }`, owner, 2026-11-13, [Tools: Portals 8]).** A destination may instead mean "return to where the player entered from". The engine remembers the zone and position of each portal entry at runtime and pops it, so one shared interior (several huts leading to one `SMALL_HUT`) exits to whichever hut the player came in by. It is not a stored zone reference, so it works for generated zones too. With nothing remembered (the game started inside) it leads nowhere. `Destination` is now `{ zoneId, pos? } | { back: true }`; code reading `zoneId` must narrow first.
 - **`twoWay` is not used for now** (owner, 2026-10-30). It stays on the def (a boolean, default `false`) and in the portal form, but nothing in the zone builder reads it: placing and linking portals treats every portal as one way. It is kept for later, when it could drive a "this two-way portal has no return placement" warning (zone validation, [Tools 16]) or an offer to place the return end. Writing the return portal into the other zone automatically was set aside because it means two non-atomic zone saves, and PUT replacing the whole document could overwrite the other zone's newer edits.
-- A portal may carry **interactions**, the same shape as an object's, normally `on: WALK` (the player walks into it like a door). A `HAS_ITEM` condition makes it need a key; actions can do something extra to the player. A def has **one** interaction list. A requirement on the far side is built with an object placed there, with its own interaction that removes itself (`REMOVE_SELF`). Custom values wait for the placement, as for objects (4.6).
-- **Blocking the player** (keeping them on their previous cell with a message such as "you need the key") is not designed yet. It will be a tools card and a game engine card.
+- A portal may carry **interactions**, the same shape as an object's: `on: WALK` (the player walks into it like a door) for something extra that happens to the player, and `on: ENTER` for what it takes to go through (below). A def has **one** interaction list. A requirement on the far side is built with an object placed there, with its own interaction that removes itself (`REMOVE_SELF`). Custom values wait for the placement, as for objects (4.6).
+- **A portal with conditions** (owner, 2026-12-27, [Tools: Portals 9]): an interaction **`on: ENTER`**, on the def or on one placement (the placement's are tried first, 4.1). It is read when the party presses enter, not on stepping onto the cell.
+  - With none, the portal works as ever.
+  - With one that passes, it runs, then the party travels. It may have no actions.
+  - When none passes, the party stays and the portal is inert: its `hint` is shown (4.7), else "Nothing happens."
+  - So an unconditional `ENTER` interaction would open the portal for good: a message for a shut portal is the `hint`. A used-up `limit` also leaves it open.
+  - The conditions are the usual ones (4.3), so two NPCs and a flag are three conditions on one interaction. `HAS_ITEM` searches the whole party.
+- **Blocking the player** from walking onto a portal is not designed.
 - Other portal rules (single use, and so on) are designed with the portals, not with object interactions.
 - **The destination is per placement**, not per def. One "Staircase" def is placed many times, each placement with its own destination, instead of a def per staircase. As in Heroes of Might and Magic's editor, the tools **validate** the map and warn about any portal placement without a destination.
 
@@ -387,7 +393,7 @@ interface Interaction {
 
 `Action` and `Condition` are **discriminated unions on `type`**, each type carrying only its own fields, not one bag of optionals. The old `tile` field is gone (appearance is the placement's def glyph).
 
-`InteractionType` is `WALK`, `TALK`, `PICKUP`, `DROP`, `USE`, `OPEN`, `CLOSE`, `BUMP_INTERACT` and `SEARCH` (4.8). Stepping onto a space is `WALK` (one movement point), so fire and the pirate mound trigger `on: WALK`. **Arriving through a portal** on a cell runs its `WALK` too (owner, 2026-12-24, [Interactions 30]), so a space at a zone's arrival point can greet the party.
+`InteractionType` is `WALK`, `ENTER` (portals only, 1.3), `TALK`, `PICKUP`, `DROP`, `USE`, `OPEN`, `CLOSE`, `BUMP_INTERACT` and `SEARCH` (4.8). Stepping onto a space is `WALK` (one movement point), so fire and the pirate mound trigger `on: WALK`. **Arriving through a portal** on a cell runs its `WALK` too (owner, 2026-12-24, [Interactions 30]), so a space at a zone's arrival point can greet the party.
 
 ### 4.1 Precedence (which interaction runs)
 

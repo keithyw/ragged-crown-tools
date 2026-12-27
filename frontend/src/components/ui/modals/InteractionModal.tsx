@@ -101,6 +101,7 @@ const issueText = (issue: { path: PropertyKey[]; message: string }) => {
 interface InteractionFormProps {
 	forItem: boolean
 	forObject: boolean
+	forPortal: boolean
 	initial: Interaction
 	defs: PlaceableDef[]
 	defsLoading: boolean
@@ -114,6 +115,7 @@ interface InteractionFormProps {
 const InteractionForm = ({
 	forItem,
 	forObject,
+	forPortal,
 	initial,
 	defs,
 	defsLoading,
@@ -176,7 +178,8 @@ const InteractionForm = ({
 	}
 
 	const handleSave = () => {
-		if (actions.length === 0) {
+		// An entry gate may be conditions and a hint alone.
+		if (actions.length === 0 && on !== 'ENTER') {
 			setProblems(['Add at least one action.'])
 			return
 		}
@@ -213,7 +216,9 @@ const InteractionForm = ({
 						<SelectDropdown
 							id='interaction-on'
 							label='Trigger'
-							options={INTERACTION_TRIGGERS}
+							options={INTERACTION_TRIGGERS.filter(
+								(t) => forPortal || t.value !== 'ENTER',
+							)}
 							selectedValue={on}
 							onSelect={(v) => v && setOn(v as InteractionType)}
 						/>
@@ -471,6 +476,7 @@ const InteractionForm = ({
 interface InteractionModalProps {
 	forItem?: boolean // editing an item's use
 	forObject?: boolean // offers the actions only an object has
+	forPortal?: boolean // offers the Enter trigger
 	isOpen: boolean
 	// The interaction to edit, or a blank one when adding.
 	initial: Interaction | null
@@ -489,12 +495,14 @@ export const InteractionModal = ({
 	onSave,
 	forItem = false,
 	forObject = false,
+	forPortal = false,
 }: InteractionModalProps) => (
 	<BaseModal isOpen={isOpen} onClose={onClose} panelClassName='max-w-xl'>
 		{initial && (
 			<InteractionForm
 				forItem={forItem}
 				forObject={forObject}
+				forPortal={forPortal}
 				initial={initial}
 				defs={defs}
 				defsLoading={defsLoading}

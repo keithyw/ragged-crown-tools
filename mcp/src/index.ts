@@ -731,6 +731,14 @@ function validate(
 		const why = moveWeightProblem(data)
 		if (why) problems.push(`- weight: ${why}`)
 	}
+	// Only a portal has an entry to gate (DATA-MODEL.md 1.3).
+	const gated = data as { kind?: string; interactions?: { on: string }[] }
+	if (
+		gated.kind !== 'portal' &&
+		gated.interactions?.some((i) => i.on === 'ENTER')
+	) {
+		problems.push('- interactions: only a portal has the ENTER trigger')
+	}
 	if ('kind' in data) {
 		const why = secondLookProblem(
 			data as Parameters<typeof secondLookProblem>[0],
@@ -1444,8 +1452,9 @@ async function checkLoot(collection: string, doc: unknown, selfId?: string) {
 
 // A zone's placements must point at real defs of the kind they say: the
 // `defId` of every placement, contents included, as the builder's pickers
-// guarantee; and no def directly on top of itself in a stack. Not covered: a portal's destination zone, a placement's own
-// interactions.
+// guarantee; and no def directly on top of itself in a stack. Of a placement's
+// own interactions, only the items and NPCs their conditions name are checked,
+// and that ENTER is on a portal. Not covered: a portal's destination zone.
 async function checkZonePlacements(collection: string, doc: unknown) {
 	if (collection !== 'zones') return
 	const placements = (doc as { placements?: Record<string, Loose2[]> })
@@ -1599,6 +1608,27 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 					)
 				}
 			}
+			for (const [n, it] of (p.interactions ?? []).entries()) {
+				const where = `${at}.interactions.${n}`
+				if (it.on === 'ENTER' && p.defKind !== 'portal') {
+					problems.push(`- ${where}.on: only a portal has the ENTER trigger`)
+				}
+				for (const c of (it.conditions ?? []).flatMap(leavesOf)) {
+					if (c.type === 'NPC_IN_PARTY' && !(await npcExists(c.npcId))) {
+						problems.push(`- ${where}: no NPC with _id '${c.npcId}'`)
+					} else if (
+						c.type === 'HAS_ITEM' &&
+						!c.custom &&
+						!['item', 'weapon', 'armor'].includes(
+							defs.get(c.itemId)?.kind ?? '',
+						)
+					) {
+						problems.push(
+							`- ${where}: no item, weapon or armor with _id '${c.itemId}'`,
+						)
+					}
+				}
+			}
 			// A custom slot's value names its own item or def.
 			for (const [slot, v] of Object.entries(p.customValues ?? {})) {
 				// A set encounter's groups name monster defs ([Combat 7]).
@@ -1700,7 +1730,16 @@ type Loose2 = {
 		}
 	>
 	contents?: Loose2[]
+	interactions?: { on: string; conditions?: Condition[] }[]
 }
+
+// The single checks inside a condition, through NOT, ALL and ANY.
+const leavesOf = (c: Condition): Condition[] =>
+	c.type === 'NOT'
+		? leavesOf(c.condition)
+		: c.type === 'ALL' || c.type === 'ANY'
+			? c.conditions.flatMap(leavesOf)
+			: [c]
 
 server.registerTool(
 	'list_collection',

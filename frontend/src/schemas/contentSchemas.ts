@@ -103,6 +103,7 @@ export const glyphSchema = z.object({
 
 export const interactionTypeSchema = z.enum([
 	'WALK',
+	'ENTER',
 	'TALK',
 	'PICKUP',
 	'DROP',

@@ -420,6 +420,7 @@ export const StackDrawer = ({
 								value={selected.interactions}
 								onChange={setInteractions}
 								forObject={selected.defKind === 'object'}
+								forPortal={selected.defKind === 'portal'}
 								showDetails
 							/>
 						</div>

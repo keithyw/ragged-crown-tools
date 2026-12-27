@@ -98,6 +98,7 @@ const CreatePortalDefinitionForm = () => {
 						value={field.value}
 						onChange={field.onChange}
 						defaultTrigger='WALK'
+						forPortal
 					/>
 				)}
 			/>

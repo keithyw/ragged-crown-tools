@@ -18,6 +18,7 @@ interface InteractionsEditorProps {
 	defaultTrigger?: InteractionType // what a new interaction starts on
 	forItem?: boolean // the list is an item's uses (on: USE)
 	forObject?: boolean // offers the actions only an object has
+	forPortal?: boolean // offers the Enter trigger
 	title?: string // in place of the default heading
 	// Lists each flag with its value and each dialog in full under the summary.
 	showDetails?: boolean
@@ -61,6 +62,7 @@ export const InteractionsEditor = ({
 	defaultTrigger,
 	forItem = false,
 	forObject = false,
+	forPortal = false,
 	title,
 	showDetails = false,
 }: InteractionsEditorProps) => {
@@ -152,6 +154,7 @@ export const InteractionsEditor = ({
 			<InteractionModal
 				forItem={forItem}
 				forObject={forObject}
+				forPortal={forPortal}
 				isOpen={editing !== null}
 				initial={editing?.interaction ?? null}
 				defs={defs}
