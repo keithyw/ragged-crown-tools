@@ -911,6 +911,7 @@ export const customValueSchema = z.union([
 		keepOnWin: z.boolean().optional(),
 		stayOnFlee: z.boolean().optional(),
 		fleeText: z.string().optional(),
+		winFlag: z.object(flagFields).superRefine(checkFlagName).optional(),
 	}),
 ]) satisfies z.ZodType<CustomValue>
 

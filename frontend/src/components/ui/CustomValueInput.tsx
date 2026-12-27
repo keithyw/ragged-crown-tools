@@ -3,6 +3,7 @@
 import {
 	Button,
 	CheckboxInput,
+	FlagFields,
 	GiveItemList,
 	ItemCombobox,
 	LootTablePicker,
@@ -10,6 +11,7 @@ import {
 	SelectDropdown,
 	TextareaInput,
 	TextInput,
+	type FlagDraft,
 } from '@/components'
 import type { PlaceableDef } from '@/hooks'
 import { CURRENCIES } from '@/lib/constants'
@@ -357,6 +359,7 @@ export const CustomValueInput = ({
 				keepOnWin?: boolean
 				stayOnFlee?: boolean
 				fleeText?: string
+				winFlag?: FlagDraft
 			}): CustomValue => {
 				const next = { ...current, ...patch }
 				return {
@@ -368,6 +371,10 @@ export const CustomValueInput = ({
 					...(next.keepOnWin && { keepOnWin: true }),
 					...(next.stayOnFlee && { stayOnFlee: true }),
 					...(next.fleeText && { fleeText: next.fleeText }),
+					// Kept while Global is picked and the name isn't typed yet.
+					...((next.winFlag?.flag || next.winFlag?.flagType) && {
+						winFlag: next.winFlag,
+					}),
 				}
 			}
 			const nameOf = (defId: string) =>
@@ -506,6 +513,14 @@ export const CustomValueInput = ({
 						rows={2}
 						value={current?.fleeText ?? ''}
 						onChange={(e) => onChange(make({ fleeText: e.target.value }))}
+					/>
+					<div className='mb-2 text-sm text-gray-500'>
+						Set a flag on a win only (blank = none)
+					</div>
+					<FlagFields
+						id={`${id}-win-flag`}
+						draft={current?.winFlag ?? { flag: '' }}
+						onChange={(winFlag) => onChange(make({ winFlag }))}
 					/>
 				</div>
 			)

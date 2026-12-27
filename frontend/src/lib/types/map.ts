@@ -6,7 +6,12 @@ import type { Destination, Kind, Position } from './core'
 import type { Currency } from './currency'
 import type { DrinkType, MealType, RoomType, TileDef } from './defs'
 import type { Qualifiers } from './gear'
-import type { GiveFields, Interaction, StatTarget } from './interactions'
+import type {
+	FlagType,
+	GiveFields,
+	Interaction,
+	StatTarget,
+} from './interactions'
 
 export type Direction = 'north' | 'south' | 'east' | 'west'
 
@@ -116,6 +121,8 @@ export type CustomValue =
 			// fight, such as an ambush that guards treasure).
 			stayOnFlee?: boolean
 			fleeText?: string // shown after a flee, so the player knows they're still there
+			// Set to true on a win only, never on a flee ([Interactions 31]).
+			winFlag?: { flag: string; flagType?: FlagType }
 	  }
 
 export interface MoveResult {
