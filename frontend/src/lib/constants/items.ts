@@ -58,12 +58,13 @@ export function itemUseProblems(def: {
 			const unreadable = conditionLeaves(c).some(
 				(leaf) =>
 					('custom' in leaf && leaf.custom) ||
-					leaf.type.startsWith('ENCOUNTER_'),
+					leaf.type.startsWith('ENCOUNTER_') ||
+					leaf.type === 'NPC_IN_PARTY',
 			)
 			if (unreadable) {
 				add(
 					`${path}.conditions.${j}`,
-					'An item use has no placement, so it takes no custom or encounter condition',
+					'An item use has no placement, so it takes no custom, encounter or NPC condition',
 				)
 			}
 		})

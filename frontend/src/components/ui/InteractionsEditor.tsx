@@ -2,12 +2,13 @@
 
 import { useState } from 'react'
 import { Button, InteractionModal, ReorderableList } from '@/components'
-import { usePlaceableDefs } from '@/hooks'
+import { useCollection, usePlaceableDefs } from '@/hooks'
 import type {
 	Condition,
 	FlagType,
 	Interaction,
 	InteractionType,
+	Npc,
 } from '@/lib/types'
 import { blankInteraction, summarizeInteraction } from '@/lib/utils'
 
@@ -65,7 +66,14 @@ export const InteractionsEditor = ({
 }: InteractionsEditorProps) => {
 	const list = value ?? []
 	const { defs, isLoading, defName } = usePlaceableDefs()
-	const names = { defName }
+	const npcs = useCollection<Npc>('npcs')
+	const names = {
+		defName,
+		npcName: (id: string) =>
+			npcs.isLoading
+				? '...'
+				: (npcs.items.find((n) => n._id === id)?.name ?? '(missing NPC)'),
+	}
 	// index is null while adding a new one.
 	const [editing, setEditing] = useState<{
 		index: number | null

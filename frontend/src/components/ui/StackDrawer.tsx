@@ -15,7 +15,7 @@ import {
 	TileGlyph,
 	type DestinationPickerData,
 } from '@/components'
-import type { PlaceableDef } from '@/hooks'
+import { useCollection, type PlaceableDef } from '@/hooks'
 import type { StoredDoc } from '@/lib/services'
 import {
 	type CustomValue,
@@ -24,6 +24,7 @@ import {
 	type Interaction,
 	type MerchantType,
 	type MonsterDef,
+	type Npc,
 	type CellKey,
 	type Placement,
 	type Position,
@@ -157,8 +158,10 @@ export const StackDrawer = ({
 		}
 		return '(missing from this zone)'
 	}
+	const { items: npcs } = useCollection<Npc>('npcs')
 	const names: SummaryContext = {
 		defName: (kind, id) => placedDefs.get(defKey(kind, id))?.name ?? id,
+		npcName: (id) => npcs.find((n) => n._id === id)?.name ?? id,
 	}
 
 	// The value belongs to the placement, so it moves with it in the stack.

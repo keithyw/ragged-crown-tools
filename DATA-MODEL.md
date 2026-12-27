@@ -416,6 +416,7 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 | `HAS_ITEM`     | `itemId`, `amount` |
 | `FLAG_SET`     | `flag`: this object's own flag (4.9) |
 | `ENCOUNTER_BEATEN` | none: this placement's own set encounter has been won (section 10) |
+| `NPC_IN_PARTY` | `npcId`: this NPC (22) is a member of the party |
 | `NOT` | `condition`: one of the checks above, never a group |
 | `ALL` / `ANY` | `conditions`: every one, or at least one, must pass |
 
@@ -424,6 +425,7 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 - **A condition that can't be evaluated fails**, inside a `NOT` too (a custom item left blank).
 - "A flag is not set" and "the encounter is not beaten" are `NOT` around `FLAG_SET` and `ENCOUNTER_BEATEN`. They replaced `FLAG_NOT_SET` and `ENCOUNTER_NOT_BEATEN` (2026-12-27).
 - The editor authors all three. The MCP's item check and the delete warning look inside them.
+- **`NPC_IN_PARTY`** ([Interactions 28], owner, 2026-12-27) takes one NPC. Several, "either one" and "missing" come from `ALL`, `ANY` and `NOT`. It reads the party, not those waiting at an inn; a dead or unconscious member still counts (working assumption). It has no custom form, and an item's use can't have it.
 - `HAS_ITEM` only **checks**: the item stays with the player. A reusable password item that several guards ask for uses `HAS_ITEM` alone. A key that is used up pairs it with a `TAKE_ITEM` action.
 - `amount` defaults to 1. The editor only offers it when the chosen item has a `maxQuantity` (keys, arrows, torches), since an item without one is always 1.
 

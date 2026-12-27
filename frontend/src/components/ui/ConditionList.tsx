@@ -8,8 +8,8 @@ import {
 	SelectDropdown,
 	TextInput,
 } from '@/components'
-import type { PlaceableDef } from '@/hooks'
-import type { Condition, ConditionGroup, ConditionLeaf } from '@/lib/types'
+import { useCollection, type PlaceableDef } from '@/hooks'
+import type { Condition, ConditionGroup, ConditionLeaf, Npc } from '@/lib/types'
 import {
 	CONDITION_TYPES,
 	parseNumberInput,
@@ -240,6 +240,13 @@ const ConditionFields = ({
 			{leaf.type === 'FLAG_SET' && (
 				<FlagFields id={`${id}-flag`} draft={leaf} onChange={setLeaf} />
 			)}
+			{leaf.type === 'NPC_IN_PARTY' && (
+				<NpcSelect
+					id={`${id}-npc`}
+					selectedId={leaf.npcId}
+					onSelect={(npcId) => setLeaf({ ...leaf, npcId })}
+				/>
+			)}
 			{config?.customizable && !forItem && (
 				<CheckboxInput
 					id={`${id}-custom`}
@@ -255,5 +262,30 @@ const ConditionFields = ({
 				/>
 			)}
 		</>
+	)
+}
+
+// Fetches only when a condition asks for an NPC.
+const NpcSelect = ({
+	id,
+	selectedId,
+	onSelect,
+}: {
+	id: string
+	selectedId: string
+	onSelect: (npcId: string) => void
+}) => {
+	const { items: npcs, isLoading } = useCollection<Npc>('npcs', {
+		sort: 'name',
+	})
+	return (
+		<SelectDropdown
+			id={id}
+			label='NPC'
+			placeholder={isLoading ? 'Loading...' : 'Choose an NPC'}
+			options={npcs.map((n) => ({ value: n._id, label: n.name }))}
+			selectedValue={selectedId}
+			onSelect={(v) => v && onSelect(String(v))}
+		/>
 	)
 }

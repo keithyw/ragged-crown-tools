@@ -200,6 +200,10 @@ const conditionLeafSchema = z.discriminatedUnion('type', [
 	hasItemSchema,
 	flagConditionSchema,
 	z.object({ type: z.literal('ENCOUNTER_BEATEN') }),
+	z.object({
+		type: z.literal('NPC_IN_PARTY'),
+		npcId: z.string().min(1, { error: 'Choose an NPC.' }),
+	}),
 ]) satisfies z.ZodType<ConditionLeaf>
 
 const notSchema = z.object({

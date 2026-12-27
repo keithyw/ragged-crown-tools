@@ -994,6 +994,13 @@ async function checkReferences(doc: unknown) {
 					_id: c.itemId,
 					what: 'item',
 				})
+			} else if (c.type === 'NPC_IN_PARTY') {
+				refs.push({
+					path: `${path}.npcId`,
+					collection: 'npcs',
+					_id: c.npcId,
+					what: 'NPC',
+				})
 			}
 		}
 		it.conditions?.forEach((c, j) =>

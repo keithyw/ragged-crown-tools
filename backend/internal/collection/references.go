@@ -137,6 +137,11 @@ var referenceSources = map[string][]refSource{
 	"deities": {
 		{"npcs", "deityId"},
 	},
+	"npcs": {
+		// NPC_IN_PARTY conditions (DATA-MODEL.md 4.3); placements are found by
+		// the placement scan below
+		{"entities", "interactions.conditions.npcId"},
+	},
 	// the spells an NPC knows (DATA-MODEL.md 22)
 	"spells": {
 		{"npcs", "spellIds"},
@@ -160,27 +165,33 @@ var customFilters = map[refSource]func(id string) bson.M{
 	},
 	{"items", "interactions.conditions.itemId"}:    conditionItemFilter,
 	{"entities", "interactions.conditions.itemId"}: conditionItemFilter,
+	{"entities", "interactions.conditions.npcId"}:  conditionNpcFilter,
 }
 
-// Where a HAS_ITEM can sit in an interaction's conditions: bare, under a NOT,
-// and inside groups two deep (DATA-MODEL.md 4.3). A query path can't say "at
-// any depth", so each is named.
-var conditionItemFields = []string{
-	"interactions.conditions.itemId",
-	"interactions.conditions.condition.itemId",
-	"interactions.conditions.conditions.itemId",
-	"interactions.conditions.conditions.condition.itemId",
-	"interactions.conditions.conditions.conditions.itemId",
-	"interactions.conditions.conditions.conditions.condition.itemId",
+// Where a condition can sit in an interaction: bare, under a NOT, and inside
+// groups two deep (DATA-MODEL.md 4.3). A query path can't say "at any depth",
+// so each is named.
+var conditionPaths = []string{
+	"interactions.conditions.",
+	"interactions.conditions.condition.",
+	"interactions.conditions.conditions.",
+	"interactions.conditions.conditions.condition.",
+	"interactions.conditions.conditions.conditions.",
+	"interactions.conditions.conditions.conditions.condition.",
 }
 
-func conditionItemFilter(id string) bson.M {
-	paths := make(bson.A, len(conditionItemFields))
-	for i, field := range conditionItemFields {
-		paths[i] = bson.M{field: id}
+// conditionFilter matches a condition's `field` equal to id at any of them.
+func conditionFilter(field, id string) bson.M {
+	paths := make(bson.A, len(conditionPaths))
+	for i, path := range conditionPaths {
+		paths[i] = bson.M{path + field: id}
 	}
 	return bson.M{"$or": paths}
 }
+
+func conditionItemFilter(id string) bson.M { return conditionFilter("itemId", id) }
+
+func conditionNpcFilter(id string) bson.M { return conditionFilter("npcId", id) }
 
 func (s refSource) filter(id string) bson.M {
 	if f, ok := customFilters[s]; ok {

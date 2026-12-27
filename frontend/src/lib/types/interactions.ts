@@ -20,6 +20,8 @@ export type ConditionLeaf =
 	// (DATA-MODEL.md 10). No name: the mark is per placement uid, so two nests
 	// from one def never share it.
 	| { type: 'ENCOUNTER_BEATEN' }
+	// Whether this NPC (its _id, DATA-MODEL.md 22) is a member of the party.
+	| { type: 'NPC_IN_PARTY'; npcId: string }
 
 // The boolean operators (DATA-MODEL.md 4.3). NOT wraps a single check, never a
 // group, and groups go at most two deep (the schema holds both limits).

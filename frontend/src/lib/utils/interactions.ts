@@ -78,6 +78,7 @@ const isBarStat = (stat: CharacterStat) => stat === 'hp' || stat === 'sp'
 // What a summary needs to know beyond the action itself.
 export interface SummaryContext {
 	defName: (kind: Kind, id: string) => string
+	npcName?: (id: string) => string // absent: show the _id
 }
 
 // For callers with no names to hand: show the id.
@@ -378,6 +379,13 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 		fields: [],
 		blank: () => ({ type: 'ENCOUNTER_BEATEN' }),
 	},
+	{
+		// Its field is the editor's NpcSelect.
+		type: 'NPC_IN_PARTY',
+		label: 'An NPC is in the party',
+		fields: [],
+		blank: () => ({ type: 'NPC_IN_PARTY', npcId: '' }),
+	},
 ]
 
 // What the editor offers: an item's uses have their own short list, and a
@@ -423,6 +431,8 @@ export const summarizeCondition = (
 			return `${flagLabel(condition)} is set`
 		case 'ENCOUNTER_BEATEN':
 			return 'its encounter is beaten'
+		case 'NPC_IN_PARTY':
+			return `${ctx.npcName?.(condition.npcId) ?? condition.npcId} is in the party`
 	}
 }
 
