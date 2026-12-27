@@ -1,0 +1,4 @@
+# The image only builds the Go API, so send nothing but backend/.
+*
+!backend
+backend/.sandbox

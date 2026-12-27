@@ -25,6 +25,7 @@ import type {
 	ArmorDef,
 	CharacterStat,
 	Condition,
+	ConditionLeaf,
 	ContainerSpec,
 	CustomValue,
 	Destination,
@@ -138,8 +139,9 @@ const checkFlagName = (
 	}
 }
 
-const flagConditionSchema = <T extends 'FLAG_SET' | 'FLAG_NOT_SET'>(type: T) =>
-	z.object({ type: z.literal(type), ...flagFields }).superRefine(checkFlagName)
+const flagConditionSchema = z
+	.object({ type: z.literal('FLAG_SET'), ...flagFields })
+	.superRefine(checkFlagName)
 
 const setFlagSchema = z
 	.object({
@@ -194,12 +196,40 @@ const hasItemSchema = z
 			: { type: c.type, itemId: c.itemId ?? '', amount: c.amount ?? 1 },
 	)
 
-export const conditionSchema = z.discriminatedUnion('type', [
+const conditionLeafSchema = z.discriminatedUnion('type', [
 	hasItemSchema,
-	flagConditionSchema('FLAG_SET'),
-	flagConditionSchema('FLAG_NOT_SET'),
+	flagConditionSchema,
 	z.object({ type: z.literal('ENCOUNTER_BEATEN') }),
-	z.object({ type: z.literal('ENCOUNTER_NOT_BEATEN') }),
+]) satisfies z.ZodType<ConditionLeaf>
+
+const notSchema = z.object({
+	type: z.literal('NOT'),
+	condition: conditionLeafSchema,
+})
+
+const groupSchema = <T extends z.ZodType>(member: T) =>
+	z.object({
+		type: z.enum(['ALL', 'ANY']),
+		conditions: z
+			.array(member)
+			.min(1, { error: 'Add at least one condition to the group.' }),
+	})
+
+// Two levels of groups: the inner one holds no further group.
+const innerGroupSchema = groupSchema(
+	z.discriminatedUnion('type', [conditionLeafSchema, notSchema]),
+)
+
+export const conditionSchema = z.discriminatedUnion('type', [
+	conditionLeafSchema,
+	notSchema,
+	groupSchema(
+		z.discriminatedUnion('type', [
+			conditionLeafSchema,
+			notSchema,
+			innerGroupSchema,
+		]),
+	),
 ]) satisfies z.ZodType<Condition>
 
 // A custom action leaves its value to each placement, so it is not validated

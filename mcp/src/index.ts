@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
+import type { Condition } from '@/lib/types'
 // The frontend's schemas, imported as they are (run through tsx, see
 // ARCHITECTURE.md 6.1). Type-only `@/` imports inside them resolve via the
 // `paths` entry in tsconfig.json.
@@ -908,7 +909,7 @@ async function checkReferences(doc: unknown) {
 		altLook?: { spriteId?: string }
 		terrainIds?: string[]
 		lootTableId?: string
-		interactions?: { conditions?: Loose[]; actions: Loose[] }[]
+		interactions?: { conditions?: Condition[]; actions: Loose[] }[]
 	}
 	if (!def.kind || !(def.kind in COLLECTION_BY_KIND)) return
 
@@ -978,16 +979,26 @@ async function checkReferences(doc: unknown) {
 		})
 	}
 	def.interactions?.forEach((it, i) => {
-		it.conditions?.forEach((c, j) => {
-			if (c.type === 'HAS_ITEM' && c.itemId) {
+		// Down through NOT, ALL and ANY, keeping the path for the message.
+		const checkCondition = (c: Condition, path: string) => {
+			if (c.type === 'NOT') {
+				checkCondition(c.condition, `${path}.condition`)
+			} else if (c.type === 'ALL' || c.type === 'ANY') {
+				c.conditions.forEach((m, k) =>
+					checkCondition(m, `${path}.conditions.${k}`),
+				)
+			} else if (c.type === 'HAS_ITEM' && !c.custom) {
 				refs.push({
-					path: `interactions.${i}.conditions.${j}.itemId`,
+					path: `${path}.itemId`,
 					collection: 'items',
 					_id: c.itemId,
 					what: 'item',
 				})
 			}
-		})
+		}
+		it.conditions?.forEach((c, j) =>
+			checkCondition(c, `interactions.${i}.conditions.${j}`),
+		)
 		it.actions.forEach((a, j) => {
 			const path = `interactions.${i}.actions.${j}`
 			if (a.type === 'TAKE_ITEM' && a.itemId) {

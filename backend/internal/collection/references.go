@@ -158,6 +158,28 @@ var customFilters = map[refSource]func(id string) bson.M{
 	{"zones", "terrain"}: func(id string) bson.M {
 		return bson.M{"terrain": bson.M{"$elemMatch": bson.M{"$elemMatch": bson.M{"$eq": id}}}}
 	},
+	{"items", "interactions.conditions.itemId"}:    conditionItemFilter,
+	{"entities", "interactions.conditions.itemId"}: conditionItemFilter,
+}
+
+// Where a HAS_ITEM can sit in an interaction's conditions: bare, under a NOT,
+// and inside groups two deep (DATA-MODEL.md 4.3). A query path can't say "at
+// any depth", so each is named.
+var conditionItemFields = []string{
+	"interactions.conditions.itemId",
+	"interactions.conditions.condition.itemId",
+	"interactions.conditions.conditions.itemId",
+	"interactions.conditions.conditions.condition.itemId",
+	"interactions.conditions.conditions.conditions.itemId",
+	"interactions.conditions.conditions.conditions.condition.itemId",
+}
+
+func conditionItemFilter(id string) bson.M {
+	paths := make(bson.A, len(conditionItemFields))
+	for i, field := range conditionItemFields {
+		paths[i] = bson.M{field: id}
+	}
+	return bson.M{"$or": paths}
 }
 
 func (s refSource) filter(id string) bson.M {

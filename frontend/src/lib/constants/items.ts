@@ -2,6 +2,8 @@
 // The item editor offers only these, and the item form and the MCP both check,
 // as they do for currency items. Relative imports only, if any are added: the
 // MCP runs this through tsx.
+import type { Condition } from '../types/interactions'
+import { conditionLeaves } from '../utils/conditions'
 
 // The actions that mean something only on an item being used.
 export const ITEM_ONLY_ACTIONS: string[] = ['LIGHT', 'REFILL_LIGHT']
@@ -30,7 +32,7 @@ export function itemUseProblems(def: {
 	litSpriteId?: string
 	interactions?: {
 		on: string
-		conditions?: { type: string; custom?: boolean }[]
+		conditions?: Condition[]
 		actions: { type: string }[]
 	}[]
 }): { path: string; message: string }[] {
@@ -53,7 +55,12 @@ export function itemUseProblems(def: {
 		}
 		// A carried item has no placement to read these from.
 		it.conditions?.forEach((c, j) => {
-			if (c.custom || c.type.startsWith('ENCOUNTER_')) {
+			const unreadable = conditionLeaves(c).some(
+				(leaf) =>
+					('custom' in leaf && leaf.custom) ||
+					leaf.type.startsWith('ENCOUNTER_'),
+			)
+			if (unreadable) {
 				add(
 					`${path}.conditions.${j}`,
 					'An item use has no placement, so it takes no custom or encounter condition',

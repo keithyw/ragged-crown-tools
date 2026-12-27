@@ -3,7 +3,12 @@
 import { useState } from 'react'
 import { Button, InteractionModal, ReorderableList } from '@/components'
 import { usePlaceableDefs } from '@/hooks'
-import type { FlagType, Interaction, InteractionType } from '@/lib/types'
+import type {
+	Condition,
+	FlagType,
+	Interaction,
+	InteractionType,
+} from '@/lib/types'
 import { blankInteraction, summarizeInteraction } from '@/lib/utils'
 
 interface InteractionsEditorProps {
@@ -21,14 +26,21 @@ interface InteractionsEditorProps {
 const detailLines = ({ conditions = [], actions }: Interaction) => {
 	const flagName = (f: { flag: string; flagType?: FlagType }) =>
 		`${f.flagType === 'GLOBAL' ? 'global' : 'zone'} flag ${f.flag}`
+	const flagChecks = (c: Condition, negated = false): string[] => {
+		switch (c.type) {
+			case 'NOT':
+				return flagChecks(c.condition, true)
+			case 'ALL':
+			case 'ANY':
+				return c.conditions.flatMap((member) => flagChecks(member))
+			case 'FLAG_SET':
+				return [`Checks ${flagName(c)} is ${negated ? 'unset' : 'set'}`]
+			default:
+				return []
+		}
+	}
 	return [
-		...conditions.flatMap((c) =>
-			c.type === 'FLAG_SET'
-				? [`Requires ${flagName(c)} to be set`]
-				: c.type === 'FLAG_NOT_SET'
-					? [`Requires ${flagName(c)} to be unset`]
-					: [],
-		),
+		...conditions.flatMap((c) => flagChecks(c)),
 		...actions.flatMap((a) =>
 			a.type === 'SET_FLAG'
 				? [`Sets ${flagName(a)} = ${String(a.value ?? true)}`]

@@ -11,6 +11,7 @@ import type {
 } from '@/lib/types'
 import { ITEM_ONLY_ACTIONS, ITEM_USE_ACTIONS } from '@/lib/constants/items'
 import { OBJECT_ONLY_ACTIONS } from '@/lib/constants/objects'
+import { conditionLeaves } from './conditions'
 import { giveEntries } from './gives'
 
 // What can start an interaction on an object or space. PICKUP and DROP are for
@@ -371,23 +372,11 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 		blank: () => ({ type: 'FLAG_SET', flag: '' }),
 	},
 	{
-		type: 'FLAG_NOT_SET',
-		label: 'A flag is not set',
-		fields: [],
-		blank: () => ({ type: 'FLAG_NOT_SET', flag: '' }),
-	},
-	{
 		// This placement's own set encounter (DATA-MODEL.md 10).
 		type: 'ENCOUNTER_BEATEN',
 		label: "This placement's encounter is beaten",
 		fields: [],
 		blank: () => ({ type: 'ENCOUNTER_BEATEN' }),
-	},
-	{
-		type: 'ENCOUNTER_NOT_BEATEN',
-		label: "This placement's encounter is not beaten",
-		fields: [],
-		blank: () => ({ type: 'ENCOUNTER_NOT_BEATEN' }),
 	},
 ]
 
@@ -418,19 +407,22 @@ export const summarizeAction = (
 export const summarizeCondition = (
 	condition: Condition,
 	ctx: SummaryContext = NO_NAMES,
-) => {
+): string => {
 	switch (condition.type) {
+		case 'NOT':
+			return `not (${summarizeCondition(condition.condition, ctx)})`
+		case 'ALL':
+		case 'ANY':
+			return `(${condition.conditions
+				.map((c) => summarizeCondition(c, ctx))
+				.join(condition.type === 'ALL' ? ' and ' : ' or ')})`
 		case 'HAS_ITEM':
 			if (condition.custom) return 'has an item (set per placement)'
 			return `has ${ctx.defName('item', condition.itemId)}${condition.amount > 1 ? ` x${condition.amount}` : ''}`
 		case 'FLAG_SET':
 			return `${flagLabel(condition)} is set`
-		case 'FLAG_NOT_SET':
-			return `${flagLabel(condition)} is not set`
 		case 'ENCOUNTER_BEATEN':
 			return 'its encounter is beaten'
-		case 'ENCOUNTER_NOT_BEATEN':
-			return 'its encounter is not beaten'
 	}
 }
 
@@ -459,7 +451,7 @@ export type CustomSlot = Extract<Action | Condition, { custom: true }>
 // An interaction's custom slots, conditions first, in the order the def lists
 // them.
 export const customSlotsOf = (i: Interaction): CustomSlot[] =>
-	[...(i.conditions ?? []), ...i.actions].filter(
+	[...(i.conditions ?? []).flatMap(conditionLeaves), ...i.actions].filter(
 		(x): x is CustomSlot => 'custom' in x && x.custom === true,
 	)
 

@@ -415,11 +415,15 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 | -------------- | ------------------ |
 | `HAS_ITEM`     | `itemId`, `amount` |
 | `FLAG_SET`     | `flag`: this object's own flag (4.9) |
-| `FLAG_NOT_SET` | `flag`: this object's own flag (4.9) |
 | `ENCOUNTER_BEATEN` | none: this placement's own set encounter has been won (section 10) |
-| `ENCOUNTER_NOT_BEATEN` | none: it hasn't |
+| `NOT` | `condition`: one of the checks above, never a group |
+| `ALL` / `ANY` | `conditions`: every one, or at least one, must pass |
 
-- **All of an interaction's conditions must pass.** There is no "or" yet (see Open questions).
+- **All of an interaction's conditions must pass.** For "or", put an `ANY` group in the list.
+- **Boolean operators** (owner, 2026-12-27, [Interactions 9]): kept simple. A group is what parentheses would be, so there is no precedence. Groups go at most two deep (`ANY(ALL(a, b), c)`).
+- **A condition that can't be evaluated fails**, inside a `NOT` too (a custom item left blank).
+- "A flag is not set" and "the encounter is not beaten" are `NOT` around `FLAG_SET` and `ENCOUNTER_BEATEN`. They replaced `FLAG_NOT_SET` and `ENCOUNTER_NOT_BEATEN` (2026-12-27).
+- The editor authors all three. The MCP's item check and the delete warning look inside them.
 - `HAS_ITEM` only **checks**: the item stays with the player. A reusable password item that several guards ask for uses `HAS_ITEM` alone. A key that is used up pairs it with a `TAKE_ITEM` action.
 - `amount` defaults to 1. The editor only offers it when the chosen item has a `maxQuantity` (keys, arrows, torches), since an item without one is always 1.
 
@@ -481,7 +485,7 @@ interface GiveEntry {
 "Bring me 10 vulture bones." Three interactions on the NPC, all `on: TALK`:
 
 1. `limit: 1`, conditions `[HAS_ITEM bones x10]`, actions `[TAKE_ITEM bones x10, MODIFY_ATTRIBUTE xp +150 (party), GIVE_CURRENCY 20 silver, GIVE_ITEM <reward>, SET_FLAG quest_done, SHOW_DIALOG "Thanks"]`.
-2. Conditions `[FLAG_NOT_SET quest_done]`, actions `[SHOW_DIALOG "Bring me 10 bones"]`.
+2. Conditions `[NOT FLAG_SET quest_done]`, actions `[SHOW_DIALOG "Bring me 10 bones"]`.
 3. No conditions, actions `[SHOW_DIALOG "Thanks again"]`.
 
 The NPC never despawns.
@@ -585,10 +589,10 @@ _Decided with the owner on 2026-11-30 ([Interactions 17], epic [Interactions 23]
 
 A flag is a piece of state an object remembers: a quest handed in, a chest unlocked.
 
-- **`flagType` says where a flag lives**, not the type of its value: `ZONE` (also when absent) or `GLOBAL`. It is on `SET_FLAG`, `FLAG_SET` and `FLAG_NOT_SET`.
+- **`flagType` says where a flag lives**, not the type of its value: `ZONE` (also when absent) or `GLOBAL`. It is on `SET_FLAG` and `FLAG_SET`.
 - **A global flag** belongs to the whole game: one map, flag name to value, with no object entry, so any object in any zone can set or check it. Its name is camelCase (`recruitsTrusted`) and the designer keeps it unique.
 - **Each zone has its own flags**, so the same name in two zones never clashes.
-- **Each placed object has one entry** in its zone's flags. A `ZONE` `SET_FLAG`, `FLAG_SET` or `FLAG_NOT_SET` reads and writes a **field inside that entry** (`unlocked`). So one def placed twice, in one zone or in two, keeps separate state.
+- **Each placed object has one entry** in its zone's flags. A `ZONE` `SET_FLAG` or `FLAG_SET` reads and writes a **field inside that entry** (`unlocked`). So one def placed twice, in one zone or in two, keeps separate state.
 - **The entry's key is the placement's `uid`**, unless the placement has a **`flagName`**. A flag name is set on the placement in the zone builder, never on the def. It must be unique within its zone; the builder and the MCP refuse a duplicate. It makes the entry easy to find later and is never required.
 - **A value** is a boolean, a number or a string. `SET_FLAG` without a `value` sets `true`. Unset (or `false`) reads as not set; comparing values is [Interactions 26].
 - **Runtime state**, like interaction counts (section 5). The game keeps a zone's flags with its runtime copy, so a zone left and revisited remembers them.
@@ -797,14 +801,14 @@ interface LootTable {
 
 - The `SPAWN_MONSTER` value's `keepOnWin` keeps the object (the nest) instead of removing it.
 - A win records that placement's encounter as **beaten** (runtime state per placement `uid`, like interaction counts). A flee records nothing.
-- Conditions `ENCOUNTER_BEATEN` and `ENCOUNTER_NOT_BEATEN` read it for the placement they are on. They carry no name, so two nests from one def never share it (unlike a flag, [Interactions 17]).
+- The condition `ENCOUNTER_BEATEN` (and `NOT` around it) reads it for the placement it is on. They carry no name, so two nests from one def never share it (unlike a flag, [Interactions 17]).
 - `fleeText` is shown after a flee, so the player knows the monsters are still there.
 
 **Worked example: a rat's nest.** One object, the barrier, with four interactions. For each trigger, the first whose conditions pass runs:
 
 | `on`            | Conditions                       | What happens |
 | --------------- | -------------------------------- | ------------ |
-| `BUMP_INTERACT` | `ENCOUNTER_NOT_BEATEN`           | "You've disturbed a giant nest of rats!", then the encounter (`keepOnWin`, `fleeText`: "You've fled from the rats, who bare their teeth at you, daring you to trespass on their home.") |
+| `BUMP_INTERACT` | `NOT ENCOUNTER_BEATEN`           | "You've disturbed a giant nest of rats!", then the encounter (`keepOnWin`, `fleeText`: "You've fled from the rats, who bare their teeth at you, daring you to trespass on their home.") |
 | `BUMP_INTERACT` | none                             | "The nest is quiet now." |
 | `SEARCH`        | `ENCOUNTER_BEATEN`, `limit: 1`   | "The nest is now empty but you found something shiny inside!", then give loot |
 | `SEARCH`        | `ENCOUNTER_BEATEN`               | "The nest is empty." |
@@ -1021,7 +1025,7 @@ Using is **mechanical**, often with an item: a key turned in a lock, a hoe taken
 - An object answers with an interaction **`on: USE`**, which may run any object action. **Any object can be used, spaces included**, but only beside the party: there is no own-cell use.
 - **The command** is `u`, then a direction, then the character who uses it. With no use interaction there: "Use what?". The dead and unconscious can't use. It costs a minute.
 - **An item on the object.** When the object's use interactions have `HAS_ITEM` conditions, the character then **picks one item from their own pack**, and `HAS_ITEM` checks the item picked (not the whole pack). If no use interaction passes with it: **"Cannot use item on this!"**. Backing out of the pick uses nothing. Whether the item is used up is the interaction's own `TAKE_ITEM`; without one it stays (a hoe).
-- **One item per use.** Something that needs two (the ruby eyes of an idol) is used once per item, and the object remembers each with its own flags (4.9). The designer writes what is still missing as dialog: an interaction for "the right eye" with `FLAG_NOT_SET right_eye` sets the flag and says "The right eye is now in place, but the left eye socket is still empty."
+- **One item per use.** Something that needs two (the ruby eyes of an idol) is used once per item, and the object remembers each with its own flags (4.9). The designer writes what is still missing as dialog: an interaction for "the right eye" with `NOT FLAG_SET right_eye` sets the flag and says "The right eye is now in place, but the left eye socket is still empty."
 - **Portals** are spaces, but nothing locked uses one for now. A locked door would be an object placed over the portal that removes itself once used with its key, or later a condition on the portal's own interactions (a password gate). Not designed further until a zone needs it.
 - **Not designed:** picking a lock (a thief's skill, waiting for classes) and a reusable "locked" condition. Locks use a flag (`unlocked`) until locked things are common.
 
@@ -1681,9 +1685,7 @@ A starter hits a goblin (defense 8) 42% of the time, 72% with the buff.
 - **Gold and currency.** _Decided 2026-11-27: section 8._ Loot tables: section 10. Still open: banks and stores ([Currency 1]).
 - **Item use.** Using an item from the inventory and an object on the map is settled (section 14). Still open: what a wand's use does, skill checks as conditions (thieves' tools), and use by an incapacitated character ([Status 4]).
 - **Portal rules.** `twoWay` exists on the def but is unused for now (section 1.3), and a key requirement is a `HAS_ITEM` condition on the def's `WALK` interaction. Still open: single use, blocking the player, and where those live in the data. Designed with the portals ([Tools: Portals 1]) when the first interior building is built.
-- **Boolean logic and branching in conditions.** Today all conditions must pass (AND). Out of scope for the current milestones, so nothing is implemented:
-  - **NOT is the first operator wanted**, as a general operator rather than a negated twin per condition (`FLAG_NOT_SET` is the only twin so far, and a `NOT_HAS_ITEM` would be the next). Use cases so far: a quest giver that only offers the quest to a player who does **not** carry the quest item; a reminder dialog that stops once a quest flag is set; a guard who only admits someone not carrying a weapon. When it is designed, decide what happens to `FLAG_NOT_SET` (kept, or replaced by NOT around `FLAG_SET`). Tracked by [Interactions 9].
-  - A simple `or`/`and` grouping is the likeliest next step if it's needed.
+- **Branching in conditions.** `NOT`, `ALL` and `ANY` are settled (4.3).
   - Much of "either/or" is already covered by precedence (section 4.1): a first interaction that needs the thing, then a fallback. A toll-bridge troll that takes 5000 gold, otherwise fights, is that: pay (conditions: has gold) then a fallback that spawns an encounter.
   - What is not covered is a **player's choice** (Wizardry 6's troll asks "pay or fight?"). That needs dialog with choices, which is a tree. No trees for now.
   - A quest giver with several quests, each unlocking the next, is the same class of problem. The first quest giver is a single happy path.

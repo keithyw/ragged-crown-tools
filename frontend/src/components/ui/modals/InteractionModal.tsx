@@ -6,6 +6,7 @@ import {
 	BaseModal,
 	Button,
 	CheckboxInput,
+	ConditionList,
 	FlagFields,
 	GiveItemList,
 	ItemCombobox,
@@ -25,12 +26,10 @@ import type {
 import {
 	ACTION_TYPES,
 	actionTypesFor,
-	CONDITION_TYPES,
 	conditionTypesFor,
 	giveEntries,
 	INTERACTION_TRIGGERS,
 	parseNumberInput,
-	summarizeCondition,
 	type ActionField,
 	type ActionTypeConfig,
 } from '@/lib/utils'
@@ -51,11 +50,17 @@ const defKey = (kind: Kind, id: string) => `${kind}:${id}`
 // The editor's own wording for a zod problem.
 const issueText = (issue: { path: PropertyKey[]; message: string }) => {
 	if (issue.path[0] === 'conditions' && typeof issue.path[1] === 'number') {
-		const n = issue.path[1] + 1
-		if (issue.path[2] === 'flag') return `Condition ${n}: ${issue.message}`
-		return issue.path[2] === 'itemId'
-			? `Condition ${n}: choose an item`
-			: `Condition ${n}: enter an amount of 1 or more`
+		// "2.1" for the first check inside the second condition, a group.
+		const n = issue.path
+			.filter((p) => typeof p === 'number')
+			.map((p) => p + 1)
+			.join('.')
+		const field = issue.path[issue.path.length - 1]
+		if (field === 'itemId') return `Condition ${n}: choose an item`
+		if (field === 'amount') {
+			return `Condition ${n}: enter an amount of 1 or more`
+		}
+		return `Condition ${n}: ${issue.message}`
 	}
 	if (
 		issue.path[0] === 'actions' &&
@@ -125,9 +130,6 @@ const InteractionForm = ({
 	)
 	const [hint, setHint] = useState(initial.hint ?? '')
 	const [problems, setProblems] = useState<string[]>([])
-
-	const setCondition = (index: number, next: Condition) =>
-		setConditions((prev) => prev.map((c, i) => (i === index ? next : c)))
 
 	// Items, weapons and armor are all carried, so all can be given, taken or held.
 	const items = defs.filter((d) => CARRIED_KINDS.includes(d.kind))
@@ -235,151 +237,14 @@ const InteractionForm = ({
 			<p className='mb-2 text-xs text-gray-500'>
 				All conditions must pass for the actions to run.
 			</p>
-			<div className='space-y-3'>
-				{conditions.map((condition, i) => {
-					const config = CONDITION_TYPES.find((t) => t.type === condition.type)
-					// A type with no editor: shown, kept, removable.
-					if (!config) {
-						return (
-							<div
-								key={i}
-								className='flex items-center justify-between gap-3 rounded border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700'
-							>
-								<span>{summarizeCondition(condition)} (no editor yet)</span>
-								<Button
-									type='button'
-									actionType='delete'
-									onClick={() =>
-										setConditions((prev) => prev.filter((_, idx) => idx !== i))
-									}
-								>
-									Remove condition
-								</Button>
-							</div>
-						)
-					}
-					const selectedItem =
-						condition.type === 'HAS_ITEM' && !condition.custom
-							? items.find((d) => d._id === condition.itemId)
-							: undefined
-					return (
-						<div
-							key={i}
-							className='rounded border border-gray-200 bg-gray-50 p-3'
-						>
-							<SelectDropdown
-								id={`condition-${i}-type`}
-								label={`Condition ${i + 1}`}
-								options={conditionTypes.map((t) => ({
-									value: t.type,
-									label: t.label,
-								}))}
-								selectedValue={condition.type}
-								onSelect={(v) => {
-									const next = CONDITION_TYPES.find((t) => t.type === v)
-									if (next && next.type !== condition.type) {
-										setCondition(i, next.blank())
-									}
-								}}
-							/>
-							{condition.type === 'HAS_ITEM' &&
-								!condition.custom &&
-								config.fields.map((field) => {
-									const id = `condition-${i}-${field.key}`
-									if (field.input === 'item') {
-										return (
-											<ItemCombobox
-												key={field.key}
-												id={id}
-												label={field.label}
-												items={items}
-												isLoading={defsLoading}
-												selectedId={condition.itemId}
-												onSelect={(item) =>
-													setCondition(i, { ...condition, itemId: item._id })
-												}
-											/>
-										)
-									}
-									// Hidden unless it matters; a stored amount other than 1
-									// is always shown.
-									if (
-										field.stackableOnly &&
-										selectedItem?.maxQuantity === undefined &&
-										condition.amount === 1
-									) {
-										return null
-									}
-									return (
-										<TextInput
-											key={field.key}
-											id={id}
-											label={field.label}
-											type='number'
-											inputWidth='sm'
-											min={1}
-											step={1}
-											value={
-												Number.isNaN(condition.amount)
-													? ''
-													: String(condition.amount)
-											}
-											onChange={(e) =>
-												setCondition(i, {
-													...condition,
-													amount: parseNumberInput(e.target.value),
-												})
-											}
-										/>
-									)
-								})}
-							{(condition.type === 'FLAG_SET' ||
-								condition.type === 'FLAG_NOT_SET') && (
-								<FlagFields
-									id={`condition-${i}-flag`}
-									draft={condition}
-									onChange={(next) => setCondition(i, next)}
-								/>
-							)}
-							{config.customizable && !forItem && (
-								<CheckboxInput
-									id={`condition-${i}-custom`}
-									label='Set per placement (custom value)'
-									checked={'custom' in condition && !!condition.custom}
-									onChange={(e) =>
-										setCondition(
-											i,
-											e.target.checked
-												? ({ type: config.type, custom: true } as Condition)
-												: config.blank(),
-										)
-									}
-								/>
-							)}
-							<Button
-								type='button'
-								actionType='delete'
-								onClick={() =>
-									setConditions((prev) => prev.filter((_, idx) => idx !== i))
-								}
-							>
-								Remove condition
-							</Button>
-						</div>
-					)
-				})}
-			</div>
-			<div className='mt-3 mb-4'>
-				<Button
-					type='button'
-					actionType='neutral'
-					onClick={() =>
-						setConditions((prev) => [...prev, conditionTypes[0].blank()])
-					}
-				>
-					Add condition
-				</Button>
-			</div>
+			<ConditionList
+				conditions={conditions}
+				onChange={setConditions}
+				types={conditionTypes}
+				items={items}
+				itemsLoading={defsLoading}
+				forItem={forItem}
+			/>
 			{conditions.length > 0 && (
 				<TextareaInput
 					id='interaction-hint'

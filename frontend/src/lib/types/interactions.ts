@@ -11,16 +11,24 @@ import type { Qualifiers } from './gear'
 export type FlagType = 'GLOBAL' | 'ZONE'
 export type FlagValue = boolean | string | number
 
-export type Condition =
+// A single check. NOT, ALL and ANY combine them (below).
+export type ConditionLeaf =
 	| { type: 'HAS_ITEM'; itemId: string; amount: number; custom?: never }
 	| { type: 'HAS_ITEM'; custom: true; slot: string }
 	| { type: 'FLAG_SET'; flag: string; flagType?: FlagType }
-	| { type: 'FLAG_NOT_SET'; flag: string; flagType?: FlagType }
 	// Whether this placement's own set encounter (SPAWN_MONSTER) has been won
 	// (DATA-MODEL.md 10). No name: the mark is per placement uid, so two nests
 	// from one def never share it.
 	| { type: 'ENCOUNTER_BEATEN' }
-	| { type: 'ENCOUNTER_NOT_BEATEN' }
+
+// The boolean operators (DATA-MODEL.md 4.3). NOT wraps a single check, never a
+// group, and groups go at most two deep (the schema holds both limits).
+export type ConditionNot = { type: 'NOT'; condition: ConditionLeaf }
+type Group<Member> = { type: 'ALL' | 'ANY'; conditions: Member[] }
+export type ConditionGroup = Group<
+	ConditionLeaf | ConditionNot | Group<ConditionLeaf | ConditionNot>
+>
+export type Condition = ConditionLeaf | ConditionNot | ConditionGroup
 
 // The numeric stats of a character that MODIFY_ATTRIBUTE can change
 // (DATA-MODEL.md 4.4). Mirrors the game's PlayerCharacter, plus xp, which the
