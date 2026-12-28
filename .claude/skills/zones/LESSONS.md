@@ -89,3 +89,11 @@ Append one entry per run, newest last, in this shape. Keep entries short and fac
 - Went wrong / owner corrected: redo 1: brown `WOODEN_WALL` on the brown wooden floor was hard to tell apart; all three floors now use the gray stone `WALL`, floors unchanged. Process: furniture first sealed a pocket of the taproom; the reachability check caught it.
 - Candidate rules: a multi-level spec is one zone per floor; check every talker has a reachable neighbour.
 - **Owner's guidance (2026-12-24), for every zone, buildings especially:** walls and floor should not share a colour unless the spec says so. Without contrast things blend together and it is hard to see where one ends and the other starts. Check the sprites' colours when picking a wall for a floor, not just the material names.
+
+## RUEDAR_TOWN_ENTRANCE (2026-12-28) 16x16, `none`, no rest
+- Spec: a working-class town district inside unfinished walls; a small maze of homes that can't be entered; storefronts for smithy, armorer, general store and fighter trainer; cheap inn; two exits onward (slums, government side); arrival from Flannegan's Vale. No theme.
+- Layout: unfinished wall down the west edge with a two-cell gate (arrival, guard, scaffolding, mason). Two-wide cobbled main street east, a second street south to the slums exit, one-wide dirt alleys through house blocks. Each storefront sits in a block with its door on a street or alley. Composed as ASCII rows with a reachability check (`frontend/.sandbox/2026-12-28/ruedar-zone.mjs`, verified against the stored zone with `ruedar-verify.mjs`).
+- Defs: reused `INN`, `DIRT_ROAD_PORTAL` (x3), `PEASANT`, `SIGN`, `WHEELBARROW`, `LARGE_STONE`. Created `SMITHY`, `ARMOR_SHOP`, `GENERAL_STORE`, `TRAINING_HALL` (portals), `TOWN_HOUSE`, `UNFINISHED_WALL`, `SCAFFOLDING`, `TOWN_GUARD`, `MASON` (objects); 9 sprites in review. Guard, mason and sign lines are mine.
+- Spec asked for, model couldn't hold: the open-weapons law (only the sign and guard say it); shop interiors and the trainer (storefronts have no destination); Bramly's haggling.
+- Went wrong / owner corrected: (to fill in after review).
+- Candidate attributes or rules this suggests: "a maze of homes" works as one solid house def filled in blocks with one-wide alleys; a reachability check is needed for every town.
