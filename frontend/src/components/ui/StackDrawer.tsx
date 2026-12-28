@@ -13,6 +13,7 @@ import {
 	SlideOverDrawer,
 	TextInput,
 	TileGlyph,
+	TrainerSection,
 	type DestinationPickerData,
 } from '@/components'
 import { useCollection, type PlaceableDef } from '@/hooks'
@@ -289,6 +290,9 @@ export const StackDrawer = ({
 										<div className='text-xs text-gray-500'>
 											{p.defKind}
 											{p.quantity !== undefined && ` · x${p.quantity}`}
+											{def?.merchantType === 'trainer' && !p.classIds && (
+												<span className='text-amber-700'> · No classes</span>
+											)}
 											{p.defKind === 'merchant' &&
 												def?.merchantType !== 'trainer' &&
 												!p.stock &&
@@ -397,7 +401,17 @@ export const StackDrawer = ({
 							</div>
 						</section>
 					)}
-					{/* A trainer's placement fields are not built yet ([Trainers 7]). */}
+					{selected?.defKind === 'merchant' &&
+						selectedDef?.merchantType === 'trainer' && (
+							<TrainerSection
+								key={selected.uid}
+								placement={selected}
+								trainerName={selectedName}
+								onChange={(next) =>
+									onChange(stack.map((p) => (p.uid === next.uid ? next : p)))
+								}
+							/>
+						)}
 					{selected?.defKind === 'merchant' &&
 						selectedDef?.merchantType &&
 						selectedDef.merchantType !== 'trainer' && (

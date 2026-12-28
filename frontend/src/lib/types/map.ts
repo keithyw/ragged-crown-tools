@@ -46,6 +46,12 @@ export interface Placement {
 	drinks?: DrinkType[]
 	meals?: MealType[]
 	rumors?: Rumor[]
+	// Trainers only (24.5): everything a trainer does is set per placement.
+	name?: string // replaces the def's name
+	greeting?: string // said when the player interacts
+	classIds?: string[] // the classes it trains
+	skillIds?: string[] // the skills it offers, each belonging to one of those classes
+	maxLevel?: number // the highest level it trains to
 }
 
 // An NPC an innkeeper offers for recruiting (DATA-MODEL.md 24.3), once the

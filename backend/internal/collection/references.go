@@ -213,6 +213,9 @@ var placedTargets = map[string]bool{
 	"loot_tables": true,
 	// an innkeeper placement's recruits (DATA-MODEL.md 24.3)
 	"npcs": true,
+	// a trainer placement's classes and skills (DATA-MODEL.md 24.5)
+	"classes": true,
+	"skills":  true,
 }
 
 // containsID reports whether the string id appears anywhere inside v, however

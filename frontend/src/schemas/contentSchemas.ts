@@ -1000,4 +1000,29 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 		.int('Maximum currency must be a whole number')
 		.min(0, 'Maximum currency cannot be negative')
 		.optional(),
+	// Trainers only ([Trainers 7]). Blank is stored as absent; the MCP checks
+	// the classes and skills.
+	name: z
+		.string()
+		.trim()
+		.transform((v) => v || undefined)
+		.optional(),
+	greeting: z
+		.string()
+		.trim()
+		.transform((v) => v || undefined)
+		.optional(),
+	classIds: z
+		.array(z.string().min(1))
+		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
+		.optional(),
+	skillIds: z
+		.array(z.string().min(1))
+		.transform((v) => (v.length > 0 ? [...new Set(v)] : undefined))
+		.optional(),
+	maxLevel: z
+		.number({ error: 'Max level must be a number' })
+		.int('Max level must be a whole number')
+		.min(1, 'Max level must be at least 1')
+		.optional(),
 })

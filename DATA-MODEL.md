@@ -361,6 +361,11 @@ interface Placement {
 	drinks?: DrinkType[] // barkeeps only (24.4)
 	meals?: MealType[] // barkeeps only
 	rumors?: Rumor[] // barkeeps only
+	name?: string // trainers only (24.5)
+	greeting?: string // trainers only
+	classIds?: string[] // trainers only
+	skillIds?: string[] // trainers only
+	maxLevel?: number // trainers only
 }
 ```
 
@@ -1431,7 +1436,7 @@ interface Rumor {
 
 ### 24.5 The trainer
 
-_Owner, 2026-12-28 ([Trainers 2]). The definition is built ([Trainers 6]); the placement fields ([Trainers 7]) and the game are not. Names are provisional._
+_Owner, 2026-12-28 ([Trainers 2]). The definition ([Trainers 6]) and the placement fields ([Trainers 7]) are built in the tools; the game is not. Names are provisional._
 
 A trainer (`merchantType: 'trainer'`) sells **classes, levels and skills** (later skill upgrades, multi-, dual and prestige classes). Its definition is as thin as any merchant's: everything it does is on the placement, so each one is custom.
 
@@ -1448,6 +1453,7 @@ maxLevel?: number // the highest level it trains to
 - **Its skills fit its classes:** each offered skill belongs to one of the offered classes (a fighter trainer sells no mage skills).
 - **A max level** sends the player to find new trainers, as in Might and Magic. One number for the placement (working assumption; one per class isn't needed while there is only fighter).
 - **`greeting`** gives a trainer its character ("This set of goons look like a bunch of weaklings!" for a drill sergeant).
+- **Built in the tools** ([Trainers 7]): the stack drawer sets these five, offering only skills of the chosen classes (unticking a class drops its skills); the MCP checks that each class and skill exists, that each skill belongs to a chosen class and that no other placement carries them; deleting a class or skill a placed trainer names warns first. All are optional, and blank is not stored.
 - **Not designed:** costs ([Trainers 4]), skill upgrades ([Trainers 8]), attribute upgrades ([Trainers 5]) and other interactions.
 
 ### 24.2 Runtime state

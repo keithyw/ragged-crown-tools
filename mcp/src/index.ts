@@ -559,6 +559,11 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 					'drinks',
 					'meals',
 					'rumors',
+					'name',
+					'greeting',
+					'classIds',
+					'skillIds',
+					'maxLevel',
 				]
 					.filter((k) => p[k] !== undefined)
 					.map((k) =>
@@ -1487,6 +1492,28 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 		)
 		return npcIds.has(_id)
 	}
+	// Loaded on first use: only a trainer's placement names classes and skills.
+	let classSkills: Map<string, string[]> | undefined
+	const allClasses = async () =>
+		(classSkills ??= new Map(
+			(
+				(await (await apiGet('/collection/classes')).json()) as {
+					_id: string
+					skillIds?: string[]
+				}[]
+			).map((c) => [c._id, c.skillIds ?? []]),
+		))
+	let skillIds: Set<string> | undefined
+	const skillExists = async (_id: string) => {
+		skillIds ??= new Set(
+			(
+				(await (await apiGet('/collection/skills')).json()) as {
+					_id: string
+				}[]
+			).map((s) => s._id),
+		)
+		return skillIds.has(_id)
+	}
 	// Loaded on first use: only GIVE_LOOT values name loot tables.
 	let lootKinds: Map<string, string | undefined> | undefined
 	const lootKind = async (_id: string) => {
@@ -1547,6 +1574,41 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 			] as const) {
 				if (p[f] !== undefined && p.defKind !== 'merchant') {
 					problems.push(`- ${at}.${f}: only a merchant has it`)
+				}
+			}
+			// What a trainer does is set on its placement ([Trainers 7]).
+			for (const f of [
+				'name',
+				'greeting',
+				'classIds',
+				'skillIds',
+				'maxLevel',
+			] as const) {
+				if (
+					p[f] !== undefined &&
+					!(def?.kind === 'merchant' && def.merchantType === 'trainer')
+				) {
+					problems.push(`- ${at}.${f}: only a trainer has it`)
+				}
+			}
+			if (p.classIds || p.skillIds) {
+				const classes = await allClasses()
+				for (const [c, id] of (p.classIds ?? []).entries()) {
+					if (!classes.has(id)) {
+						problems.push(`- ${at}.classIds.${c}: no class with _id '${id}'`)
+					}
+				}
+				const fits = new Set(
+					(p.classIds ?? []).flatMap((id) => classes.get(id) ?? []),
+				)
+				for (const [s, id] of (p.skillIds ?? []).entries()) {
+					if (!(await skillExists(id))) {
+						problems.push(`- ${at}.skillIds.${s}: no skill with _id '${id}'`)
+					} else if (!fits.has(id)) {
+						problems.push(
+							`- ${at}.skillIds.${s}: none of the trainer's classes has the skill '${id}'`,
+						)
+					}
 				}
 			}
 			// Rooms are an innkeeper's; stock is for the merchants that sell goods.
@@ -1716,6 +1778,11 @@ type Loose2 = {
 	drinks?: string[]
 	meals?: string[]
 	rumors?: unknown[]
+	name?: string
+	greeting?: string
+	classIds?: string[]
+	skillIds?: string[]
+	maxLevel?: number
 	customValues?: Record<
 		string,
 		{

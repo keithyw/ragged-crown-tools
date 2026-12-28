@@ -33,7 +33,7 @@ A townsperson who only talks (a farmer, a guard) is a solid **object** with a di
 
 - `id`, `name`, `kind`, `glyph`, `merchantType`: **required**. Everything else is optional.
 - `merchantType`: `trader` (a general store: sells its stock, buys anything with a value), a specialist (`blacksmith`, `bowyer`, `armorer`: sells and buys only its own kind of goods; the type restricts what its placement's pool may hold, [Merchants 5]), an `innkeeper` (rest and party management; its placement lists rooms, DATA-MODEL 24.3) `barkeep` or `trainer`. It decides what a placement may carry. A **barkeep** serves drinks, meals and rumors and buys nothing; what it serves, and its rumors, are on its placement (DATA-MODEL 24.4), not on the def. A specialist's services (improving quality) are [Merchants 9], not built: don't put them in the data. A specialist needs its own sprite, not the general trader's.
-- A **trainer** trains classes, levels and skills, and buys and sells no goods (DATA-MODEL 24.5). Its name, greeting, classes, skills and max level belong to its placement ([Trainers 7], not built yet), so the def is only who it is: don't put a class or a skill in it.
+- A **trainer** trains classes, levels and skills, and buys and sells no goods (DATA-MODEL 24.5). Its name, greeting, classes, skills and max level belong to its placement (set in the zone, [Trainers 7]), so the def is only who it is: don't put a class or a skill in it.
 
 ## Never put these in the data
 
