@@ -1361,7 +1361,7 @@ interface Merchant {
 }
 ```
 
-- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's holds its rooms instead (24.3, [Merchants 7]); a barkeep's holds drinks, meals and rumors (24.4, [Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. Whether trainers are a merchant type or their own entity ([Trainers 1]) is open.
+- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's holds its rooms instead (24.3, [Merchants 7]); a barkeep's holds drinks, meals and rumors (24.4, [Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. A trainer is a merchant type too (24.5, not built).
 - **First type: the general trader.** It sells its stock and **buys anything that has a `value`** (no limit by item type). What stops it buying is its currency. Quest items have no `value`, so they are never traded. A contraband idea may come later.
 - **Nothing here is per item.** There is no custom price for one item; the base `value` (section 8) is the start, and the factors below adjust it.
 
@@ -1428,6 +1428,27 @@ interface Rumor {
 - **Heard rumors stay in the list** (working assumption, [Merchants 8]), marked heard, and can be read again free, since the player may not have taken notes. The heard state is runtime state per barkeep placement and rumor `uid`, never zone data.
 - **The barkeep holds money** (`maxCurrency`, 24.1) like any merchant: what the party pays goes into it, up to the limit, and it refills each day (24.2).
 - **Not designed:** drunkenness, buffs, meal quality effects, non-alcoholic drinks, and a rumor that needs a condition (a flag, a quest) to be offered.
+
+### 24.5 The trainer
+
+_Owner, 2026-12-28 ([Trainers 2]). Not built. Names are provisional._
+
+A trainer (`merchantType: 'trainer'`) sells **classes, levels and skills** (later skill upgrades, multi-, dual and prestige classes). Its definition is as thin as any merchant's: everything it does is on the placement, so each one is custom.
+
+```ts
+// on the trainer's placement
+name?: string // replaces the def's name, for this trainer
+greeting?: string // said when the player interacts
+classIds?: string[] // the classes it trains: classes' _ids (21)
+skillIds?: string[] // the skills it offers: skills' _ids (17)
+maxLevel?: number // the highest level it trains to
+```
+
+- **A trainer levels up only the classes it trains:** a paladin trainer never levels a thief, nor a mage a fighter.
+- **Its skills fit its classes:** each offered skill belongs to one of the offered classes (a fighter trainer sells no mage skills).
+- **A max level** sends the player to find new trainers, as in Might and Magic. One number for the placement (working assumption; one per class isn't needed while there is only fighter).
+- **`greeting`** gives a trainer its character ("This set of goons look like a bunch of weaklings!" for a drill sergeant).
+- **Not designed:** costs ([Trainers 4]), skill upgrades ([Trainers 8]), attribute upgrades ([Trainers 5]) and other interactions.
 
 ### 24.2 Runtime state
 
