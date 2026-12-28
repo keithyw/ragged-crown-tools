@@ -290,6 +290,7 @@ export const StackDrawer = ({
 											{p.defKind}
 											{p.quantity !== undefined && ` · x${p.quantity}`}
 											{p.defKind === 'merchant' &&
+												def?.merchantType !== 'trainer' &&
 												!p.stock &&
 												!p.rooms &&
 												!p.recruits &&
@@ -396,17 +397,20 @@ export const StackDrawer = ({
 							</div>
 						</section>
 					)}
-					{selected?.defKind === 'merchant' && selectedDef?.merchantType && (
-						<MerchantStockSection
-							key={selected.uid}
-							placement={selected}
-							merchantType={selectedDef.merchantType}
-							merchantName={selectedName}
-							onChange={(next) =>
-								onChange(stack.map((p) => (p.uid === next.uid ? next : p)))
-							}
-						/>
-					)}
+					{/* A trainer's placement fields are not built yet ([Trainers 7]). */}
+					{selected?.defKind === 'merchant' &&
+						selectedDef?.merchantType &&
+						selectedDef.merchantType !== 'trainer' && (
+							<MerchantStockSection
+								key={selected.uid}
+								placement={selected}
+								merchantType={selectedDef.merchantType}
+								merchantName={selectedName}
+								onChange={(next) =>
+									onChange(stack.map((p) => (p.uid === next.uid ? next : p)))
+								}
+							/>
+						)}
 					{(selected?.defKind === 'object' ||
 						selected?.defKind === 'portal') && (
 						<div className='mt-6 border-t border-gray-200 pt-4'>

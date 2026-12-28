@@ -1570,10 +1570,10 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 				}
 				if (
 					(p.stock !== undefined || p.isFixedStock !== undefined) &&
-					(def.merchantType === 'innkeeper' || def.merchantType === 'barkeep')
+					['innkeeper', 'barkeep', 'trainer'].includes(def.merchantType ?? '')
 				) {
 					problems.push(
-						`- ${at}.stock: ${def.merchantType === 'barkeep' ? 'a barkeep' : 'an innkeeper'} has no stock`,
+						`- ${at}.stock: a merchant of type '${def.merchantType}' has no stock`,
 					)
 				}
 			}

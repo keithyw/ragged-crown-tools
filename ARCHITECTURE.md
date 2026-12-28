@@ -89,7 +89,7 @@ The allow-list matches `DATA-MODEL.md`. The backend stays schema-less: it doesn'
 | `items`     | Item, weapon and armor definitions (`kind: 'item'`, `'weapon'`, `'armor'`); list with `?kind=` |
 | `entities`  | Object and portal definitions, told apart by `kind`; list with `?kind=`                |
 | `monsters`  | Monster definitions (`kind: 'monster'`, `DATA-MODEL.md` 1.3)                           |
-| `merchants` | Merchant definitions (`kind: 'merchant'`, `DATA-MODEL.md` 24): what a merchant is (its `merchantType`); stock and prices are per placement, not built yet. |
+| `merchants` | Merchant definitions (`kind: 'merchant'`, `DATA-MODEL.md` 24): what a merchant is (its `merchantType`, a `trainer` included, `DATA-MODEL.md` 24.5); stock and prices are per placement. |
 | `zones`     | Zones (terrain grid, placements, exits)                                                |
 | `sprites`   | Sprite art: 16×16 pixel sprites that defs reference by `_id` (`DATA-MODEL.md` 1.2)     |
 | `zone_specs` | Zone specs: requests for a generated zone, read by the zone skill. Tools only.        |

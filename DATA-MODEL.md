@@ -1357,11 +1357,11 @@ interface Merchant {
 	name: string
 	description: string
 	// the base def (1.1): glyph, spriteId, tags
-	merchantType: 'trader' | 'blacksmith' | 'bowyer' | 'armorer' | 'innkeeper' | 'barkeep' // a trainer may join; not decided
+	merchantType: 'trader' | 'blacksmith' | 'bowyer' | 'armorer' | 'innkeeper' | 'barkeep' | 'trainer'
 }
 ```
 
-- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's holds its rooms instead (24.3, [Merchants 7]); a barkeep's holds drinks, meals and rumors (24.4, [Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. A trainer is a merchant type too (24.5, not built).
+- **`merchantType` decides what a placement may carry.** A trader's placement holds a stock pool and a maximum currency; an innkeeper's holds its rooms instead (24.3, [Merchants 7]); a barkeep's holds drinks, meals and rumors (24.4, [Merchants 8]). **A specialist (blacksmith, bowyer, armorer; owner, 2026-12-23) is its own type**, so it gets its own sprite and name, and the type **restricts what its placement may sell**: a pool for a specialist may hold only what suits it (an armorer sells armor, a bowyer missile weapons and ammunition), checked when the placement is saved ([Merchants 5]; the exact lists are settled there). A specialist buys **only what it sells**; the general trader buys anything with a `value`. **Services** (a blacksmith improving a weapon's quality, an armorer doing the same for armor) are a later piece of work on their own card ([Merchants 9]) and are not part of the merchant def yet. Which fields each type allows is settled as each type is built. A trainer is a merchant type too (24.5).
 - **First type: the general trader.** It sells its stock and **buys anything that has a `value`** (no limit by item type). What stops it buying is its currency. Quest items have no `value`, so they are never traded. A contraband idea may come later.
 - **Nothing here is per item.** There is no custom price for one item; the base `value` (section 8) is the start, and the factors below adjust it.
 
@@ -1431,7 +1431,7 @@ interface Rumor {
 
 ### 24.5 The trainer
 
-_Owner, 2026-12-28 ([Trainers 2]). Not built. Names are provisional._
+_Owner, 2026-12-28 ([Trainers 2]). The definition is built ([Trainers 6]); the placement fields ([Trainers 7]) and the game are not. Names are provisional._
 
 A trainer (`merchantType: 'trainer'`) sells **classes, levels and skills** (later skill upgrades, multi-, dual and prestige classes). Its definition is as thin as any merchant's: everything it does is on the placement, so each one is custom.
 

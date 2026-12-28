@@ -20,6 +20,7 @@ export const MERCHANT_TYPES = [
 	'armorer',
 	'innkeeper',
 	'barkeep',
+	'trainer',
 ] as const satisfies readonly MerchantType[]
 export const merchantTypesComplete: AllListed<
 	MerchantType,
@@ -33,12 +34,13 @@ export const MERCHANT_TYPE_LABELS: Record<MerchantType, string> = {
 	armorer: 'Armorer',
 	innkeeper: 'Innkeeper',
 	barkeep: 'Barkeep',
+	trainer: 'Trainer',
 }
 
 // What a merchant type may sell ([Merchants 5], DATA-MODEL.md 24). A trader
 // sells anything; a specialist only its own goods, and buys only those. An
-// innkeeper and a barkeep have no stock (not designed, [Merchants 7],
-// [Merchants 8]). Returns why a def doesn't suit, or undefined when it does.
+// innkeeper, a barkeep and a trainer have no stock ([Merchants 7],
+// [Merchants 8], [Trainers 2]). Returns why a def doesn't suit, or undefined when it does.
 //
 // Relative import: the MCP runs this through tsx.
 export const merchantStockProblem = (
