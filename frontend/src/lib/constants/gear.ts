@@ -151,18 +151,17 @@ export const weaponGroupsComplete: AllListed<
 
 // Body armor is the pieces that make up a suit; wrists, belts and cloaks are
 // kept apart (bracers are not armor in some systems), and so are shields and
-// jewelry. Wood only on shields, jewelry metal only. No metal body armor yet:
-// the starting zone doesn't need it.
+// jewelry. Wood only on shields, jewelry metal only.
 export const ARMOR_GROUPS = {
 	body: {
 		label: 'Body armor',
 		types: ['head', 'chest', 'legs', 'hands', 'feet', 'shoulders'],
-		categories: ['cloth', 'leather', 'fur'],
+		categories: ['cloth', 'leather', 'fur', 'metal'],
 	},
 	wrists: {
 		label: 'Wrists',
 		types: ['wrists'],
-		categories: ['cloth', 'leather', 'fur'],
+		categories: ['cloth', 'leather', 'fur', 'metal'],
 	},
 	belt: {
 		label: 'Belts',

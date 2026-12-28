@@ -28,8 +28,8 @@ Armor is worn: it has a slot. A shield is armor (a hand slot), not a weapon. Jew
   "glyph": { "symbol": "🛡", "color": "text-zinc-300", "bg": "bg-black" },
   "spriteId": "<the _id of its sprite>",
   "type": "chest",
-  "defenseValue": 50,
-  "weight": 40
+  "defenseValue": 6,
+  "weight": 30
 }
 ```
 
@@ -53,17 +53,20 @@ Differing in something the model holds (slot, `defenseValue`, `weight`), or in h
 
 ### Starting values (simple and progressive)
 
-Reference, not rules: show them in the proposal. The owner (2026-11-16): **no multipliers**, keep it simple and progressive: cloth 1, leather 2, and so on up the construction styles, one step each. The numbers are the same for every slot of a style (a cloth hat is as good as a cloth tunic); a piece may be one lower where it clearly covers less (a belt, sandals). Weights are pounds-sized guesses.
+Reference, not rules: show them in the proposal. The owner (2026-11-16): **no multipliers**, keep it simple and progressive: cloth 1, leather 2, and so on up the construction styles (the table, owner, 2026-12-28). The numbers are the same for every slot of a style (a cloth hat is as good as a cloth tunic); a piece may be one lower where it clearly covers less (a belt, sandals). Weights are pounds-sized guesses.
 
 | Style | defenseValue |
 | --- | --- |
 | Cloth | 1 |
 | Leather | 2 |
 | Studded leather | 3 |
-| Chain | 4 |
-| Plate | 5 |
+| Scale | 4 |
+| Chain | 6 |
+| Splint | 7 |
+| Banded | 8 |
+| Plate | 9 |
 
-Weight guesses: cloth tunic 2, pants 1, hat 0.3, sandals 1, rope belt 0.3; leather armor 15, chain mail 40, plate mail 50; helmet 5, boots 4, gauntlets 3; small shield 5, large shield 10. The model has no stacking rule yet, so don't add the numbers up for the owner.
+Weight guesses: cloth tunic 2, pants 1, hat 0.3, sandals 1, rope belt 0.3; leather armor 15, scale 35, chain mail 30, splint 40, banded 35, plate chest 45; helmet 5, boots 4, gauntlets 3; small shield 5, large shield 10. The model has no stacking rule yet, so don't add the numbers up for the owner.
 
 A shield blocks a second or two-handed weapon in the engine; that is an equip rule, not a field. Say nothing about it in the data.
 
