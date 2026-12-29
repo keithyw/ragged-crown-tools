@@ -1269,7 +1269,7 @@ interface CharacterClass {
 - **`xpPercent`** (owner, 2026-12-29, [Classes 16]; name provisional) is the class's percentage of the XP chart (21.1). Required.
 - **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
 - **A skill granted by a race beats a prohibition** (15), a class's too.
-- **Not in the model yet:** trainers, what a level gives, hit points and spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
+- **Not in the model yet:** trainers, what a level gives beyond hit points (21.2), spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
 
 ### 21.1 XP per level
 
@@ -1292,9 +1292,27 @@ One chart for every class, and one percentage per class on top of it. There are 
 - **A subclass is its core class plus 20** (a ranger is a fighter's 100 plus 20), because it gains more abilities. **A discipline is the same as its core class** (kensai and archer 100), because it gives something up for what it gains.
 - **Several classes:** each has its own XP and uses its own percentage. XP is split evenly between them, so they level more slowly. That is the price of having more abilities.
 - **A recruit has the XP its levels need** ([NPCs 11]).
-- **What a level gives** is designed on its own cards: hit points ([Classes 11]), spell points ([Classes 12]), skill points ([Classes 13]), attribute points ([Classes 14]) and levelling several classes ([Classes 15]).
+- **What a level gives** is designed on its own cards: hit points (21.2), spell points ([Classes 12]), skill points ([Classes 13]), attribute points ([Classes 14]) and levelling several classes ([Classes 15]).
 - **Not decided:** how much XP quests give, until the owner has played it. Grinding fights isn't meant to be the main way to level.
 - **Later:** a party-wide XP pool that the player hands out, for example to push a character over to the next level.
+
+### 21.2 Hit points per level
+
+_Decided with the owner on 2026-12-29 ([Classes 11]). Not built yet ([Classes 17]); the field name is provisional._
+
+Each class gives a **fixed** number of HP per level, never rolled, so there is nothing to reload a save for. The numbers are AD&D's hit dice at their maximum, and a difficulty level could lower them later.
+
+| Class | fighter | cleric | thief | mage |
+| --- | --- | --- | --- | --- |
+| HP per level | 10 | 8 | 6 | 4 |
+
+- **A field on the class** (`hpPerLevel`). Subclasses and disciplines use their core class's number; a later one, such as a barbarian, may have a higher one.
+- **Constitution counts at every level**: its bonus (-2 to +4) is added to each.
+- **A starting PC** has 6 plus the constitution bonus, and **keeps it** on taking a first class, as the reward for the level 0 stretch. Each class level then adds the class's number plus the bonus. A level 1 fighter with +1 has 7 + 11 = 18.
+- **A recruit** never had level 0, so has no starting 6. Their HP stays as the designer typed it, and later gains are added to it.
+- **Several classes:** each class level gives **half**, constitution included. The total from classes is rounded down once; the starting 6 isn't halved.
+- **A constitution change** that moves the bonus applies at once, to every level already held (and the starting 6).
+- **Current HP** rises with the max; a character who is down stays down (working assumption).
 
 ## 22. NPCs
 
