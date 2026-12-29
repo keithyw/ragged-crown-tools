@@ -1252,6 +1252,7 @@ interface CharacterClass {
 	connectedIds?: string[] // classes' _ids: having one makes this one cheaper
 	pointCost: number // class points, 0 or more
 	levelsPerAttackDie: number // to-hit (29): one extra d6 per this many levels, 1 or more
+	xpPercent: number // XP chart (21.1), 1 or more
 	tags?: string[] // the shared list (1.7)
 	prohibitedTags?: string[] // tags (1.7), as on a trait and an ethos
 	minimums?: Partial<Record<Attribute, number>> // left out = no minimum
@@ -1265,9 +1266,35 @@ interface CharacterClass {
 - **`connectedIds` are the classes it draws on**, possibly several (a ranger on thief, fighter and druid), and never itself. The connection is written on the more specialized class: the ranger names the fighter, not the other way round.
 - **`pointCost`** is the full price in class points. How much cheaper a connected class is belongs to the game, so it can be tuned.
 - **`levelsPerAttackDie`** (owner, 2026-12-26, [Combat 42]; name provisional) is the class's row of the to-hit table (29): fighter 1, cleric 2, thief 3, mage 4. Required; a subclass or discipline sets its own.
+- **`xpPercent`** (owner, 2026-12-29, [Classes 16]; name provisional) is the class's percentage of the XP chart (21.1). Required.
 - **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
 - **A skill granted by a race beats a prohibition** (15), a class's too.
 - **Not in the model yet:** trainers, what a level gives, hit points and spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
+
+### 21.1 XP per level
+
+_Decided with the owner on 2026-12-29 ([Trainers 11]). The field and the game's `xpForLevel` are built ([Classes 16]); levelling up is not ([Trainers 13]). Numbers are to be tuned by playing._
+
+One chart for every class, and one percentage per class on top of it. There are no charts per class.
+
+- **XP is a running total.** Levelling up doesn't spend it, and it needs a trainer (24.5).
+- **0 XP is level 1.** Going from level N to N+1 costs N x 1000 XP.
+- **From level 11 on, every level costs the same** (11,000), since monsters and quests can't keep growing. There is no level ceiling.
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 10 | 11 | 12 | 15 | 20 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Total XP at 100% | 0 | 1000 | 3000 | 6000 | 10,000 | 15,000 | 45,000 | 55,000 | 66,000 | 99,000 | 154,000 |
+
+| Class | thief | cleric | fighter | ranger | mage |
+| --- | --- | --- | --- | --- | --- |
+| Percentage | 80 | 90 | 100 | 120 | 130 |
+
+- **A subclass is its core class plus 20** (a ranger is a fighter's 100 plus 20), because it gains more abilities. **A discipline is the same as its core class** (kensai and archer 100), because it gives something up for what it gains.
+- **Several classes:** each has its own XP and uses its own percentage. XP is split evenly between them, so they level more slowly. That is the price of having more abilities.
+- **A recruit has the XP its levels need** ([NPCs 11]).
+- **What a level gives** is designed on its own cards: hit points ([Classes 11]), spell points ([Classes 12]), skill points ([Classes 13]), attribute points ([Classes 14]) and levelling several classes ([Classes 15]).
+- **Not decided:** how much XP quests give, until the owner has played it. Grinding fights isn't meant to be the main way to level.
+- **Later:** a party-wide XP pool that the player hands out, for example to push a character over to the next level.
 
 ## 22. NPCs
 
@@ -1304,7 +1331,7 @@ interface Npc {
 
 - **No creation limits.** The designer sets any attribute, unlike a player's character (15).
 - **Every NPC who joins the party has a class** (owner, 2026-12-29). Level 0 belongs to the starting characters, as part of the tutorial. Mercenaries or followers, if ever built, start at level 1. The tools don't enforce this yet.
-- **Each class has its own level and XP** (owner, 2026-12-21). XP a multi-class character gains is **split evenly between its classes**, and a trainer levels up one class at a time ([Trainers 1]), so once there is an XP chart the levels can differ. A class has level 1 or more; no class means level 0.
+- **Each class has its own level and XP** (owner, 2026-12-21). XP a multi-class character gains is **split evenly between its classes**, and a trainer levels up one class at a time ([Trainers 1]), so the levels can differ (the XP chart is 21.1). A class has level 1 or more; no class means level 0.
 - **Gear is inventory entries**, as in the game (7), each optionally equipped in a slot: a weapon or a carried light in `hand1` or `hand2`, armor in the slot of its `type` (`ring1` to `ring10`, `earring1` and `earring2`), ammo in `ammo`. One thing per slot. `EquipmentSlot` has the game's values. The rules between slots (a shield and a two-handed weapon, a brooch needing a cloak) are the game's and aren't checked here. On recruiting the game turns the slots into its equipment map and rolls any blank qualifiers.
 - **`points`** on a skill: nothing uses them yet.
 - **Prayers** (owner, 2026-12-22, [NPCs 5]). `spellIds` is just a place to list what the NPC knows. The form shows it only while the Classes box holds the **CLERIC** class (the class itself, by its `id`, not a tag), and then offers prayers (`isPrayer`). The MCP refuses spells on an NPC without that class, and any spell that isn't a prayer. Classes drawn from the cleric (a druid) will count through `connectedIds` when they exist. Changing the class later drops nothing and warns of nothing: the designer re-adds the spells. Deities, schools and who may learn what are left out.

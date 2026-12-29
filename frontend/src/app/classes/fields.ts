@@ -50,6 +50,14 @@ export const fields: FormField<CharacterClassFormData>[] = [
 		inputAttrs: { min: 1, step: 1 },
 	},
 	{
+		name: 'xpPercent',
+		label: 'XP percentage (thief 80, cleric 90, fighter 100, mage 130)',
+		type: 'number',
+		required: true,
+		inputWidth: 'xs',
+		inputAttrs: { min: 1, step: 1 },
+	},
+	{
 		name: 'connectedIds',
 		label: 'Connected classes (having one makes this one cheaper)',
 		type: 'records',
