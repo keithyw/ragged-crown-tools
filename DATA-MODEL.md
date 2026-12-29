@@ -1454,6 +1454,8 @@ maxLevel?: number // the highest level it trains to
 - **A max level** sends the player to find new trainers, as in Might and Magic. One number for the placement (working assumption; one per class isn't needed while there is only fighter).
 - **`greeting`** gives a trainer its character ("This set of goons look like a bunch of weaklings!" for a drill sergeant).
 - **Built in the tools** ([Trainers 7]): the stack drawer sets these five, offering only skills of the chosen classes (unticking a class drops its skills); the MCP checks that each class and skill exists, that each skill belongs to a chosen class and that no other placement carries them; deleting a class or skill a placed trainer names warns first. All are optional, and blank is not stored.
+- **Skills are bought** (owner, 2026-12-28). There is no limit on how many, beyond which skills the class can use: the limit is the party's money, so skills are a premium. A bought skill starts at **level 1**. Its price depends on the trainer, the town and the skill (first weapon skills: about 10-15 gp each); each skill has a base price, which the placement's `priceAdjustment` raises or lowers (not built, [Trainers 14]). A free first-time training deal covers only the class.
+- **Taking a class** needs 0 XP or more and makes the character level 1. Starting PCs have negative XP until they get +500 on arriving in town ([Trainers 10]). Later level-ups are a separate event ([Trainers 13]).
 - **Not designed:** costs ([Trainers 4]), skill upgrades ([Trainers 8]), attribute upgrades ([Trainers 5]) and other interactions.
 
 ### 24.2 Runtime state
