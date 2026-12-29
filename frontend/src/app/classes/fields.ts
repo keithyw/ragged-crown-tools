@@ -58,6 +58,14 @@ export const fields: FormField<CharacterClassFormData>[] = [
 		inputAttrs: { min: 1, step: 1 },
 	},
 	{
+		name: 'hpPerLevel',
+		label: 'HP per level (thief 6, cleric 8, fighter 10, mage 4)',
+		type: 'number',
+		required: true,
+		inputWidth: 'xs',
+		inputAttrs: { min: 1, step: 1 },
+	},
+	{
 		name: 'connectedIds',
 		label: 'Connected classes (having one makes this one cheaper)',
 		type: 'records',

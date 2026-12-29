@@ -17,6 +17,7 @@ export interface CharacterClass {
 	pointCost: number // class points
 	levelsPerAttackDie: number // to-hit: one extra d6 per this many levels (29)
 	xpPercent: number // percentage of the shared XP chart (DATA-MODEL.md 21.1)
+	hpPerLevel: number // hit points each level gives (DATA-MODEL.md 21.2)
 	tags?: string[] // the shared list (DATA-MODEL.md 1.7)
 	prohibitedTags?: string[] // tags whose things are off limits
 	minimums?: Partial<Record<Attribute, number>> // left out = no minimum

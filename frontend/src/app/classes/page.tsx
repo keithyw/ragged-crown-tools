@@ -43,6 +43,7 @@ const columns: TableColumn<StoredClass>[] = [
 	{ header: 'Cost', accessor: 'pointCost' },
 	{ header: 'Levels per attack die', accessor: 'levelsPerAttackDie' },
 	{ header: 'XP %', accessor: 'xpPercent' },
+	{ header: 'HP per level', accessor: 'hpPerLevel' },
 	{ header: 'Connected to', render: (c) => c.connectedNames },
 	{ header: 'Skills', render: (c) => c.skillNames },
 	{ header: 'Traits', render: (c) => c.traitNames },

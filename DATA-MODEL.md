@@ -1253,6 +1253,7 @@ interface CharacterClass {
 	pointCost: number // class points, 0 or more
 	levelsPerAttackDie: number // to-hit (29): one extra d6 per this many levels, 1 or more
 	xpPercent: number // XP chart (21.1), 1 or more
+	hpPerLevel: number // hit points per level (21.2), 1 or more
 	tags?: string[] // the shared list (1.7)
 	prohibitedTags?: string[] // tags (1.7), as on a trait and an ethos
 	minimums?: Partial<Record<Attribute, number>> // left out = no minimum
@@ -1298,7 +1299,7 @@ One chart for every class, and one percentage per class on top of it. There are 
 
 ### 21.2 Hit points per level
 
-_Decided with the owner on 2026-12-29 ([Classes 11]). Not built yet ([Classes 17]); the field name is provisional._
+_Decided with the owner on 2026-12-29 ([Classes 11]). Built in both ([Classes 17]); the field name is provisional. The game gives the HP when a first class is taken and moves it with constitution; levelling up is not built ([Trainers 13])._
 
 Each class gives a **fixed** number of HP per level, never rolled, so there is nothing to reload a save for. The numbers are AD&D's hit dice at their maximum, and a difficulty level could lower them later.
 

@@ -11,7 +11,7 @@ A class is what a character becomes by training. It is pieced together from skil
 
 - Collection: `classes`.
 - Batch cap: the default, 10, counting any skills, traits, effects and ethos made for them.
-- Proposal columns: `id`, name, description, tier, cost, levels per attack die, XP percentage, connected classes, skills, traits, ethos, what it prohibits, minimums, and the reason it earns its place. Mark anything new that it needs, each with its own row.
+- Proposal columns: `id`, name, description, tier, cost, levels per attack die, XP percentage, HP per level, connected classes, skills, traits, ethos, what it prohibits, minimums, and the reason it earns its place. Mark anything new that it needs, each with its own row.
 - Sandbox UI page: Classes.
 
 ## Document
@@ -20,7 +20,7 @@ A class is what a character becomes by training. It is pieced together from skil
 {
   "id": "PALADIN", "name": "paladin",
   "description": "A holy warrior who fights for those who can't.",
-  "tier": "subclass", "pointCost": 2, "levelsPerAttackDie": 1, "xpPercent": 120,
+  "tier": "subclass", "pointCost": 2, "levelsPerAttackDie": 1, "xpPercent": 120, "hpPerLevel": 10,
   "connectedIds": ["<the _id of the fighter>", "<the _id of the cleric>"],
   "minimums": { "strength": 12, "wisdom": 12 },
   "skillIds": ["<the _id of a character skill>"],
@@ -28,8 +28,9 @@ A class is what a character becomes by training. It is pieced together from skil
 }
 ```
 
-- `id`, `name`, `description`, `tier`, `pointCost`, `levelsPerAttackDie`, `xpPercent`: **required**.
+- `id`, `name`, `description`, `tier`, `pointCost`, `levelsPerAttackDie`, `xpPercent`, `hpPerLevel`: **required**.
 - `xpPercent`: whole number, the class's percentage of the XP chart (DATA-MODEL.md 21.1); higher levels more slowly. Core: thief 80, cleric 90, fighter 100, mage 130. A subclass is its core class plus 20 (ranger 120). A discipline is the same as its core class (kensai 100).
+- `hpPerLevel`: whole number, 1 or more: the hit points each level gives, never rolled (DATA-MODEL.md 21.2). Core: fighter 10, cleric 8, thief 6, mage 4. A subclass or discipline takes its core class's number; a tougher one (a barbarian) may be higher.
 - `levelsPerAttackDie`: whole number, 1 or more: the class's row of the to-hit table (DATA-MODEL.md 29), one extra d6 per this many levels. Fighter 1, cleric 2, thief 3, mage 4. A subclass or discipline sets its own, usually the row of the class it draws on.
 - `tier`: `core` (fighter, mage, thief, cleric), `subclass` (ranger, paladin) or `discipline` (kensai).
 - `pointCost`: whole number, 0 or more, the full price. The discount for a connected class is the game's.
@@ -49,7 +50,7 @@ Two classes earn their places by differing in their parts, not only in name. The
 
 ## Never put these in the data
 
-The model doesn't hold trainers, what levels give, hit points, spells, equipment, starting gold, allowed races, or which classes can't be combined. Skills are for weapons only so far, so a thief's stealth and lock picking can't be made yet. Create the plain class and **say what you left out**; don't hide a rule in the description.
+The model doesn't hold trainers, what levels give beyond hit points, spells, equipment, starting gold, allowed races, or which classes can't be combined. Skills are for weapons only so far, so a thief's stealth and lock picking can't be made yet. Create the plain class and **say what you left out**; don't hide a rule in the description.
 
 ## Match what exists
 

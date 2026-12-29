@@ -30,6 +30,10 @@ export const characterClassSchema = z.object({
 		.number({ error: 'XP percentage is required' })
 		.int()
 		.min(1, 'At least 1'),
+	hpPerLevel: z
+		.number({ error: 'HP per level is required' })
+		.int()
+		.min(1, 'At least 1'),
 	tags: tagListSchema.optional(),
 	prohibitedTags: tagListSchema.optional(),
 	// A blank attribute is dropped, and with none left the whole is absent.
