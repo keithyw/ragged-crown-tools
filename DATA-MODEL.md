@@ -1303,6 +1303,7 @@ interface Npc {
 ```
 
 - **No creation limits.** The designer sets any attribute, unlike a player's character (15).
+- **Every NPC who joins the party has a class** (owner, 2026-12-29). Level 0 belongs to the starting characters, as part of the tutorial. Mercenaries or followers, if ever built, start at level 1. The tools don't enforce this yet.
 - **Each class has its own level and XP** (owner, 2026-12-21). XP a multi-class character gains is **split evenly between its classes**, and a trainer levels up one class at a time ([Trainers 1]), so once there is an XP chart the levels can differ. A class has level 1 or more; no class means level 0.
 - **Gear is inventory entries**, as in the game (7), each optionally equipped in a slot: a weapon or a carried light in `hand1` or `hand2`, armor in the slot of its `type` (`ring1` to `ring10`, `earring1` and `earring2`), ammo in `ammo`. One thing per slot. `EquipmentSlot` has the game's values. The rules between slots (a shield and a two-handed weapon, a brooch needing a cloak) are the game's and aren't checked here. On recruiting the game turns the slots into its equipment map and rolls any blank qualifiers.
 - **`points`** on a skill: nothing uses them yet.
