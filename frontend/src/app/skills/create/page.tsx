@@ -5,7 +5,7 @@ import { CreateFormLayout, FormInput } from '@/components'
 import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { taggedService } from '@/lib/services'
-import { skillSchema } from '@/schemas'
+import { skillFormSchema } from '@/schemas'
 import { fields } from '@/app/skills/fields'
 
 const CreateSkillPage = () => {
@@ -16,7 +16,7 @@ const CreateSkillPage = () => {
 		formState: { errors, isSubmitting },
 	} = useCreateRecord({
 		collectionName: 'skills',
-		schema: skillSchema,
+		schema: skillFormSchema,
 		defaultValues: {
 			id: '',
 			name: '',

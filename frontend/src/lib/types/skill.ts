@@ -1,3 +1,4 @@
+import type { ItemValue } from './defs'
 import type { WeaponType } from './gear'
 
 // A document of the `skills` collection (DATA-MODEL.md 17): something a
@@ -9,4 +10,5 @@ export interface Skill {
 	description: string
 	tags?: string[] // the shared list (DATA-MODEL.md 1.7)
 	weaponTypes: WeaponType[] // the weapons it covers, at least one
+	value?: ItemValue // base price at a trainer (24.5), before its adjustment
 }

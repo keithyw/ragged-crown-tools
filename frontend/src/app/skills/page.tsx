@@ -19,6 +19,10 @@ const columns: TableColumn<StoredSkill>[] = [
 	{ header: 'Name', accessor: 'name' },
 	{ header: 'ID', accessor: 'id' },
 	{ header: 'Weapons', render: (r) => r.weaponTypes.join(', ') },
+	{
+		header: 'Base price',
+		render: (r) => (r.value ? `${r.value.amount} ${r.value.currency}` : ''),
+	},
 	{ header: 'Tags', render: (r) => r.tags?.join(', ') ?? '' },
 ]
 

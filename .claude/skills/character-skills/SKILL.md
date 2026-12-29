@@ -11,7 +11,7 @@ A skill is something a character learns. **Only weapon skills exist for now**: a
 
 - Collection: `skills`.
 - Batch cap: the default, 10.
-- Proposal columns: `id`, name, description, `weaponTypes`, the existing weapons that covers, `tags`, and the reason it earns its place.
+- Proposal columns: `id`, name, description, `weaponTypes`, the existing weapons that covers, base price, `tags`, and the reason it earns its place.
 - Sandbox UI page: Skills.
 
 ## Document
@@ -21,12 +21,14 @@ A skill is something a character learns. **Only weapon skills exist for now**: a
   "id": "AXES", "name": "axes",
   "description": "covers hand axes, battle axes and great axes",
   "tags": ["edged", "weapon"],
-  "weaponTypes": ["axe"]
+  "weaponTypes": ["axe"],
+  "value": { "amount": 12, "currency": "gold" }
 }
 ```
 
 - `id`, `name`, `description`: **required**. The `id` is plural, like the existing `SWORDS`, `DAGGERS` and `BOWS`.
 - `weaponTypes`: **required**, one or more values from `WEAPON_TYPES` in `frontend/src/lib/constants/gear.ts` (read the file; it wins). Don't invent one: if a request needs a type the list lacks, say so.
+- `value`: optional, the base price a trainer charges before its own `priceAdjustment` (DATA-MODEL.md 24.5): `{ amount, currency }`, a whole number from 1. First weapon skills are about 10-15 gold.
 - `tags`: optional. Follow the existing skills: the attack type (`edged`, `piercing`, `blunt`) and `weapon`. The last is an exception to RULES, because a skill has no `kind` that says it.
 
 ## What a skill covers
@@ -37,7 +39,7 @@ Two skills earn their places by covering different types. Prefer one type per sk
 
 ## Never put these in the data
 
-The model doesn't hold what a skill does in combat, levels, mastery, upgrades, improving with use, prices, trainers or which class may learn it. Create the plain skill and **say what you left out**; don't hide it in the description. A skill that isn't about weapons (lock picking, first aid) can't be made yet: say so, and don't pick a weapon type to get around it.
+The model doesn't hold what a skill does in combat, levels, mastery, upgrades, improving with use, trainers or which class may learn it. Create the plain skill and **say what you left out**; don't hide it in the description. A skill that isn't about weapons (lock picking, first aid) can't be made yet: say so, and don't pick a weapon type to get around it.
 
 ## Match what exists
 

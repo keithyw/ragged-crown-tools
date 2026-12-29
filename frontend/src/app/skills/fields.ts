@@ -1,4 +1,4 @@
-import { tagField } from '@/components'
+import { tagField, valueFields } from '@/components'
 import { WEAPON_TYPES } from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { SkillFormData } from '@/schemas'
@@ -31,5 +31,8 @@ export const fields: FormField<SkillFormData>[] = [
 		type: 'multiSelect',
 		options: WEAPON_TYPES.map((t) => ({ value: t, label: capitalize(t) })),
 	},
+	...valueFields<SkillFormData>(
+		'Base price (0 or blank = none; a trainer adjusts it)',
+	),
 	tagField<SkillFormData>(),
 ]

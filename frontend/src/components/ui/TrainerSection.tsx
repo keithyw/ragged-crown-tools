@@ -12,7 +12,7 @@ interface TrainerSectionProps {
 
 // The fields only a trainer's placement has (DATA-MODEL.md 24.5): its name and
 // greeting, the classes it trains, the skills it offers (only ones those classes
-// have) and its max level. Blank fields are removed.
+// have), its max level and its price adjustment. Blank fields are removed.
 export const TrainerSection = ({
 	placement,
 	trainerName,
@@ -60,6 +60,14 @@ export const TrainerSection = ({
 		if (value.trim() === '') return set({ maxLevel: undefined })
 		const n = Number(value)
 		if (Number.isInteger(n) && n >= 1) set({ maxLevel: n })
+	}
+
+	// Blank or 0 removes the key; a half-typed value leaves the stored one.
+	const setPriceAdjustment = (value: string) => {
+		if (value.trim() === '') return set({ priceAdjustment: undefined })
+		const n = Number(value)
+		if (Number.isInteger(n) && n >= -100)
+			set({ priceAdjustment: n === 0 ? undefined : n })
 	}
 
 	// A saved id stays listed when it no longer fits, so it can be unticked.
@@ -152,6 +160,20 @@ export const TrainerSection = ({
 				value={placement.maxLevel ?? ''}
 				onChange={(e) => setMaxLevel(e.target.value)}
 			/>
+			<TextInput
+				id='trainer-price-adjustment'
+				label='Price adjustment (%)'
+				type='number'
+				inputWidth='sm'
+				min={-100}
+				step={1}
+				placeholder='0'
+				value={placement.priceAdjustment ?? ''}
+				onChange={(e) => setPriceAdjustment(e.target.value)}
+			/>
+			<p className='mt-2 text-xs text-gray-500'>
+				Raises or lowers the base price of every skill it sells.
+			</p>
 		</section>
 	)
 }

@@ -3,7 +3,9 @@ import { z } from 'zod'
 // tsx, which can't resolve a runtime `@/` import (ARCHITECTURE.md 6.1).
 import { WEAPON_TYPES } from '../lib/constants/gear'
 import type { Skill } from '../lib/types/skill'
+import { itemDefSchema } from './contentSchemas'
 import { tagListSchema } from './tagSchema'
+import { addValueIssues, saveValue, valueFormSchema } from './valueForm'
 
 export const skillSchema = z.object({
 	id: z
@@ -19,6 +21,14 @@ export const skillSchema = z.object({
 		.array(z.enum(WEAPON_TYPES))
 		.min(1, 'Pick at least one weapon type')
 		.transform((v) => [...new Set(v)]),
+	// The base price a trainer adjusts, shaped like an item's.
+	value: itemDefSchema.shape.value,
 }) satisfies z.ZodType<Skill>
 
-export type SkillFormData = z.infer<typeof skillSchema>
+// The skill form: the price's inputs may be blank, as on the item forms.
+export const skillFormSchema = skillSchema
+	.extend({ value: valueFormSchema })
+	.superRefine(addValueIssues)
+	.transform((s) => ({ ...s, value: saveValue(s.value) }))
+
+export type SkillFormData = z.infer<typeof skillFormSchema>

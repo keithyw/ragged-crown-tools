@@ -46,7 +46,8 @@ export interface Placement {
 	drinks?: DrinkType[]
 	meals?: MealType[]
 	rumors?: Rumor[]
-	// Trainers only (24.5): everything a trainer does is set per placement.
+	// Trainers only (24.5): everything a trainer does is set per placement. `priceAdjustment`
+	// (skill prices) applies too.
 	name?: string // replaces the def's name
 	greeting?: string // said when the player interacts
 	classIds?: string[] // the classes it trains

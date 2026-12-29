@@ -4,10 +4,12 @@ import type { FormField } from '@/lib/types'
 
 // The price fields item, weapon and armor forms share ([Merchants 2]): an
 // amount of one currency. The currency has no default; the designer chooses.
-export const valueFields = <T extends object>(): FormField<T>[] => [
+export const valueFields = <T extends object>(
+	amountLabel = 'Value (0 or blank = worth nothing; a quest item has none)',
+): FormField<T>[] => [
 	{
 		name: 'value.amount' as Path<T>,
-		label: 'Value (0 or blank = worth nothing; a quest item has none)',
+		label: amountLabel,
 		type: 'number',
 		inputWidth: 'xs',
 		inputAttrs: { min: 0, step: 1 },

@@ -7,7 +7,7 @@ import { useEditRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { collectionService, taggedService } from '@/lib/services'
 import type { Skill } from '@/lib/types'
-import { skillSchema, type SkillFormData } from '@/schemas'
+import { skillFormSchema, type SkillFormData } from '@/schemas'
 import { fields } from '@/app/skills/fields'
 
 const EditSkillPage = () => {
@@ -26,7 +26,7 @@ const EditSkillPage = () => {
 		updateData: taggedService.put,
 		errorLoadingMessage: 'Failed to load the skill',
 		redirectUrl: URLS.SKILLS,
-		schema: skillSchema,
+		schema: skillFormSchema,
 		// Every field is on the form, so the full-replace PUT loses nothing.
 		handleFetchCallback: useCallback(
 			(r: Skill) => ({
@@ -35,6 +35,7 @@ const EditSkillPage = () => {
 				description: r.description,
 				tags: r.tags,
 				weaponTypes: r.weaponTypes,
+				value: r.value,
 			}),
 			[],
 		),
