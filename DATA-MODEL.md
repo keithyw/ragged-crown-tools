@@ -1329,7 +1329,7 @@ interface Npc {
 	tags?: string[] // the shared list (1.7)
 	gender: 'male' | 'female' | 'non-binary' // the game's values
 	raceId: string // a race's _id (15)
-	classes?: { classId: string; level: number; xp: number }[] // classes' _ids (21); none = level 0
+	classes: { classId: string; level: number; xp: number }[] // classes' _ids (21); at least one
 	age: number // in years
 	hp: number // the max; a recruit joins at full
 	sp: number // the max
@@ -1349,8 +1349,8 @@ interface Npc {
 ```
 
 - **No creation limits.** The designer sets any attribute, unlike a player's character (15).
-- **Every NPC who joins the party has a class** (owner, 2026-12-29). Level 0 belongs to the starting characters, as part of the tutorial. Mercenaries or followers, if ever built, start at level 1. The tools don't enforce this yet.
-- **Each class has its own level and XP** (owner, 2026-12-21). XP a multi-class character gains is **split evenly between its classes**, and a trainer levels up one class at a time ([Trainers 1]), so the levels can differ (the XP chart is 21.1). A class has level 1 or more; no class means level 0.
+- **Every NPC who joins the party has a class** (owner, 2026-12-29). Level 0 belongs to the starting characters, as part of the tutorial. Mercenaries or followers, if ever built, start at level 1. The tools refuse an NPC with no class ([NPCs 10]).
+- **Each class has its own level and XP** (owner, 2026-12-21). XP a multi-class character gains is **split evenly between its classes**, and a trainer levels up one class at a time ([Trainers 1]), so the levels can differ (the XP chart is 21.1). A class has level 1 or more.
 - **Gear is inventory entries**, as in the game (7), each optionally equipped in a slot: a weapon or a carried light in `hand1` or `hand2`, armor in the slot of its `type` (`ring1` to `ring10`, `earring1` and `earring2`), ammo in `ammo`. One thing per slot. `EquipmentSlot` has the game's values. The rules between slots (a shield and a two-handed weapon, a brooch needing a cloak) are the game's and aren't checked here. On recruiting the game turns the slots into its equipment map and rolls any blank qualifiers.
 - **`points`** on a skill: nothing uses them yet.
 - **Prayers** (owner, 2026-12-22, [NPCs 5]). `spellIds` is just a place to list what the NPC knows. The form shows it only while the Classes box holds the **CLERIC** class (the class itself, by its `id`, not a tag), and then offers prayers (`isPrayer`). The MCP refuses spells on an NPC without that class, and any spell that isn't a prayer. Classes drawn from the cleric (a druid) will count through `connectedIds` when they exist. Changing the class later drops nothing and warns of nothing: the designer re-adds the spells. Deities, schools and who may learn what are left out.

@@ -3,7 +3,7 @@ import type { Attribute } from '@/lib/types'
 import type { NpcFormData } from '@/schemas'
 
 // What the create and edit forms start from: the standard 10 in every
-// attribute, no class yet.
+// attribute, no class picked yet.
 export const npcDefaults: Partial<NpcFormData> = {
 	id: '',
 	name: '',

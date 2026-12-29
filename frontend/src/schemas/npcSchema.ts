@@ -51,7 +51,8 @@ export const npcSchema = z.object({
 	gender: z.enum(GENDERS, { error: 'Pick a gender' }),
 	// The MCP checks that each _id exists.
 	raceId: z.string({ error: 'Pick a race' }).min(1, 'Pick a race'),
-	// Each class has its own level and XP (owner, 2026-12-21).
+	// Each class has its own level and XP (owner, 2026-12-21). At least one:
+	// only the starting characters are level 0 ([NPCs 10]).
 	classes: z
 		.array(
 			z.object({
@@ -59,9 +60,10 @@ export const npcSchema = z.object({
 				level: whole('Level', 1),
 				xp: whole('XP', 0),
 			}),
+			{ error: 'At least one class is required' },
 		)
-		.transform((v) => byKey(v, 'classId'))
-		.optional(),
+		.min(1, 'At least one class is required')
+		.transform((v) => byKey(v, 'classId')),
 	age: whole('Age', 1),
 	hp: whole('HP', 1),
 	sp: whole('SP', 0),

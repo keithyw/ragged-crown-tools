@@ -36,9 +36,9 @@ An NPC is a character the player can recruit: a full sheet, unlike a monster. A 
 }
 ```
 
-- `id`, `name`, `description`, `gender`, `raceId`, `age`, `hp`, `sp`, `attributes`: **required**.
+- `id`, `name`, `description`, `gender`, `raceId`, `classes`, `age`, `hp`, `sp`, `attributes`: **required**.
 - `gender`: `male`, `female` or `non-binary`.
-- `classes`: optional; none means level 0. **Each class has its own level (1 or more) and XP** (owner, 2026-12-21): XP a multi-class character gains is split evenly between its classes, and a trainer levels one class at a time, so the levels may differ. **XP is what the level needs** ([NPCs 11]), from the chart in DATA-MODEL 21.1 with the class's `xpPercent`: at 100%, level 1 is 0, 2 is 1000, 3 is 3000, 4 is 6000, 5 is 10000 (a level 3 cleric at 90% has 2700).
+- `classes`: **required, at least one** (only the starting characters are level 0; [NPCs 10]). **Each class has its own level (1 or more) and XP** (owner, 2026-12-21): XP a multi-class character gains is split evenly between its classes, and a trainer levels one class at a time, so the levels may differ. **XP is what the level needs** ([NPCs 11]), from the chart in DATA-MODEL 21.1 with the class's `xpPercent`: at 100%, level 1 is 0, 2 is 1000, 3 is 3000, 4 is 6000, 5 is 10000 (a level 3 cleric at 90% has 2700).
 - `attributes`: all seven, whole numbers, 1 or more. **No creation limits**: an NPC can go past the race's maximum. A misspelt key is refused.
 - `hp`, `sp`: the maximums; a recruit joins at full.
 - `skills`: optional. Nothing uses `points` yet; 1 per skill unless asked.

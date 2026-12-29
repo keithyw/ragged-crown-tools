@@ -64,7 +64,7 @@ export interface Npc {
 	tags?: string[] // the shared list (DATA-MODEL.md 1.7)
 	gender: Gender
 	raceId: string // a race's _id
-	classes?: NpcClass[] // none = level 0
+	classes?: NpcClass[] // the tools require at least one
 	age: number // in years
 	hp: number // the max; a recruit joins at full
 	sp: number // the max

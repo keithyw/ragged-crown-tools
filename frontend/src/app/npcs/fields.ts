@@ -54,6 +54,7 @@ export const fields: FormField<NpcFormData>[] = [
 		name: 'classes',
 		label: 'Classes, each with its own level and XP',
 		type: 'classLevels',
+		required: true,
 	},
 	wholeNumber('age', 'Age (years)', 1),
 	wholeNumber('hp', 'HP (max)', 1),
