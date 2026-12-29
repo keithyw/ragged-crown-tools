@@ -168,6 +168,14 @@ const RoomFields = ({
 						})
 					}
 				/>
+				<CheckboxInput
+					id='merchant-no-dismiss'
+					label='No dropping party members'
+					checked={!!placement.noDismiss}
+					onChange={(e) =>
+						set({ noDismiss: e.target.checked ? true : undefined })
+					}
+				/>
 			</div>
 		</fieldset>
 	)

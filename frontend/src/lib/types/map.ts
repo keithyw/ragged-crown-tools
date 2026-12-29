@@ -39,6 +39,8 @@ export interface Placement {
 	rooms?: RoomType[]
 	// Innkeepers only (24.3): this inn offers Create Character. Absent = false, never stored `false`.
 	canCreateCharacters?: boolean
+	// Innkeepers only (24.3): nobody can be dropped from the party here. Absent = false, never stored `false`.
+	noDismiss?: boolean
 	// Innkeepers only (24.3): the NPCs who can be recruited here ([NPCs 4]).
 	recruits?: Recruit[]
 	// Barkeeps only (24.4): what is served and the rumors for sale. `priceAdjustment` (drinks and

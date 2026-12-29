@@ -555,6 +555,7 @@ async function shownZone(collection: string, stored: Record<string, unknown>) {
 					'maxCurrency',
 					'rooms',
 					'canCreateCharacters',
+					'noDismiss',
 					'recruits',
 					'drinks',
 					'meals',
@@ -1567,6 +1568,7 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 				'maxCurrency',
 				'rooms',
 				'canCreateCharacters',
+				'noDismiss',
 				'recruits',
 				'drinks',
 				'meals',
@@ -1621,6 +1623,9 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 					def.merchantType !== 'innkeeper'
 				) {
 					problems.push(`- ${at}.canCreateCharacters: only an innkeeper has it`)
+				}
+				if (p.noDismiss !== undefined && def.merchantType !== 'innkeeper') {
+					problems.push(`- ${at}.noDismiss: only an innkeeper has it`)
 				}
 				if (p.recruits !== undefined && def.merchantType !== 'innkeeper') {
 					problems.push(`- ${at}.recruits: only an innkeeper has recruits`)
@@ -1774,6 +1779,7 @@ type Loose2 = {
 	maxCurrency?: number
 	rooms?: string[]
 	canCreateCharacters?: boolean
+	noDismiss?: boolean
 	recruits?: { npcId: string }[]
 	drinks?: string[]
 	meals?: string[]

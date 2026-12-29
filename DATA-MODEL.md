@@ -357,6 +357,7 @@ interface Placement {
 	maxCurrency?: number // merchants only: most gold held
 	rooms?: RoomType[] // innkeepers only (24.3)
 	canCreateCharacters?: boolean // innkeepers only (24.3)
+	noDismiss?: boolean // innkeepers only (24.3)
 	recruits?: { npcId: string; flag: string }[] // innkeepers only (24.3)
 	drinks?: DrinkType[] // barkeeps only (24.4)
 	meals?: MealType[] // barkeeps only
@@ -1405,6 +1406,7 @@ An innkeeper (`merchantType: 'innkeeper'`) sells **rest** and manages **who is i
 - **Party management.** Each inn keeps **its own roster** (per placement, runtime state like a merchant's stock). A character removed from the party at an inn **waits there** until added back at the same inn; recruited NPCs will behave the same way. The party has **at least 1** member and **at most its party points**: the global flag `partyPoints`, a number a quest sets with Set flag ([NPCs 8]), or **4** while it isn't set. PCs and NPCs share the limit, and a full party can't add anyone until someone is removed.
 - **The Party Management Menu** ([Merchants 10], 2026-12-25) is laid out like the main menu, titled with the inn's name (the zone's `name`): Create Character, Party Roster & Formation, View Active Party, Settings & Options, Save Game, Saved Games (load or delete, [Game 44]), Save and Quit, Quit. The roster screen lists the party, those waiting at this inn, and created characters who never joined this game (owner, 2026-12-25); one waiting at another inn isn't listed.
 - **Create Character** is shown blanked out unless the innkeeper's placement has `canCreateCharacters` (absent = false, never stored `false`), since races and classes will be limited by region. Creating at an inn is not built: its process will differ from the starting one.
+- **No dropping** ([Trainers 10]): an innkeeper's placement with `noDismiss` (absent = false, never stored `false`) lets nobody be removed from the party there, so a check on leaving a town can't be cheated. Characters can still be added.
 - **Recruits** ([NPCs 4]; built in the tools and the game). The innkeeper's placement lists `recruits: [{ npcId, flag }]`: an NPC (22) is offered in the inn's recruit column once that **global** flag (4.9) is set. Both fields are required, and an NPC is listed once per innkeeper. A recruit joins with their gear equipped, blank quality or material rolled, and full hp, and is then an ordinary party member. The game knows a recruit by the NPC's `_id`, so one who has joined is never offered again, by any innkeeper.
 - **Not designed:** a room's effect on recovery or illness, per-head pricing, a barkeep (24, [Merchants 8]).
 

@@ -952,6 +952,11 @@ export const placementSchema: z.ZodType<Placement> = z.object({
 		.boolean()
 		.transform((v) => (v || undefined) as boolean | undefined)
 		.optional(),
+	// Innkeepers only: nobody can be dropped from the party here ([Trainers 10]).
+	noDismiss: z
+		.boolean()
+		.transform((v) => (v || undefined) as boolean | undefined)
+		.optional(),
 	// Innkeepers only ([NPCs 4]): who can be recruited here, each once a global
 	// flag is set. None is stored as absent; the MCP checks the NPCs exist.
 	recruits: z
