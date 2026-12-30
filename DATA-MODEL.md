@@ -1274,7 +1274,7 @@ interface CharacterClass {
 - **`skillPoints`** (owner, 2026-12-30, [Classes 18]; name provisional) is how the class's points per level are split (21.3): a whole number for each category that has any, plus `free`. A blank or 0 isn't stored, and at least one is required. The total isn't checked.
 - **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
 - **A skill granted by a race beats a prohibition** (15), a class's too.
-- **Not in the model yet:** trainers, what a level gives beyond hit points (21.2) and skill points (21.3), spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
+- **Not in the model yet:** trainers, what a level gives beyond hit points (21.2), skill points (21.3) and spell points (21.4), spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
 
 ### 21.1 XP per level
 
@@ -1297,7 +1297,7 @@ One chart for every class, and one percentage per class on top of it. There are 
 - **A subclass is its core class plus 20** (a ranger is a fighter's 100 plus 20), because it gains more abilities. **A discipline is the same as its core class** (kensai and archer 100), because it gives something up for what it gains.
 - **Several classes:** each has its own XP and uses its own percentage. XP is split evenly between them, so they level more slowly. That is the price of having more abilities.
 - **A recruit has the XP its levels need** ([NPCs 11]).
-- **What a level gives** is designed on its own cards: hit points (21.2), spell points ([Classes 12]), skill points (21.3), attribute points ([Classes 14]) and levelling several classes ([Classes 15]).
+- **What a level gives** is designed on its own cards: hit points (21.2), spell points (21.4), skill points (21.3), attribute points ([Classes 14]) and levelling several classes ([Classes 15]).
 - **Not decided:** how much XP quests give, until the owner has played it. Grinding fights isn't meant to be the main way to level.
 - **Later:** a party-wide XP pool that the player hands out, for example to push a character over to the next level.
 
@@ -1357,6 +1357,29 @@ Every class level gives **5 skill points**, level 1 included. Every class gets t
 **Recruits** (owner, 2026-12-30): an NPC's skill values are what the designer entered (guesses, to be adjusted as skills are added). A recruit joins with those and **no points to spend**, and earns points only from levels gained after joining.
 
 **Not decided:** several classes ([Classes 15]), and whether every skill takes points (one that only allows something, such as mountaineering, may not).
+
+### 21.4 Spell points per level
+
+_Decided with the owner on 2026-12-30 ([Classes 12]). Not built ([Classes 22]). Numbers are to be tuned by playing, and names are provisional._
+
+A casting class gives a **fixed** number of SP per level, plus the bonus of its casting attribute, as constitution does for HP (21.2).
+
+| Class | SP per level | Attribute |
+| --- | --- | --- |
+| Cleric | 8 | wisdom |
+| Mage (not authored yet) | not decided | intelligence |
+
+- **The bonus uses the HP table** (-2 to +4) and is added for each level.
+- **A rise in the attribute counts for every level already held,** as for HP and skill points.
+- **Other classes give none.** Subclasses are expected to cast, probably gaining spells only from a later level. Which ones, from what level and how many SP are not decided.
+- **Recruits** keep the SP the designer typed, and later gains are added to it (working assumption, as for HP).
+
+**Working assumptions, not decided:**
+
+- A character with no class has no SP, so there is no starting number like HP's 6.
+- Current SP rises with the max.
+
+**Not decided:** several classes ([Classes 15]).
 
 ## 22. NPCs
 
