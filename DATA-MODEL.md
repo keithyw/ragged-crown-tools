@@ -1270,7 +1270,7 @@ interface CharacterClass {
 - **`xpPercent`** (owner, 2026-12-29, [Classes 16]; name provisional) is the class's percentage of the XP chart (21.1). Required.
 - **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
 - **A skill granted by a race beats a prohibition** (15), a class's too.
-- **Not in the model yet:** trainers, what a level gives beyond hit points (21.2), spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
+- **Not in the model yet:** trainers, what a level gives beyond hit points (21.2) and skill points (21.3), spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
 
 ### 21.1 XP per level
 
@@ -1293,7 +1293,7 @@ One chart for every class, and one percentage per class on top of it. There are 
 - **A subclass is its core class plus 20** (a ranger is a fighter's 100 plus 20), because it gains more abilities. **A discipline is the same as its core class** (kensai and archer 100), because it gives something up for what it gains.
 - **Several classes:** each has its own XP and uses its own percentage. XP is split evenly between them, so they level more slowly. That is the price of having more abilities.
 - **A recruit has the XP its levels need** ([NPCs 11]).
-- **What a level gives** is designed on its own cards: hit points (21.2), spell points ([Classes 12]), skill points ([Classes 13]), attribute points ([Classes 14]) and levelling several classes ([Classes 15]).
+- **What a level gives** is designed on its own cards: hit points (21.2), spell points ([Classes 12]), skill points (21.3), attribute points ([Classes 14]) and levelling several classes ([Classes 15]).
 - **Not decided:** how much XP quests give, until the owner has played it. Grinding fights isn't meant to be the main way to level.
 - **Later:** a party-wide XP pool that the player hands out, for example to push a character over to the next level.
 
@@ -1314,6 +1314,45 @@ Each class gives a **fixed** number of HP per level, never rolled, so there is n
 - **Several classes:** each class level gives **half**, constitution included. The total from classes is rounded down once; the starting 6 isn't halved.
 - **A constitution change** that moves the bonus applies at once, to every level already held (and the starting 6).
 - **Current HP** rises with the max; a character who is down stays down (working assumption).
+
+### 21.3 Skill points per level
+
+_Decided with the owner on 2026-12-30 ([Classes 13]). Not built: the data is [Classes 18], the game and its screen [Classes 19]. Names are provisional, and the numbers are to be tuned by playing._
+
+Every class level gives **5 skill points**, level 1 included. Every class gets the same total, split differently: most are **locked** to a skill category, and one is **free**.
+
+| Class | Weapons | Academic | Spiritual | Sleight of hand | Free |
+| --- | --- | --- | --- | --- | --- |
+| Fighter | 4 | | | | 1 |
+| Cleric | 2 | | 2 | | 1 |
+| Thief | 2 | | | 2 | 1 |
+| Mage | 1 | 3 | | | 1 |
+
+| Category | Attribute |
+| --- | --- |
+| Weapons (missile weapons included) | strength |
+| Academic | intelligence |
+| Spiritual | wisdom |
+| Sleight of hand | dexterity |
+
+- **Raising a skill costs the new level:** 4 to 5 costs 5 points. There is **no cap**, so a player may put everything into one skill.
+- **A skill is bought** (24.5) and starts at level 1. Points go only into skills the character has.
+- **Nothing is assigned automatically** to a particular skill.
+- **Attribute bonus:** a high attribute adds points to its own category only. It counts for **every level already held** when the attribute rises, as constitution does for HP (21.2). Attribute rises should be rare and rewarding.
+- **Points can be saved** and spent at any time, not only when levelling, on a screen of their own (there is none yet), grouped by category.
+- **Trainer upgrades** ([Trainers 8]) and **improving by use** ([Character Skills 4]) add to the same skills. Both are still to be designed.
+- **Only weapon skills exist** so far, so other categories' points wait unused.
+- **Skills should be exciting to customize,** not only numbers: mastery ([Character Skills 3]) and modifiers in the manner of Path of Exile's support gems are later work. No skill trees.
+
+**Working assumptions, not decided:**
+
+- The bonus is +1 point per level at an attribute of 15 or more.
+- Subclasses and disciplines use their core class's split.
+- If an attribute drops, no skill is lowered, and the lost points come out of later ones.
+
+**Recruits** (owner, 2026-12-30): an NPC's skill values are what the designer entered (guesses, to be adjusted as skills are added). A recruit joins with those and **no points to spend**, and earns points only from levels gained after joining.
+
+**Not decided:** several classes ([Classes 15]), and whether every skill takes points (one that only allows something, such as mountaineering, may not).
 
 ## 22. NPCs
 
