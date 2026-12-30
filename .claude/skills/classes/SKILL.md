@@ -11,7 +11,7 @@ A class is what a character becomes by training. It is pieced together from skil
 
 - Collection: `classes`.
 - Batch cap: the default, 10, counting any skills, traits, effects and ethos made for them.
-- Proposal columns: `id`, name, description, tier, cost, levels per attack die, XP percentage, HP per level, skill points per level, connected classes, skills, traits, ethos, what it prohibits, minimums, and the reason it earns its place. Mark anything new that it needs, each with its own row.
+- Proposal columns: `id`, name, description, tier, cost, levels per attack die, XP percentage, HP per level, SP per level, skill points per level, connected classes, skills, traits, ethos, what it prohibits, minimums, and the reason it earns its place. Mark anything new that it needs, each with its own row.
 - Sandbox UI page: Classes.
 
 ## Document
@@ -32,6 +32,7 @@ A class is what a character becomes by training. It is pieced together from skil
 - `id`, `name`, `description`, `tier`, `pointCost`, `levelsPerAttackDie`, `xpPercent`, `hpPerLevel`, `skillPoints`: **required**.
 - `xpPercent`: whole number, the class's percentage of the XP chart (DATA-MODEL.md 21.1); higher levels more slowly. Core: thief 80, cleric 90, fighter 100, mage 130. A subclass is its core class plus 20 (ranger 120). A discipline is the same as its core class (kensai 100).
 - `hpPerLevel`: whole number, 1 or more: the hit points each level gives, never rolled (DATA-MODEL.md 21.2). Core: fighter 10, cleric 8, thief 6, mage 4. A subclass or discipline takes its core class's number; a tougher one (a barbarian) may be higher.
+- `spPerLevel` and `spAttribute`: the spell points each level gives and the attribute whose bonus adds to it (DATA-MODEL.md 21.4). Only for a class that casts; set both or neither. Cleric: 8, `wisdom`. A mage's number is not decided (its attribute will be `intelligence`), nor which subclasses cast: ask.
 - `skillPoints`: the points each level gives, by where they may be spent (DATA-MODEL.md 21.3). Keys are `weapons`, `academic`, `spiritual`, `sleightOfHand` and `free` (any category); leave out the empty ones. Every class gets 5 in all. Core: fighter weapons 4; cleric weapons 2, spiritual 2; thief weapons 2, sleightOfHand 2; mage weapons 1, academic 3; each with free 1. A subclass or discipline takes its core class's split. A misspelt key is dropped **without a warning**.
 - `levelsPerAttackDie`: whole number, 1 or more: the class's row of the to-hit table (DATA-MODEL.md 29), one extra d6 per this many levels. Fighter 1, cleric 2, thief 3, mage 4. A subclass or discipline sets its own, usually the row of the class it draws on.
 - `tier`: `core` (fighter, mage, thief, cleric), `subclass` (ranger, paladin) or `discipline` (kensai).

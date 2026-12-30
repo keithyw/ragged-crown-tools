@@ -71,6 +71,22 @@ export const fields: FormField<CharacterClassFormData>[] = [
 		inputWidth: 'xs',
 		inputAttrs: { min: 1, step: 1 },
 	},
+	{
+		name: 'spPerLevel',
+		label: 'SP per level (cleric 8; blank = no spell points)',
+		placeholder: 'None',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 1, step: 1 },
+	},
+	{
+		name: 'spAttribute',
+		label: 'Attribute that adds to SP',
+		type: 'select',
+		placeholder: 'None',
+		clearable: true,
+		options: ATTRIBUTES,
+	},
 	...SKILL_POINT_POOLS.map((p): FormField<CharacterClassFormData> => ({
 		name: `skillPoints.${p}`,
 		label: `${SKILL_POINT_LABELS[p]} skill points per level`,

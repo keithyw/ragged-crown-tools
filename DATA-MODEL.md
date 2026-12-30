@@ -1256,6 +1256,8 @@ interface CharacterClass {
 	levelsPerAttackDie: number // to-hit (29): one extra d6 per this many levels, 1 or more
 	xpPercent: number // XP chart (21.1), 1 or more
 	hpPerLevel: number // hit points per level (21.2), 1 or more
+	spPerLevel?: number // spell points per level (21.4), 1 or more
+	spAttribute?: Attribute // adds to it; both or neither
 	skillPoints: Partial<Record<SkillCategory | 'free', number>> // per level (21.3)
 	tags?: string[] // the shared list (1.7)
 	prohibitedTags?: string[] // tags (1.7), as on a trait and an ethos
@@ -1360,7 +1362,7 @@ Every class level gives **5 skill points**, level 1 included. Every class gets t
 
 ### 21.4 Spell points per level
 
-_Decided with the owner on 2026-12-30 ([Classes 12]). Not built ([Classes 22]). Numbers are to be tuned by playing, and names are provisional._
+_Decided with the owner on 2026-12-30 ([Classes 12]). Built in both ([Classes 22]). Numbers are to be tuned by playing, and names are provisional._
 
 A casting class gives a **fixed** number of SP per level, plus the bonus of its casting attribute, as constitution does for HP (21.2).
 
@@ -1369,6 +1371,7 @@ A casting class gives a **fixed** number of SP per level, plus the bonus of its 
 | Cleric | 8 | wisdom |
 | Mage (not authored yet) | not decided | intelligence |
 
+- **Two fields on the class** (`spPerLevel`, `spAttribute`), both or neither.
 - **The bonus uses the HP table** (-2 to +4) and is added for each level.
 - **A rise in the attribute counts for every level already held,** as for HP and skill points.
 - **Other classes give none.** Subclasses are expected to cast, probably gaining spells only from a later level. Which ones, from what level and how many SP are not decided.
