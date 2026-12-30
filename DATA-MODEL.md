@@ -1321,7 +1321,7 @@ Each class gives a **fixed** number of HP per level, never rolled, so there is n
 
 ### 21.3 Skill points per level
 
-_Decided with the owner on 2026-12-30 ([Classes 13]). The data is built ([Classes 18]); the game and its screen are not ([Classes 19]). Names are provisional, and the numbers are to be tuned by playing._
+_Decided with the owner on 2026-12-30 ([Classes 13]). The data is built ([Classes 18]), and so are the game's points and skill screen ([Classes 19]): `S` on the character sheet, spending only while in the game, not at an inn. Only what was spent is stored; the rest is worked out from the levels. Names are provisional, and the numbers are to be tuned by playing._
 
 Every class level gives **5 skill points**, level 1 included. Every class gets the same total, split differently: most are **locked** to a skill category, and one is **free**.
 
