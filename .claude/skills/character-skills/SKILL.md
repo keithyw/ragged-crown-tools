@@ -11,7 +11,7 @@ A skill is something a character learns. **Only weapon skills exist for now**: a
 
 - Collection: `skills`.
 - Batch cap: the default, 10.
-- Proposal columns: `id`, name, description, `weaponTypes`, the existing weapons that covers, base price, `tags`, and the reason it earns its place.
+- Proposal columns: `id`, name, description, `category`, `weaponTypes`, the existing weapons that covers, base price, `tags`, and the reason it earns its place.
 - Sandbox UI page: Skills.
 
 ## Document
@@ -21,12 +21,14 @@ A skill is something a character learns. **Only weapon skills exist for now**: a
   "id": "AXES", "name": "axes",
   "description": "covers hand axes, battle axes and great axes",
   "tags": ["edged", "weapon"],
+  "category": "weapons",
   "weaponTypes": ["axe"],
   "value": { "amount": 12, "currency": "gold" }
 }
 ```
 
 - `id`, `name`, `description`: **required**. The `id` is plural, like the existing `SWORDS`, `DAGGERS` and `BOWS`.
+- `category`: **required**: `weapons`, `academic`, `spiritual` or `sleightOfHand`, the skill points that raise it (DATA-MODEL.md 21.3). A weapon skill, missile weapons included, is `weapons`.
 - `weaponTypes`: **required**, one or more values from `WEAPON_TYPES` in `frontend/src/lib/constants/gear.ts` (read the file; it wins). Don't invent one: if a request needs a type the list lacks, say so.
 - `value`: optional, the base price a trainer charges before its own `priceAdjustment` (DATA-MODEL.md 24.5): `{ amount, currency }`, a whole number from 1. First weapon skills are about 10-15 gold.
 - `tags`: optional. Follow the existing skills: the attack type (`edged`, `piercing`, `blunt`) and `weapon`. The last is an exception to RULES, because a skill has no `kind` that says it.

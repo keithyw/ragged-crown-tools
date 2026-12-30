@@ -1,5 +1,9 @@
 import { tagField, valueFields } from '@/components'
-import { WEAPON_TYPES } from '@/lib/constants'
+import {
+	SKILL_CATEGORIES,
+	SKILL_CATEGORY_LABELS,
+	WEAPON_TYPES,
+} from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { SkillFormData } from '@/schemas'
 
@@ -24,6 +28,16 @@ export const fields: FormField<SkillFormData>[] = [
 		required: true,
 		type: 'textarea',
 		textAreaAttrs: { rows: 5, placeholder: 'What the skill is' },
+	},
+	{
+		name: 'category',
+		label: 'Category',
+		type: 'select',
+		required: true,
+		options: SKILL_CATEGORIES.map((c) => ({
+			value: c,
+			label: SKILL_CATEGORY_LABELS[c],
+		})),
 	},
 	{
 		name: 'weaponTypes',

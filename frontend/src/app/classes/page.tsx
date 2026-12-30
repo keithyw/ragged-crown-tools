@@ -9,7 +9,13 @@ import {
 	SpinnerSection,
 } from '@/components'
 import { useCollection, useDeleteRecord } from '@/hooks'
-import { ATTRIBUTES, CLASS_TIER_LABELS, URLS } from '@/lib/constants'
+import {
+	ATTRIBUTES,
+	CLASS_TIER_LABELS,
+	SKILL_POINT_LABELS,
+	SKILL_POINT_POOLS,
+	URLS,
+} from '@/lib/constants'
 import { collectionService, StoredDoc } from '@/lib/services'
 import {
 	CharacterClass,
@@ -36,6 +42,13 @@ const describeMinimums = (c: StoredClass) =>
 		return min ? [`${a.label.slice(0, 3).toUpperCase()} ${min}`] : []
 	}).join(', ')
 
+// e.g. "Weapons 4, Free 1"
+const describeSkillPoints = (c: StoredClass) =>
+	SKILL_POINT_POOLS.flatMap((p) => {
+		const points = c.skillPoints?.[p]
+		return points ? [`${SKILL_POINT_LABELS[p]} ${points}`] : []
+	}).join(', ')
+
 const columns: TableColumn<StoredClass>[] = [
 	{ header: 'Name', accessor: 'name' },
 	{ header: 'ID', accessor: 'id' },
@@ -44,6 +57,7 @@ const columns: TableColumn<StoredClass>[] = [
 	{ header: 'Levels per attack die', accessor: 'levelsPerAttackDie' },
 	{ header: 'XP %', accessor: 'xpPercent' },
 	{ header: 'HP per level', accessor: 'hpPerLevel' },
+	{ header: 'Skill points', render: describeSkillPoints },
 	{ header: 'Connected to', render: (c) => c.connectedNames },
 	{ header: 'Skills', render: (c) => c.skillNames },
 	{ header: 'Traits', render: (c) => c.traitNames },

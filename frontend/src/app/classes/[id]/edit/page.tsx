@@ -44,6 +44,7 @@ const EditClassPage = () => {
 				levelsPerAttackDie: r.levelsPerAttackDie,
 				xpPercent: r.xpPercent,
 				hpPerLevel: r.hpPerLevel,
+				skillPoints: r.skillPoints,
 				connectedIds: r.connectedIds,
 				skillIds: r.skillIds,
 				traitIds: r.traitIds,

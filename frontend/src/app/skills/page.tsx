@@ -9,7 +9,7 @@ import {
 	SpinnerSection,
 } from '@/components'
 import { useCollection, useDeleteRecord } from '@/hooks'
-import { URLS } from '@/lib/constants'
+import { SKILL_CATEGORY_LABELS, URLS } from '@/lib/constants'
 import { collectionService, StoredDoc } from '@/lib/services'
 import { Skill, TableColumn, TableRowAction } from '@/lib/types'
 
@@ -18,6 +18,10 @@ type StoredSkill = StoredDoc<Skill>
 const columns: TableColumn<StoredSkill>[] = [
 	{ header: 'Name', accessor: 'name' },
 	{ header: 'ID', accessor: 'id' },
+	{
+		header: 'Category',
+		render: (r) => SKILL_CATEGORY_LABELS[r.category],
+	},
 	{ header: 'Weapons', render: (r) => r.weaponTypes.join(', ') },
 	{
 		header: 'Base price',

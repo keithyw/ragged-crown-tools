@@ -1161,11 +1161,13 @@ interface Skill {
 	name: string
 	description: string
 	tags?: string[] // the shared list (1.7)
+	category: 'weapons' | 'academic' | 'spiritual' | 'sleightOfHand' // 21.3
 	weaponTypes: WeaponType[] // the weapons it covers (1.3), at least one
 	value?: { amount: number; currency: Currency } // base price (24.5), as an item's (8)
 }
 ```
 
+- **`category`** ([Classes 18]) says which skill points raise it (21.3). Required; the list is in code (`SKILL_CATEGORY_LABELS`, `lib/constants/skill.ts`).
 - **A skill covers weapon types, not single weapons:** a swords skill covers every weapon whose `type` is `sword`. It may cover several (bows and crossbows).
 - **`value` is its base price** ([Trainers 14], owner, 2026-12-28), set skill by skill; absent = none. A trainer's `priceAdjustment` raises or lowers it (24.5). The first weapon skills are about 10-15 gp.
 - **Not in the model yet:** what a skill does in combat, levels, mastery and upgrades, improving with use, and skills that aren't about weapons.
@@ -1254,6 +1256,7 @@ interface CharacterClass {
 	levelsPerAttackDie: number // to-hit (29): one extra d6 per this many levels, 1 or more
 	xpPercent: number // XP chart (21.1), 1 or more
 	hpPerLevel: number // hit points per level (21.2), 1 or more
+	skillPoints: Partial<Record<SkillCategory | 'free', number>> // per level (21.3)
 	tags?: string[] // the shared list (1.7)
 	prohibitedTags?: string[] // tags (1.7), as on a trait and an ethos
 	minimums?: Partial<Record<Attribute, number>> // left out = no minimum
@@ -1268,6 +1271,7 @@ interface CharacterClass {
 - **`pointCost`** is the full price in class points. How much cheaper a connected class is belongs to the game, so it can be tuned.
 - **`levelsPerAttackDie`** (owner, 2026-12-26, [Combat 42]; name provisional) is the class's row of the to-hit table (29): fighter 1, cleric 2, thief 3, mage 4. Required; a subclass or discipline sets its own.
 - **`xpPercent`** (owner, 2026-12-29, [Classes 16]; name provisional) is the class's percentage of the XP chart (21.1). Required.
+- **`skillPoints`** (owner, 2026-12-30, [Classes 18]; name provisional) is how the class's points per level are split (21.3): a whole number for each category that has any, plus `free`. A blank or 0 isn't stored, and at least one is required. The total isn't checked.
 - **A class carries only its own parts.** Whether a discipline also has what its connected classes give is not decided.
 - **A skill granted by a race beats a prohibition** (15), a class's too.
 - **Not in the model yet:** trainers, what a level gives beyond hit points (21.2) and skill points (21.3), spells, where class points are kept, and which classes can't be combined ([Classes 3], [Classes 6]).
@@ -1317,7 +1321,7 @@ Each class gives a **fixed** number of HP per level, never rolled, so there is n
 
 ### 21.3 Skill points per level
 
-_Decided with the owner on 2026-12-30 ([Classes 13]). Not built: the data is [Classes 18], the game and its screen [Classes 19]. Names are provisional, and the numbers are to be tuned by playing._
+_Decided with the owner on 2026-12-30 ([Classes 13]). The data is built ([Classes 18]); the game and its screen are not ([Classes 19]). Names are provisional, and the numbers are to be tuned by playing._
 
 Every class level gives **5 skill points**, level 1 included. Every class gets the same total, split differently: most are **locked** to a skill category, and one is **free**.
 

@@ -21,6 +21,7 @@ const CreateSkillPage = () => {
 			id: '',
 			name: '',
 			description: '',
+			category: 'weapons',
 			weaponTypes: [],
 		},
 		createFn: taggedService.create,

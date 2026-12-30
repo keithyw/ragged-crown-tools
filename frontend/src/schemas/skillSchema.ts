@@ -2,6 +2,7 @@ import { z } from 'zod'
 // Relative, and not the barrels, on purpose: the MCP runs schema files through
 // tsx, which can't resolve a runtime `@/` import (ARCHITECTURE.md 6.1).
 import { WEAPON_TYPES } from '../lib/constants/gear'
+import { SKILL_CATEGORIES } from '../lib/constants/skill'
 import type { Skill } from '../lib/types/skill'
 import { itemDefSchema } from './contentSchemas'
 import { tagListSchema } from './tagSchema'
@@ -16,6 +17,7 @@ export const skillSchema = z.object({
 	name: z.string().trim().min(1, 'Name is required'),
 	description: z.string().trim().min(1, 'Description is required'),
 	tags: tagListSchema.optional(),
+	category: z.enum(SKILL_CATEGORIES, { error: 'Pick a category' }),
 	// Repeats are dropped.
 	weaponTypes: z
 		.array(z.enum(WEAPON_TYPES))

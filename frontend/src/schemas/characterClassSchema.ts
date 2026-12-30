@@ -8,6 +8,8 @@ import { tagListSchema } from './tagSchema'
 
 const minimum = z.number().int().min(1, 'At least 1').optional()
 
+const points = z.number().int().min(0, 'Cannot be negative').optional()
+
 export const characterClassSchema = z.object({
 	id: z
 		.string()
@@ -34,6 +36,22 @@ export const characterClassSchema = z.object({
 		.number({ error: 'HP per level is required' })
 		.int()
 		.min(1, 'At least 1'),
+	// A blank or 0 pool is dropped. Every class gives some points.
+	skillPoints: z
+		.object({
+			weapons: points,
+			academic: points,
+			spiritual: points,
+			sleightOfHand: points,
+			free: points,
+		})
+		.transform((p): CharacterClass['skillPoints'] =>
+			Object.fromEntries(Object.entries(p).filter(([, v]) => v)),
+		)
+		.refine((p) => Object.keys(p).length > 0, {
+			error: 'Give at least one skill point',
+			path: ['weapons'],
+		}),
 	tags: tagListSchema.optional(),
 	prohibitedTags: tagListSchema.optional(),
 	// A blank attribute is dropped, and with none left the whole is absent.

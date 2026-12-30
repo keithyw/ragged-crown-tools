@@ -1,5 +1,11 @@
 import { tagField } from '@/components'
-import { ATTRIBUTES, CLASS_TIER_LABELS, CLASS_TIERS } from '@/lib/constants'
+import {
+	ATTRIBUTES,
+	CLASS_TIER_LABELS,
+	CLASS_TIERS,
+	SKILL_POINT_LABELS,
+	SKILL_POINT_POOLS,
+} from '@/lib/constants'
 import type { FormField } from '@/lib/types'
 import type { CharacterClassFormData } from '@/schemas'
 
@@ -65,6 +71,14 @@ export const fields: FormField<CharacterClassFormData>[] = [
 		inputWidth: 'xs',
 		inputAttrs: { min: 1, step: 1 },
 	},
+	...SKILL_POINT_POOLS.map((p): FormField<CharacterClassFormData> => ({
+		name: `skillPoints.${p}`,
+		label: `${SKILL_POINT_LABELS[p]} skill points per level`,
+		placeholder: 'None',
+		type: 'number',
+		inputWidth: 'xs',
+		inputAttrs: { min: 0, step: 1 },
+	})),
 	{
 		name: 'connectedIds',
 		label: 'Connected classes (having one makes this one cheaper)',
