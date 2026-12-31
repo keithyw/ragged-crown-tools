@@ -1,6 +1,6 @@
 ---
 name: scenarios
-description: Test a named Trello card in the game by running its browser scenarios, writing or updating the scenario file first if needed, then ticking what passed. Use when asked to test, verify or run the scenarios for a card ("test Combat 48").
+description: Test a named Trello card in the game or the tools by running its browser scenarios, writing or updating the scenario file first if needed, then ticking what passed. Use when asked to test, verify or run the scenarios for a card ("test Combat 48").
 ---
 
 # Card scenarios
@@ -17,6 +17,12 @@ A card's acceptance criteria have code connected to them ([Infra 25]). The tool 
    - **A bug:** report it. Don't fix it, and don't loosen the check.
    - Not sure which: ask.
 5. **Tick the criteria that passed** on the card, and report the rest, with the "For you to check" list.
+
+## The tools' forms
+
+A card about the tools' own pages has its file in `scenarios/` here, such as `character-skills-12.mjs`, with the same shape. Run it from `frontend/`: `pnpm scenario character-skills-12`. It needs the sandbox API and the sandbox UI (`pnpm dev:sandbox`, :3001). Screenshots are in `frontend/.sandbox/`.
+
+No write reaches the API: a save is caught (`ui.writes`) and answered as if it had worked, so check what the form sends. `ui.fakes` adds made-up documents to what a page reads.
 
 ## Limits
 
