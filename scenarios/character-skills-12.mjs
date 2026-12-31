@@ -1,5 +1,6 @@
-// [Character Skills 12]: non-weapon skills in the tools' forms.
+// [Character Skills 12]: non-weapon skills in the tools' forms and the MCP.
 import { api, until } from './helpers.mjs'
+import { callMcp } from './mcp.mjs'
 
 export const card = 'Character Skills 12'
 
@@ -10,7 +11,6 @@ export const criteria = {
 }
 
 export const manual = [
-	'Saving a lock picking skill through the MCP (only the form is run here).',
 	'The `character-skills` Claude skill can make a non-weapon skill.',
 	'Both repos pass their type checks.',
 ]
@@ -40,7 +40,44 @@ const sorted = (v) =>
 			: x,
 	)
 
+const skill = (extra) => ({
+	collection: 'skills',
+	doc: {
+		id: 'SCENARIO_SKILL',
+		name: 'scenario skill',
+		description: 'only for a scenario',
+		...extra,
+	},
+})
+
 export const scenarios = [
+	{
+		name: 'Through the MCP',
+		covers: ['form', 'weapon'],
+		async run(_, check) {
+			const lock = await callMcp(
+				'create_doc',
+				skill({ category: 'sleightOfHand' }),
+			)
+			check(
+				'form',
+				'the MCP sends a sleight of hand skill with no weapon types',
+				lock.ok &&
+					lock.writes.length === 1 &&
+					!('weaponTypes' in lock.writes[0].body),
+				lock.text,
+			)
+			const bare = await callMcp('create_doc', skill({ category: 'weapons' }))
+			check(
+				'weapon',
+				'the MCP refuses a weapon skill with no weapon type',
+				!bare.ok &&
+					bare.writes.length === 0 &&
+					bare.text.includes('Pick at least one weapon type'),
+				bare.text,
+			)
+		},
+	},
 	{
 		name: 'Creating lock picking',
 		covers: ['form'],
