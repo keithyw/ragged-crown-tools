@@ -1176,7 +1176,7 @@ interface Skill {
 
 ### 17.1 Non-weapon skills
 
-_Decided with the owner on 2026-12-31 ([Character Skills 6]). Built in the tools: authoring the skills ([Character Skills 12]) and the check ([Character Skills 13]). Not built: rolling it in the game ([Character Skills 14]). Names and numbers are provisional._
+_Decided with the owner on 2026-12-31 ([Character Skills 6]). Built in the tools: authoring the skills ([Character Skills 12]) and the check ([Character Skills 13]), and rolling it in the game ([Character Skills 14]). Names and numbers are provisional._
 
 A skill that isn't about a weapon (lock picking, finding traps) is resolved by a **check**. Thief abilities are ordinary skills, so any class can have them (stealth for a ranger).
 
@@ -1186,6 +1186,7 @@ A skill that isn't about a weapon (lock picking, finding traps) is resolved by a
 - **Bonuses are flat**, never dice. The attribute tied to the skill's category (21.3) adds the shared -2 to +4 bonus ([Character Skills 10]), and a race may add its own ([Character Skills 11]).
 - **Skills are passive.** There is no command for using one: a thing or a situation asks for the check. A lock asks for lock picking, a forge would ask for blacksmithing, and each step across a lake would ask for swimming. **Stealth is the exception:** it is activated, in combat or in special circumstances.
 - **Who checks:** the character the player chose for the command (search, use). When the whole party is affected (swimming), each character rolls separately.
+- **What the player reads** (owner, 2026-12-31): "Lock Picking succeeds! (11 vs 8)" or "fails!", with no numbers when there is no target number. Without the skill, when nothing else runs: "You can't do that without Lock Picking!", in place of the hint or description.
 - **Without the skill** a character can't try, except in very special circumstances: a strong fighter breaking a lock open, which would set off a trap on it.
 - **In the data** (working assumption): `weaponTypes` is required for the `weapons` category and left out for the others. Nothing else is added to the skill.
 
