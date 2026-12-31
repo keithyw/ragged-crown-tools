@@ -1,6 +1,7 @@
 package collection
 
 import (
+	"reflect"
 	"testing"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -56,5 +57,25 @@ func TestContainsID(t *testing.T) {
 	}
 	if containsID(stack, "64b7f0c2a1b2c3d4e5f60719") {
 		t.Error("found an id that is not there")
+	}
+}
+
+// An action's reference is also looked for in the failure actions, and a skill
+// check's skill wherever a condition can sit.
+func TestSkillCheckFilters(t *testing.T) {
+	const id = "64b7f0c2a1b2c3d4e5f60718"
+
+	got := refSource{"entities", "interactions.actions.items.itemId"}.filter(id)
+	want := bson.M{"$or": bson.A{
+		bson.M{"interactions.actions.items.itemId": id},
+		bson.M{"interactions.failActions.items.itemId": id},
+	}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("action filter = %v, want %v", got, want)
+	}
+
+	skill := refSource{"entities", "interactions.conditions.skillId"}.filter(id)
+	if !reflect.DeepEqual(skill, conditionFilter("skillId", id)) {
+		t.Errorf("skill filter = %v", skill)
 	}
 }
