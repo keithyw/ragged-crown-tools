@@ -923,7 +923,11 @@ async function checkReferences(doc: unknown) {
 		altLook?: { spriteId?: string }
 		terrainIds?: string[]
 		lootTableId?: string
-		interactions?: { conditions?: Condition[]; actions: Loose[] }[]
+		interactions?: {
+			conditions?: Condition[]
+			actions: Loose[]
+			failActions?: Loose[]
+		}[]
 	}
 	if (!def.kind || !(def.kind in COLLECTION_BY_KIND)) return
 
@@ -1008,6 +1012,13 @@ async function checkReferences(doc: unknown) {
 					_id: c.itemId,
 					what: 'item',
 				})
+			} else if (c.type === 'SKILL_CHECK') {
+				refs.push({
+					path: `${path}.skillId`,
+					collection: 'skills',
+					_id: c.skillId,
+					what: 'skill',
+				})
 			} else if (c.type === 'NPC_IN_PARTY') {
 				refs.push({
 					path: `${path}.npcId`,
@@ -1020,8 +1031,12 @@ async function checkReferences(doc: unknown) {
 		it.conditions?.forEach((c, j) =>
 			checkCondition(c, `interactions.${i}.conditions.${j}`),
 		)
-		it.actions.forEach((a, j) => {
-			const path = `interactions.${i}.actions.${j}`
+		const actions = [
+			...it.actions.map((a, j) => [a, `actions.${j}`] as const),
+			...(it.failActions ?? []).map((a, j) => [a, `failActions.${j}`] as const),
+		]
+		actions.forEach(([a, at]) => {
+			const path = `interactions.${i}.${at}`
 			if (a.type === 'TAKE_ITEM' && a.itemId) {
 				refs.push({
 					path: `${path}.itemId`,
@@ -1075,6 +1090,10 @@ async function checkReferences(doc: unknown) {
 			} else if (r.kind && target.kind !== r.kind) {
 				problems.push(
 					`- ${r.path}: '${target.id ?? r._id}' has kind '${target.kind}', not '${r.kind}'`,
+				)
+			} else if (r.what === 'skill' && target.category === 'weapons') {
+				problems.push(
+					`- ${r.path}: '${target.id ?? r._id}' is a weapon skill; a check takes a non-weapon one`,
 				)
 			} else if (r.qualifiers && qualifierProblem(target, r.qualifiers)) {
 				problems.push(
@@ -1683,6 +1702,15 @@ async function checkZonePlacements(collection: string, doc: unknown) {
 				for (const c of (it.conditions ?? []).flatMap(leavesOf)) {
 					if (c.type === 'NPC_IN_PARTY' && !(await npcExists(c.npcId))) {
 						problems.push(`- ${where}: no NPC with _id '${c.npcId}'`)
+					} else if (c.type === 'SKILL_CHECK') {
+						const skill = await lookup('skills', c.skillId)
+						if (!skill) {
+							problems.push(`- ${where}: no skill with _id '${c.skillId}'`)
+						} else if (skill.category === 'weapons') {
+							problems.push(
+								`- ${where}: '${skill.id}' is a weapon skill; a check takes a non-weapon one`,
+							)
+						}
 					} else if (
 						c.type === 'HAS_ITEM' &&
 						!c.custom &&

@@ -30,6 +30,7 @@ import {
 	type Placement,
 	type Position,
 	type Qualifiers,
+	type Skill,
 } from '@/lib/types'
 import {
 	cellKey,
@@ -160,7 +161,9 @@ export const StackDrawer = ({
 		return '(missing from this zone)'
 	}
 	const { items: npcs } = useCollection<Npc>('npcs')
+	const { items: skills } = useCollection<Skill>('skills')
 	const names: SummaryContext = {
+		skillName: (id) => skills.find((s) => s._id === id)?.name ?? id,
 		defName: (kind, id) => placedDefs.get(defKey(kind, id))?.name ?? id,
 		npcName: (id) => npcs.find((n) => n._id === id)?.name ?? id,
 	}

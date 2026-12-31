@@ -18,10 +18,15 @@ export const OBJECT_ONLY_ACTIONS: string[] = ['SWITCH_LOOK']
 export function secondLookProblem(def: {
 	kind?: string
 	altLook?: unknown
-	interactions?: { actions: { type: string }[] }[]
+	interactions?: {
+		actions: { type: string }[]
+		failActions?: { type: string }[]
+	}[]
 }): string | undefined {
 	const switches = def.interactions?.some((i) =>
-		i.actions.some((a) => a.type === 'SWITCH_LOOK'),
+		[...i.actions, ...(i.failActions ?? [])].some(
+			(a) => a.type === 'SWITCH_LOOK',
+		),
 	)
 	if (!switches) return undefined
 	if (def.kind !== 'object') return 'Only an object has a second look'

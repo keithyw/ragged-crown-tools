@@ -6,6 +6,7 @@ import {
 	FlagFields,
 	ItemCombobox,
 	SelectDropdown,
+	SkillCheckFields,
 	TextInput,
 } from '@/components'
 import { useCollection, type PlaceableDef } from '@/hooks'
@@ -184,14 +185,20 @@ const ConditionFields = ({
 
 	return (
 		<>
-			<CheckboxInput
-				id={`${id}-not`}
-				label='Not (passes when this is false)'
-				checked={negated}
-				onChange={(e) =>
-					onChange(e.target.checked ? { type: 'NOT', condition: leaf } : leaf)
-				}
-			/>
+			{/* A skill check can't be negated; a stored one can still be undone. */}
+			{(leaf.type !== 'SKILL_CHECK' || negated) && (
+				<CheckboxInput
+					id={`${id}-not`}
+					label='Not (passes when this is false)'
+					checked={negated}
+					onChange={(e) =>
+						onChange(e.target.checked ? { type: 'NOT', condition: leaf } : leaf)
+					}
+				/>
+			)}
+			{leaf.type === 'SKILL_CHECK' && (
+				<SkillCheckFields id={`${id}-skill`} draft={leaf} onChange={setLeaf} />
+			)}
 			{leaf.type === 'HAS_ITEM' &&
 				!leaf.custom &&
 				config?.fields.map((field) => {
@@ -253,10 +260,18 @@ const ConditionFields = ({
 					label='Set per placement (custom value)'
 					checked={'custom' in leaf && !!leaf.custom}
 					onChange={(e) =>
+						// A custom skill check still names its skill on the def.
 						setLeaf(
 							e.target.checked
-								? ({ type: config.type, custom: true } as ConditionLeaf)
-								: (config.blank() as ConditionLeaf),
+								? ({
+										type: config.type,
+										custom: true,
+										...('skillId' in leaf && { skillId: leaf.skillId }),
+									} as ConditionLeaf)
+								: ({
+										...config.blank(),
+										...('skillId' in leaf && { skillId: leaf.skillId }),
+									} as ConditionLeaf),
 						)
 					}
 				/>

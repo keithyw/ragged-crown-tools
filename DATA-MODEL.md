@@ -393,6 +393,7 @@ interface Interaction {
 	conditions?: Condition[]
 	hint?: string // shown when the conditions fail (section 4.7)
 	actions: Action[]
+	failActions?: Action[] // a failed skill check (17.1)
 	limit?: number // times it can fire; absent = unlimited, 1 = once
 }
 ```
@@ -429,6 +430,7 @@ Interactions can be **unlimited** (a generic NPC's "Hello and welcome to town X"
 | `FLAG_SET`     | `flag`: this object's own flag (4.9) |
 | `ENCOUNTER_BEATEN` | none: this placement's own set encounter has been won (section 10) |
 | `NPC_IN_PARTY` | `npcId`: this NPC (22) is a member of the party |
+| `SKILL_CHECK` | `skillId`, `targetNumber?`: a non-weapon skill check (17.1) |
 | `NOT` | `condition`: one of the checks above, never a group |
 | `ALL` / `ANY` | `conditions`: every one, or at least one, must pass |
 
@@ -1174,7 +1176,7 @@ interface Skill {
 
 ### 17.1 Non-weapon skills
 
-_Decided with the owner on 2026-12-31 ([Character Skills 6]). Built: authoring the skills ([Character Skills 12]). Not built: the check ([Character Skills 13], [Character Skills 14]). Names and numbers are provisional._
+_Decided with the owner on 2026-12-31 ([Character Skills 6]). Built in the tools: authoring the skills ([Character Skills 12]) and the check ([Character Skills 13]). Not built: rolling it in the game ([Character Skills 14]). Names and numbers are provisional._
 
 A skill that isn't about a weapon (lock picking, finding traps) is resolved by a **check**. Thief abilities are ordinary skills, so any class can have them (stealth for a ranger).
 
@@ -1189,12 +1191,38 @@ A skill that isn't about a weapon (lock picking, finding traps) is resolved by a
 
 **Setting difficulties** (owner, 2026-12-31). Early numbers are low, with a good chance of success where it makes sense, and the harder ones come in slowly. Wizardry 6 is what to avoid: too few locks and traps to practice on, many of them early, and never enough points to keep up.
 
-**Worked example: a trapped, locked chest.**
+**Asking for a check** (owner, 2026-12-31, [Character Skills 13]):
 
-1. The player searches the chest with the thief. The check for finding traps succeeds, and the trap is discovered.
-2. The thief uses the chest and is offered Disarm Trap. That check succeeds and the trap is gone. The chest is still locked.
-3. The thief's lock picking check succeeds, and the chest is unlocked.
-4. Anyone can now open it safely.
+```ts
+// a condition
+{ type: 'SKILL_CHECK'; skillId: string; targetNumber?: number } // or custom: true
+// on the interaction
+failActions?: Action[]
+// a placement's value, when custom; the skill stays on the definition
+{ type: 'SKILL_CHECK'; targetNumber?: number }
+```
+
+- A check is a **condition** on an interaction, naming a skill, with an **optional target number**. With a number, the character rolls against it. Left blank, having the skill is enough.
+- The interaction gets a second list of **failure actions**. They run only when every other condition passes and the roll fails, and nothing falls through to the next interaction. A character without the skill doesn't pass the condition, so the row is skipped as usual.
+- **Search and use** come first, checked by the chosen character. A check for the whole party (swimming across a square) comes later, and walking over a space may want a yes/no kind of check.
+- Working assumption: one check per interaction, not inside `NOT` or `ANY`, so it is clear which roll failed.
+
+**Traps.** A trap is **used up** once it goes off. On a failed disarm, a second roll with the **same skill** may keep it from going off, probably against a separate disaster target number set on the thing. The details are left to [Interactions 32]; until then, the failure actions simply run.
+
+**Doors and chests** will get an interface of their own, since their mechanisms can be complex ([Interactions 32]). Until then they are ordinary interactions.
+
+**Worked example: a trapped, locked chest.** It has the flags `trapFound`, `trapGone` and `unlocked`, and each trigger runs the first row that passes.
+
+| `on` | Conditions | On success | On failure |
+| --- | --- | --- | --- |
+| `SEARCH` | not `trapFound`, check find traps | set `trapFound`, "You spot a needle trap." | "You find nothing." |
+| `SEARCH` | `trapFound`, not `trapGone`, check disarm | set `trapGone`, "Disarmed." | the trap fires, set `trapGone` |
+| `USE` | not `trapGone`, check lock picking | the trap fires, set `trapGone` and `unlocked` | the trap fires, set `trapGone` |
+| `USE` | `trapGone`, not `unlocked`, check lock picking | set `unlocked`, "Click." | "The lock holds." |
+| `OPEN` | `unlocked` | give the contents, remove the chest | |
+| `OPEN` | none | "It's locked." | |
+
+Picking before the trap is gone sets it off either way; the roll only decides whether the lock opens.
 
 **Not decided:** what a failure costs and whether it can be retried ([Character Skills 9]), and which skills a thief has ([Character Skills 7]).
 
@@ -1878,4 +1906,4 @@ A starter hits a goblin (defense 8) 42% of the time, 72% with the buff.
   - A quest giver with several quests, each unlocking the next, is the same class of problem. The first quest giver is a single happy path.
 - **Temporary stat effects.** Timed buffs and penalties (a potion of strength for ten minutes, a curse that wears off) need a duration and a way to undo them. The use case exists but is not needed for the current milestones, so `MODIFY_ATTRIBUTE` only makes permanent changes for now.
 - **XP and level.** Which is the source of truth is the engine's decision: either the game knows the XP each level needs and XP decides the level, or the level decides and XP is derived. The tools allow both a flat `xp` grant and a `level` grant. Level drain by monsters (vampires, wraiths, as in AD&D, taking 1-2 levels a hit) is combat, not an interaction, but the engine will need to convert levels back to XP the same way.
-- **Skill checks.** A locked chest opened by a character's lock picking (a thief's skill percentage) is a different object from one that needs a specific key (the dragon's key), though they look alike. It needs a condition type that reads a character skill, and how a check works is settled (17.1); how an interaction asks for one is [Character Skills 13]. Probably a new condition type, not a variant of `HAS_ITEM`. Bashing a door (a strength check) and a Knock spell are the same kind of thing. In Wizardry 6 these are methods the player picks from a menu on the door; here, until there is such a menu, each method would be a separate interaction (section 4.7 covers what the player sees when all of them fail).
+- **Skill checks.** A locked chest opened by a character's lock picking (a thief's skill percentage) is a different object from one that needs a specific key (the dragon's key), though they look alike. It needs a condition type that reads a character skill, and how a check works is settled (17.1); an interaction asks for one with a condition and failure actions (17.1, [Character Skills 13]). Bashing a door (a strength check) and a Knock spell are the same kind of thing. In Wizardry 6 these are methods the player picks from a menu on the door; here, until there is such a menu, each method would be a separate interaction (section 4.7 covers what the player sees when all of them fail).

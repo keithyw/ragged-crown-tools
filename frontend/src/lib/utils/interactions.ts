@@ -80,6 +80,7 @@ const isBarStat = (stat: CharacterStat) => stat === 'hp' || stat === 'sp'
 export interface SummaryContext {
 	defName: (kind: Kind, id: string) => string
 	npcName?: (id: string) => string // absent: show the _id
+	skillName?: (id: string) => string // as npcName
 }
 
 // For callers with no names to hand: show the id.
@@ -381,6 +382,15 @@ export const CONDITION_TYPES: ConditionTypeConfig[] = [
 		blank: () => ({ type: 'ENCOUNTER_BEATEN' }),
 	},
 	{
+		// Its fields are the editor's SkillCheckFields. A custom one keeps the
+		// skill and leaves the target number to each placement.
+		type: 'SKILL_CHECK',
+		label: 'Skill check',
+		customizable: true,
+		fields: [],
+		blank: () => ({ type: 'SKILL_CHECK', skillId: '' }),
+	},
+	{
 		// Its field is the editor's NpcSelect.
 		type: 'NPC_IN_PARTY',
 		label: 'An NPC is in the party',
@@ -430,6 +440,14 @@ export const summarizeCondition = (
 			return `has ${ctx.defName('item', condition.itemId)}${condition.amount > 1 ? ` x${condition.amount}` : ''}`
 		case 'FLAG_SET':
 			return `${flagLabel(condition)} is set`
+		case 'SKILL_CHECK': {
+			const skill =
+				ctx.skillName?.(condition.skillId) ?? condition.skillId ?? ''
+			if (condition.custom) return `checks ${skill} (number set per placement)`
+			return condition.targetNumber
+				? `checks ${skill} against ${condition.targetNumber}`
+				: `has the ${skill} skill`
+		}
 		case 'ENCOUNTER_BEATEN':
 			return 'its encounter is beaten'
 		case 'NPC_IN_PARTY':
@@ -447,12 +465,13 @@ export const summarizeInteraction = (
 	const requires = i.conditions?.length
 		? `, if ${i.conditions.map((c) => summarizeCondition(c, ctx)).join(', ')}`
 		: ''
-	const what =
-		i.actions.map((a) => summarizeAction(a, ctx)).join(', ') || 'nothing'
+	const list = (actions: Action[]) =>
+		actions.map((a) => summarizeAction(a, ctx)).join(', ') || 'nothing'
+	const failed = i.failActions ? `; on failure: ${list(i.failActions)}` : ''
 	const limit = i.limit
 		? ` (${i.limit === 1 ? 'once' : `up to ${i.limit} times`})`
 		: ''
-	return `${trigger}${requires}: ${what}${limit}`
+	return `${trigger}${requires}: ${list(i.actions)}${failed}${limit}`
 }
 
 // A custom action or condition: a slot the def declares and each placement
@@ -462,9 +481,11 @@ export type CustomSlot = Extract<Action | Condition, { custom: true }>
 // An interaction's custom slots, conditions first, in the order the def lists
 // them.
 export const customSlotsOf = (i: Interaction): CustomSlot[] =>
-	[...(i.conditions ?? []).flatMap(conditionLeaves), ...i.actions].filter(
-		(x): x is CustomSlot => 'custom' in x && x.custom === true,
-	)
+	[
+		...(i.conditions ?? []).flatMap(conditionLeaves),
+		...i.actions,
+		...(i.failActions ?? []),
+	].filter((x): x is CustomSlot => 'custom' in x && x.custom === true)
 
 // The editor's label for a slot's type ("Show dialog", "Has item").
 export const slotLabel = (slot: CustomSlot) =>

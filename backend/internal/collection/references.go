@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"sort"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"go.mongodb.org/mongo-driver/bson"
@@ -119,6 +120,9 @@ var referenceSources = map[string][]refSource{
 		{"classes", "traitIds"},
 	},
 	"skills": {
+		// SKILL_CHECK conditions (DATA-MODEL.md 17.1); placements are found by
+		// the placement scan below
+		{"entities", "interactions.conditions.skillId"},
 		// what a race knows from the start (DATA-MODEL.md 15)
 		{"races", "skillIds"},
 		{"classes", "skillIds"},
@@ -166,6 +170,9 @@ var customFilters = map[refSource]func(id string) bson.M{
 	{"items", "interactions.conditions.itemId"}:    conditionItemFilter,
 	{"entities", "interactions.conditions.itemId"}: conditionItemFilter,
 	{"entities", "interactions.conditions.npcId"}:  conditionNpcFilter,
+	{"entities", "interactions.conditions.skillId"}: func(id string) bson.M {
+		return conditionFilter("skillId", id)
+	},
 }
 
 // Where a condition can sit in an interaction: bare, under a NOT, and inside
@@ -196,6 +203,14 @@ func conditionNpcFilter(id string) bson.M { return conditionFilter("npcId", id) 
 func (s refSource) filter(id string) bson.M {
 	if f, ok := customFilters[s]; ok {
 		return f(id)
+	}
+	// A field of an action is also looked for in the failure actions
+	// (DATA-MODEL.md 17.1).
+	if rest, ok := strings.CutPrefix(s.Field, "interactions.actions."); ok {
+		return bson.M{"$or": bson.A{
+			bson.M{s.Field: id},
+			bson.M{"interactions.failActions." + rest: id},
+		}}
 	}
 	return bson.M{s.Field: id}
 }

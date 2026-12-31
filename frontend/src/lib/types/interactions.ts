@@ -22,6 +22,16 @@ export type ConditionLeaf =
 	| { type: 'ENCOUNTER_BEATEN' }
 	// Whether this NPC (its _id, DATA-MODEL.md 22) is a member of the party.
 	| { type: 'NPC_IN_PARTY'; npcId: string }
+	// A non-weapon skill check (DATA-MODEL.md 17.1). The character rolls against
+	// `targetNumber`; without one, having the skill is enough. A custom one
+	// leaves the number to each placement.
+	| {
+			type: 'SKILL_CHECK'
+			skillId: string
+			targetNumber?: number
+			custom?: never
+	  }
+	| { type: 'SKILL_CHECK'; skillId: string; custom: true; slot: string }
 
 // The boolean operators (DATA-MODEL.md 4.3). NOT wraps a single check, never a
 // group, and groups go at most two deep (the schema holds both limits).
@@ -138,6 +148,9 @@ export interface Interaction {
 	conditions?: Condition[]
 	hint?: string // shown when the conditions fail (DATA-MODEL.md 4.7)
 	actions: Action[]
+	// Run when the interaction's SKILL_CHECK roll fails; nothing else falls
+	// through to the next interaction.
+	failActions?: Action[]
 	limit?: number // times it can run; absent = unlimited, 1 = once
 }
 

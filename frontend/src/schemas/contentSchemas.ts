@@ -197,8 +197,34 @@ const hasItemSchema = z
 			: { type: c.type, itemId: c.itemId ?? '', amount: c.amount ?? 1 },
 	)
 
+// The skill is always the def's; a custom check leaves only the target number
+// to each placement.
+const skillCheckSchema = z
+	.object({
+		type: z.literal('SKILL_CHECK'),
+		skillId: z.string().min(1, { error: 'Choose a skill.' }),
+		targetNumber: amount.optional(),
+		custom: z.boolean().optional(),
+		slot: z.string().min(1).optional(),
+	})
+	.transform((c) =>
+		c.custom
+			? {
+					type: c.type,
+					skillId: c.skillId,
+					custom: true as const,
+					slot: c.slot ?? crypto.randomUUID(),
+				}
+			: {
+					type: c.type,
+					skillId: c.skillId,
+					targetNumber: c.targetNumber,
+				},
+	)
+
 const conditionLeafSchema = z.discriminatedUnion('type', [
 	hasItemSchema,
+	skillCheckSchema,
 	flagConditionSchema,
 	z.object({ type: z.literal('ENCOUNTER_BEATEN') }),
 	z.object({
@@ -526,14 +552,62 @@ export const actionSchema = z.discriminatedUnion('type', [
 	modifyAttributeSchema,
 ]) satisfies z.ZodType<Action>
 
-export const interactionSchema = z.object({
-	id: z.string().min(1),
-	on: interactionTypeSchema,
-	conditions: z.array(conditionSchema).optional(),
-	hint: optionalText,
-	actions: z.array(actionSchema),
-	limit: z.number().int().min(1).optional(), // absent = unlimited
-}) satisfies z.ZodType<Interaction>
+// The commands that choose a character to make the check.
+const CHECK_TRIGGERS: InteractionType[] = ['SEARCH', 'USE']
+
+// One check per interaction and never inside NOT or ANY, so it is always clear
+// which roll failed (DATA-MODEL.md 17.1).
+const checkSkillChecks = (
+	i: {
+		on: InteractionType
+		conditions?: Condition[]
+		failActions?: Action[]
+	},
+	ctx: z.RefinementCtx,
+) => {
+	let count = 0
+	const walk = (c: Condition, path: (string | number)[], wrapped: boolean) => {
+		if (c.type === 'NOT') {
+			walk(c.condition, [...path, 'condition'], true)
+		} else if (c.type === 'ALL' || c.type === 'ANY') {
+			c.conditions.forEach((m, k) =>
+				walk(m, [...path, 'conditions', k], wrapped || c.type === 'ANY'),
+			)
+		} else if (c.type === 'SKILL_CHECK') {
+			const refuse = (message: string) =>
+				ctx.addIssue({ code: 'custom', path, message })
+			if (++count > 1) refuse('Only one skill check per interaction.')
+			if (wrapped) refuse("A skill check can't be inside Not or Any of.")
+			if (!CHECK_TRIGGERS.includes(i.on)) {
+				refuse('Only Search and Use can ask for a skill check.')
+			}
+		}
+	}
+	i.conditions?.forEach((c, j) => walk(c, ['conditions', j], false))
+	if (count === 0 && i.failActions) {
+		ctx.addIssue({
+			code: 'custom',
+			path: ['failActions'],
+			message: 'Failure actions need a skill check.',
+		})
+	}
+}
+
+export const interactionSchema = z
+	.object({
+		id: z.string().min(1),
+		on: interactionTypeSchema,
+		conditions: z.array(conditionSchema).optional(),
+		hint: optionalText,
+		actions: z.array(actionSchema),
+		// None is stored as absent.
+		failActions: z
+			.array(actionSchema)
+			.transform((v) => (v.length > 0 ? v : undefined))
+			.optional(),
+		limit: z.number().int().min(1).optional(), // absent = unlimited
+	})
+	.superRefine(checkSkillChecks) satisfies z.ZodType<Interaction>
 
 // ---- Definitions ----
 
@@ -870,6 +944,10 @@ export const customValueSchema = z.union([
 		type: z.enum(['TAKE_ITEM', 'HAS_ITEM']),
 		itemId: z.string().optional(),
 		amount: amount.optional(),
+	}),
+	z.object({
+		type: z.literal('SKILL_CHECK'),
+		targetNumber: amount.optional(),
 	}),
 	z
 		.object({ type: z.literal('GIVE_ITEM'), ...giveFields })

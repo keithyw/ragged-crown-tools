@@ -9,6 +9,7 @@ import type {
 	Interaction,
 	InteractionType,
 	Npc,
+	Skill,
 } from '@/lib/types'
 import { blankInteraction, summarizeInteraction } from '@/lib/utils'
 
@@ -25,7 +26,11 @@ interface InteractionsEditorProps {
 }
 
 // What a one-line summary cuts short or leaves out.
-const detailLines = ({ conditions = [], actions }: Interaction) => {
+const detailLines = ({
+	conditions = [],
+	actions,
+	failActions = [],
+}: Interaction) => {
 	const flagName = (f: { flag: string; flagType?: FlagType }) =>
 		`${f.flagType === 'GLOBAL' ? 'global' : 'zone'} flag ${f.flag}`
 	const flagChecks = (c: Condition, negated = false): string[] => {
@@ -43,7 +48,7 @@ const detailLines = ({ conditions = [], actions }: Interaction) => {
 	}
 	return [
 		...conditions.flatMap((c) => flagChecks(c)),
-		...actions.flatMap((a) =>
+		...[...actions, ...failActions].flatMap((a) =>
 			a.type === 'SET_FLAG'
 				? [`Sets ${flagName(a)} = ${String(a.value ?? true)}`]
 				: a.type === 'SHOW_DIALOG' && !a.custom
@@ -69,8 +74,13 @@ export const InteractionsEditor = ({
 	const list = value ?? []
 	const { defs, isLoading, defName } = usePlaceableDefs()
 	const npcs = useCollection<Npc>('npcs')
+	const skills = useCollection<Skill>('skills')
 	const names = {
 		defName,
+		skillName: (id: string) =>
+			skills.isLoading
+				? '...'
+				: (skills.items.find((s) => s._id === id)?.name ?? '(missing skill)'),
 		npcName: (id: string) =>
 			npcs.isLoading
 				? '...'

@@ -34,6 +34,7 @@ export function itemUseProblems(def: {
 		on: string
 		conditions?: Condition[]
 		actions: { type: string }[]
+		failActions?: { type: string }[]
 	}[]
 }): { path: string; message: string }[] {
 	const problems: { path: string; message: string }[] = []
@@ -43,11 +44,13 @@ export function itemUseProblems(def: {
 	def.interactions?.forEach((it, i) => {
 		const path = `interactions.${i}`
 		if (def.kind !== 'item') {
-			it.actions.forEach((a, j) => {
-				if (ITEM_ONLY_ACTIONS.includes(a.type)) {
-					add(`${path}.actions.${j}`, `Only an item's use can ${a.type}`)
-				}
-			})
+			for (const key of ['actions', 'failActions'] as const) {
+				it[key]?.forEach((a, j) => {
+					if (ITEM_ONLY_ACTIONS.includes(a.type)) {
+						add(`${path}.${key}.${j}`, `Only an item's use can ${a.type}`)
+					}
+				})
+			}
 			return
 		}
 		if (it.on !== 'USE') {
@@ -59,12 +62,13 @@ export function itemUseProblems(def: {
 				(leaf) =>
 					('custom' in leaf && leaf.custom) ||
 					leaf.type.startsWith('ENCOUNTER_') ||
-					leaf.type === 'NPC_IN_PARTY',
+					leaf.type === 'NPC_IN_PARTY' ||
+					leaf.type === 'SKILL_CHECK',
 			)
 			if (unreadable) {
 				add(
 					`${path}.conditions.${j}`,
-					'An item use has no placement, so it takes no custom, encounter or NPC condition',
+					'An item use has no placement, so it takes no custom, encounter, NPC or skill condition',
 				)
 			}
 		})

@@ -92,6 +92,7 @@ export type CustomValue =
 			itemId?: string
 			amount?: number
 	  }
+	| { type: 'SKILL_CHECK'; targetNumber?: number } // the skill is on the def
 	| ({ type: 'GIVE_ITEM' } & GiveFields) // as on the action
 	| {
 			type: 'SPAWN'

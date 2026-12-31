@@ -13,7 +13,7 @@ import {
 	TextInput,
 	type FlagDraft,
 } from '@/components'
-import type { PlaceableDef } from '@/hooks'
+import { useCollection, type PlaceableDef } from '@/hooks'
 import { CURRENCIES } from '@/lib/constants'
 import type { StoredDoc } from '@/lib/services'
 import type {
@@ -23,6 +23,7 @@ import type {
 	Kind,
 	MonsterDef,
 	Qualifiers,
+	Skill,
 } from '@/lib/types'
 import {
 	defKey,
@@ -77,6 +78,23 @@ export const CustomValueInput = ({
 					}
 				/>
 			)
+		case 'SKILL_CHECK': {
+			const current = value?.type === 'SKILL_CHECK' ? value : undefined
+			return (
+				<SkillTargetInput
+					id={id}
+					label={slotLabel(slot)}
+					skillId={'skillId' in slot ? slot.skillId : ''}
+					value={current?.targetNumber}
+					onChange={(targetNumber) =>
+						onChange({
+							type: 'SKILL_CHECK',
+							...(targetNumber !== undefined && { targetNumber }),
+						})
+					}
+				/>
+			)
+		}
 		case 'GIVE_ITEM': {
 			const current = value?.type === 'GIVE_ITEM' ? value : undefined
 			return (
@@ -533,4 +551,45 @@ export const CustomValueInput = ({
 				</div>
 			)
 	}
+}
+
+// Fetches only when a slot is a skill check.
+const SkillTargetInput = ({
+	id,
+	label,
+	skillId,
+	value,
+	onChange,
+}: {
+	id: string
+	label: string
+	skillId: string
+	value: number | undefined
+	onChange: (value: number | undefined) => void
+}) => {
+	const { items: skills, isLoading } = useCollection<Skill>('skills')
+	const name = isLoading
+		? '...'
+		: (skills.find((s) => s._id === skillId)?.name ?? '(missing skill)')
+	return (
+		<div className='mb-4 rounded border border-gray-200 bg-gray-50 p-3'>
+			<div className='mb-2 font-bold text-gray-700'>
+				{label}: {name}
+			</div>
+			<TextInput
+				id={id}
+				label='Target number (blank = having the skill is enough)'
+				type='number'
+				inputWidth='sm'
+				min={1}
+				step={1}
+				value={value ?? ''}
+				onChange={(e) => {
+					const n = parseNumberInput(e.target.value)
+					// Anything but a whole number of 1 or more is left blank.
+					onChange(Number.isInteger(n) && n >= 1 ? n : undefined)
+				}}
+			/>
+		</div>
+	)
 }
