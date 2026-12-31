@@ -49,7 +49,7 @@ import {
 } from '../../frontend/src/schemas/lootSchema'
 import { spellSchema } from '../../frontend/src/schemas/spellSchema'
 import { raceSchema } from '../../frontend/src/schemas/raceSchema'
-import { skillSchema } from '../../frontend/src/schemas/skillSchema'
+import { skillSchema, skillShape } from '../../frontend/src/schemas/skillSchema'
 import {
 	spellEffectSchema,
 	spellEffectTypeSchema,
@@ -805,7 +805,7 @@ function validate(
 											: collection === 'spells'
 												? [spellSchema.shape, 'a spell']
 												: collection === 'skills'
-													? [skillSchema.shape, 'a skill']
+													? [skillShape.shape, 'a skill']
 													: collection === 'traits'
 														? [traitSchema.shape, 'a trait']
 														: collection === 'ethos'

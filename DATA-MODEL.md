@@ -1153,7 +1153,7 @@ interface SpellEffect {
 
 _Owner, 2026-12-18 ([Character Skills 2], epic [Character Skills 1]). Built in the tools; the game doesn't use them yet. Names are provisional._
 
-Something a character learns, such as fighting with swords. A class is pieced together from skills, traits and ethos. **Weapon skills only for now**, since the first class trainer is a fighter.
+Something a character learns, such as fighting with swords. A class is pieced together from skills, traits and ethos. **Only weapon skills are authored so far**, since the first class trainer is a fighter.
 
 ```ts
 interface Skill {
@@ -1162,7 +1162,7 @@ interface Skill {
 	description: string
 	tags?: string[] // the shared list (1.7)
 	category: 'weapons' | 'academic' | 'spiritual' | 'sleightOfHand' // 21.3
-	weaponTypes: WeaponType[] // the weapons it covers (1.3), at least one
+	weaponTypes?: WeaponType[] // the weapons it covers (1.3): `weapons` only, at least one (17.1)
 	value?: { amount: number; currency: Currency } // base price (24.5), as an item's (8)
 }
 ```
@@ -1170,7 +1170,33 @@ interface Skill {
 - **`category`** ([Classes 18]) says which skill points raise it (21.3). Required; the list is in code (`SKILL_CATEGORY_LABELS`, `lib/constants/skill.ts`).
 - **A skill covers weapon types, not single weapons:** a swords skill covers every weapon whose `type` is `sword`. It may cover several (bows and crossbows).
 - **`value` is its base price** ([Trainers 14], owner, 2026-12-28), set skill by skill; absent = none. A trainer's `priceAdjustment` raises or lowers it (24.5). The first weapon skills are about 10-15 gp.
-- **Not in the model yet:** what a skill does in combat, levels, mastery and upgrades, improving with use, and skills that aren't about weapons.
+- **Not in the model yet:** mastery and upgrades, improving with use, and skills that aren't about weapons (designed in 17.1). What a weapon skill does in combat is section 29.
+
+### 17.1 Non-weapon skills
+
+_Decided with the owner on 2026-12-31 ([Character Skills 6]). Built: authoring the skills ([Character Skills 12]). Not built: the check ([Character Skills 13], [Character Skills 14]). Names and numbers are provisional._
+
+A skill that isn't about a weapon (lock picking, finding traps) is resolved by a **check**. Thief abilities are ordinary skills, so any class can have them (stealth for a ranger).
+
+- **The roll:** 1d8 per skill level, added up. The check succeeds if the total reaches the **difficulty**, a number. There are no base dice. The d8 is a first guess, to be tuned by playing.
+- **Some cases need no roll:** having the skill may be enough.
+- **The difficulty is on the thing being checked:** on its definition when it is generic, or on its placement (a particular trap).
+- **Bonuses are flat**, never dice. The attribute tied to the skill's category (21.3) adds the shared -2 to +4 bonus ([Character Skills 10]), and a race may add its own ([Character Skills 11]).
+- **Skills are passive.** There is no command for using one: a thing or a situation asks for the check. A lock asks for lock picking, a forge would ask for blacksmithing, and each step across a lake would ask for swimming. **Stealth is the exception:** it is activated, in combat or in special circumstances.
+- **Who checks:** the character the player chose for the command (search, use). When the whole party is affected (swimming), each character rolls separately.
+- **Without the skill** a character can't try, except in very special circumstances: a strong fighter breaking a lock open, which would set off a trap on it.
+- **In the data** (working assumption): `weaponTypes` is required for the `weapons` category and left out for the others. Nothing else is added to the skill.
+
+**Setting difficulties** (owner, 2026-12-31). Early numbers are low, with a good chance of success where it makes sense, and the harder ones come in slowly. Wizardry 6 is what to avoid: too few locks and traps to practice on, many of them early, and never enough points to keep up.
+
+**Worked example: a trapped, locked chest.**
+
+1. The player searches the chest with the thief. The check for finding traps succeeds, and the trap is discovered.
+2. The thief uses the chest and is offered Disarm Trap. That check succeeds and the trap is gone. The chest is still locked.
+3. The thief's lock picking check succeeds, and the chest is unlocked.
+4. Anyone can now open it safely.
+
+**Not decided:** what a failure costs and whether it can be retried ([Character Skills 9]), and which skills a thief has ([Character Skills 7]).
 
 ## 18. Traits
 
@@ -1852,4 +1878,4 @@ A starter hits a goblin (defense 8) 42% of the time, 72% with the buff.
   - A quest giver with several quests, each unlocking the next, is the same class of problem. The first quest giver is a single happy path.
 - **Temporary stat effects.** Timed buffs and penalties (a potion of strength for ten minutes, a curse that wears off) need a duration and a way to undo them. The use case exists but is not needed for the current milestones, so `MODIFY_ATTRIBUTE` only makes permanent changes for now.
 - **XP and level.** Which is the source of truth is the engine's decision: either the game knows the XP each level needs and XP decides the level, or the level decides and XP is derived. The tools allow both a flat `xp` grant and a `level` grant. Level drain by monsters (vampires, wraiths, as in AD&D, taking 1-2 levels a hit) is combat, not an interaction, but the engine will need to convert levels back to XP the same way.
-- **Skill checks.** A locked chest opened by a character's lock picking (a thief's skill percentage) is a different object from one that needs a specific key (the dragon's key), though they look alike. It needs a condition type that reads a character skill, so it waits for character skills (deferred). Probably a new condition type, not a variant of `HAS_ITEM`. Bashing a door (a strength check) and a Knock spell are the same kind of thing. In Wizardry 6 these are methods the player picks from a menu on the door; here, until there is such a menu, each method would be a separate interaction (section 4.7 covers what the player sees when all of them fail).
+- **Skill checks.** A locked chest opened by a character's lock picking (a thief's skill percentage) is a different object from one that needs a specific key (the dragon's key), though they look alike. It needs a condition type that reads a character skill, and how a check works is settled (17.1); how an interaction asks for one is [Character Skills 13]. Probably a new condition type, not a variant of `HAS_ITEM`. Bashing a door (a strength check) and a Knock spell are the same kind of thing. In Wizardry 6 these are methods the player picks from a menu on the door; here, until there is such a menu, each method would be a separate interaction (section 4.7 covers what the player sees when all of them fail).

@@ -8,7 +8,8 @@ import { itemDefSchema } from './contentSchemas'
 import { tagListSchema } from './tagSchema'
 import { addValueIssues, saveValue, valueFormSchema } from './valueForm'
 
-export const skillSchema = z.object({
+// The bare fields; the MCP reads its keys to name unknown ones.
+export const skillShape = z.object({
 	id: z
 		.string()
 		.trim()
@@ -21,16 +22,40 @@ export const skillSchema = z.object({
 	// Repeats are dropped.
 	weaponTypes: z
 		.array(z.enum(WEAPON_TYPES))
-		.min(1, 'Pick at least one weapon type')
-		.transform((v) => [...new Set(v)]),
+		.transform((v) => [...new Set(v)])
+		.optional(),
 	// The base price a trainer adjusts, shaped like an item's.
 	value: itemDefSchema.shape.value,
-}) satisfies z.ZodType<Skill>
+})
+
+// A weapon skill names its weapons; no other category has any (17.1).
+const checkWeaponTypes = (
+	s: { category: string; weaponTypes?: string[] },
+	ctx: z.RefinementCtx,
+) => {
+	if (s.category === 'weapons' && !s.weaponTypes?.length) {
+		ctx.addIssue({
+			code: 'custom',
+			path: ['weaponTypes'],
+			message: 'Pick at least one weapon type',
+		})
+	}
+}
+
+// The form keeps what was ticked before the category changed: not stored.
+const dropWeaponTypes = <T extends { category: string; weaponTypes?: unknown }>(
+	s: T,
+) => (s.category === 'weapons' ? s : { ...s, weaponTypes: undefined })
+
+export const skillSchema = skillShape
+	.superRefine(checkWeaponTypes)
+	.transform(dropWeaponTypes) satisfies z.ZodType<Skill>
 
 // The skill form: the price's inputs may be blank, as on the item forms.
-export const skillFormSchema = skillSchema
+export const skillFormSchema = skillShape
 	.extend({ value: valueFormSchema })
+	.superRefine(checkWeaponTypes)
 	.superRefine(addValueIssues)
-	.transform((s) => ({ ...s, value: saveValue(s.value) }))
+	.transform((s) => ({ ...dropWeaponTypes(s), value: saveValue(s.value) }))
 
 export type SkillFormData = z.infer<typeof skillFormSchema>

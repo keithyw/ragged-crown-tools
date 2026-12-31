@@ -8,7 +8,7 @@ import { URLS } from '@/lib/constants'
 import { collectionService, taggedService } from '@/lib/services'
 import type { Skill } from '@/lib/types'
 import { skillFormSchema, type SkillFormData } from '@/schemas'
-import { fields } from '@/app/skills/fields'
+import { useSkillFields } from '@/app/skills/useSkillFields'
 
 const EditSkillPage = () => {
 	const params = useParams()
@@ -46,6 +46,7 @@ const EditSkillPage = () => {
 		},
 	})
 
+	const fields = useSkillFields(editController.control)
 	return (
 		<EditFormLayout
 			item={editController.data as SkillFormData}

@@ -22,7 +22,7 @@ const columns: TableColumn<StoredSkill>[] = [
 		header: 'Category',
 		render: (r) => SKILL_CATEGORY_LABELS[r.category],
 	},
-	{ header: 'Weapons', render: (r) => r.weaponTypes.join(', ') },
+	{ header: 'Weapons', render: (r) => r.weaponTypes?.join(', ') ?? '' },
 	{
 		header: 'Base price',
 		render: (r) => (r.value ? `${r.value.amount} ${r.value.currency}` : ''),

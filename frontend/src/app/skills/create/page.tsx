@@ -6,7 +6,7 @@ import { useCreateRecord } from '@/hooks'
 import { URLS } from '@/lib/constants'
 import { taggedService } from '@/lib/services'
 import { skillFormSchema } from '@/schemas'
-import { fields } from '@/app/skills/fields'
+import { useSkillFields } from '@/app/skills/useSkillFields'
 
 const CreateSkillPage = () => {
 	const {
@@ -30,6 +30,7 @@ const CreateSkillPage = () => {
 			return 'Skill Created'
 		},
 	})
+	const fields = useSkillFields(control)
 	return (
 		<CreateFormLayout
 			title='Create Skill'
